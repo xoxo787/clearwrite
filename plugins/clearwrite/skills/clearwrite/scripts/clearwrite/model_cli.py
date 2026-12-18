@@ -139,6 +139,89 @@ def backend_status() -> dict:
             'default_backend': next((e['id'] for e in entries if e['ready']), 'codex')}
 
 
+# Official install commands (Codex and Claude Code READMEs) and each CLI's own login command.
+SETUP = {
+    'codex': {'install': {'windows': 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"',
+                          'other': 'npm install -g @openai/codex'},
+              'update': 'npm install -g @openai/codex@latest', 'login': 'codex login',
+              'docs': 'https://developers.openai.com/codex/cli/'},
+    'claude': {'install': {'windows': 'irm https://claude.ai/install.ps1 | iex',
+                           'other': 'curl -fsSL https://claude.ai/install.sh | bash'},
+               'update': 'claude update', 'login': 'claude auth login',
+               'docs': 'https://code.claude.com/docs/en/setup'},
+}
+
+
+def login_status(info: CLIInfo) -> dict[str, str]:
+    """Ask the CLI itself whether it is signed in. No prompt or prose is sent, ClearWrite reads
+    no credential files, and only the sign-in state and kind are kept (never account details)."""
+    flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0) if os.name == 'nt' else 0
+    args = [*info.argv, 'login', 'status'] if info.backend == 'codex' else [*info.argv, 'auth', 'status', '--json']
+    try:
+        result = subprocess.run(args, capture_output=True, timeout=10, env=_environment(),
+                                creationflags=flags, check=False, stdin=subprocess.DEVNULL)
+    except (OSError, subprocess.TimeoutExpired):
+        return {'state': 'unknown', 'method': 'unknown'}
+    if info.backend == 'codex':
+        text = (result.stdout[:4000] + b'\n' + result.stderr[:4000]).decode('utf-8', errors='replace')
+        if result.returncode == 0 and 'Logged in' in text:
+            method = 'subscription' if 'ChatGPT' in text else 'not_subscription' if 'API key' in text else 'unknown'
+            return {'state': 'logged_in', 'method': method}
+        if 'Not logged in' in text:
+            return {'state': 'logged_out', 'method': 'none'}
+        return {'state': 'unknown', 'method': 'unknown'}
+    try:
+        value = json.loads(result.stdout[:200_000].decode('utf-8', errors='replace'))
+    except ValueError:
+        return {'state': 'unknown', 'method': 'unknown'}
+    if not isinstance(value, dict) or not isinstance(value.get('loggedIn'), bool):
+        return {'state': 'unknown', 'method': 'unknown'}
+    if not value['loggedIn']:
+        return {'state': 'logged_out', 'method': 'none'}
+    # 'claude.ai' is a Pro/Max subscription sign-in; anything else (Console, API key, cloud) is not.
+    method = value.get('authMethod')
+    return {'state': 'logged_in', 'method': 'subscription' if method == 'claude.ai' else
+            'not_subscription' if isinstance(method, str) and method not in {'', 'none'} else 'unknown'}
+
+
+def connection_check() -> dict:
+    """Fresh install, version and sign-in check for every backend, with the next step to take."""
+    cli_info.cache_clear()
+    system = 'windows' if os.name == 'nt' else 'other'
+    entries = []
+    for name in BACKENDS:
+        info, setup = cli_info(name), SETUP[name]
+        label = 'Codex' if name == 'codex' else 'Claude Code'
+        entry = {'id': name, 'name': label, 'installed': info is not None, 'ready': bool(info and info.supported),
+                 'version': info.version if info else None, 'login': 'not_checked', 'login_method': None,
+                 'action': None, 'command': None, 'docs': setup['docs']}
+        if info is None:
+            entry.update(action='install', command=setup['install'][system],
+                         message=f'{label} CLI가 설치돼 있지 않습니다. 아래 명령으로 설치한 뒤 다시 점검하세요.')
+        elif not info.supported:
+            entry.update(action='update', command=setup['update'],
+                         message=f'{label} CLI가 너무 오래됐거나 확인되지 않습니다. 업데이트한 뒤 다시 점검하세요.')
+        else:
+            login = login_status(info)
+            entry.update(login=login['state'], login_method=login['method'])
+            if login['state'] == 'logged_out':
+                entry.update(action='login', command=setup['login'],
+                             message='로그인이 필요합니다. 터미널에서 아래 명령을 실행해 구독 계정으로 로그인하세요.')
+            elif login['state'] == 'unknown':
+                entry.update(action='login', command=setup['login'],
+                             message='로그인 상태를 확인하지 못했습니다. 윤문할 때 다시 확인합니다. 실패하면 아래 명령으로 로그인하세요.')
+            elif login['method'] == 'not_subscription':
+                entry.update(action='login', command=setup['login'],
+                             message='구독 계정이 아닌 방식(API 키 등)으로 로그인돼 있습니다. 사용량이 API 요금으로 청구될 수 있습니다. 구독으로 쓰려면 아래 명령으로 다시 로그인하세요.')
+            else:
+                entry['message'] = '로그인됨 · 바로 사용할 수 있습니다.' + (' (구독 계정)' if login['method'] == 'subscription' else '')
+        entries.append(entry)
+    usable = [e['id'] for e in entries if e['ready'] and e['login'] == 'logged_in']
+    return {'backends': entries, 'model_requests': 0, 'prose_sent': False,
+            'credentials_read_by_clearwrite': False,
+            'default_backend': (usable or [e['id'] for e in entries if e['ready']] or ['codex'])[0]}
+
+
 def _command(info: CLIInfo, directory: Path, model: str | None, schema: dict | None = None) -> list[str]:
     if info.backend == 'codex':
         argv = [*info.argv, 'exec', '--ignore-user-config', '--ephemeral', '--skip-git-repo-check',
