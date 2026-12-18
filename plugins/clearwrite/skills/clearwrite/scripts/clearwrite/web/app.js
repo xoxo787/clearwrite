@@ -35,6 +35,7 @@
     $('persona').disabled=state.busy || state.stopped || $('mode').value==='preserve';
     $('style').disabled=$('persona').disabled;
     $('model').disabled=state.busy || state.stopped;
+    $('model-choice').disabled=$('model').disabled;
     $('cancel').hidden=!state.busy;
     $('style-analyze').disabled=state.busy || state.stopped || !ready();
     const hasResult=!!current() && !state.busy;
@@ -204,7 +205,7 @@
     if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
   });
   $('edit-toggle').onclick=() => showOriginal(!state.editing);
-  $('backend').onchange=() => { $('model-consent').checked=false; connection(); };
+  $('backend').onchange=() => { $('model-consent').checked=false; $('model').value=''; connection(); };
   $('mode').onchange=() => { personaSummary(); actions(); };
   $('persona').onchange=personaSummary;
   $('style').onchange=personaSummary;
@@ -213,8 +214,26 @@
   function connection() {
     const item=state.backends.find(item=>item.id===$('backend').value);
     $('connection').textContent=item?`${item.name}${item.version?' · '+item.version:''} · ${item.message}`:'연결할 CLI가 없습니다.';
+    modelMenu(item);
     actions();
   }
+  function modelMenu(item) {
+    // The CLI default and free-text entry always stay, so the menu survives any CLI change.
+    const options=(item && item.model_options && item.model_options.models) || [];
+    const current=$('model').value.trim(), choice=$('model-choice');
+    const entries=[['','CLI 기본 모델'], ...options.map(m=>[m.id, m.label===m.id?m.id:`${m.label} (${m.id})`]), ['__custom__','직접 입력…']];
+    choice.replaceChildren(...entries.map(([value,text])=>{ const o=document.createElement('option'); o.value=value; o.textContent=text; return o; }));
+    const listed=options.some(m=>m.id===current);
+    choice.value=!current?'':listed?current:'__custom__';
+    $('model-custom').hidden=choice.value!=='__custom__';
+    const note=item && item.model_options ? (item.model_options.note || (item.model_options.source==='cli'?`${item.name}에서 받은 목록 · ${options.length}개`:'')) : '';
+    $('model-note').textContent=note || '연결 점검을 하면 고를 수 있는 모델이 나타납니다. 이름을 직접 입력할 수도 있습니다.';
+  }
+  $('model-choice').onchange=() => {
+    const value=$('model-choice').value;
+    if (value==='__custom__') { $('model-custom').hidden=false; $('model').value=''; $('model').focus(); }
+    else { $('model').value=value; $('model-custom').hidden=true; }
+  };
   async function job(data, generation, onResult) {
     busy(true); let identifier;
     try {
@@ -337,7 +356,7 @@
     }
     return row;
   }
-  async function checkConnection() {
+  async function checkConnection(auto=false) {
     state.checking=true; actions(); $('check-connection').textContent='점검 중…'; $('check-connection').classList.remove('attention');
     try {
       const result=await api('/api/connection');
@@ -347,15 +366,17 @@
       note.textContent='설치된 CLI에 버전과 로그인 상태만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
       report.append(note); report.hidden=false; state.checked=true; $('check-connection').classList.remove('attention');
       const usable=result.backends.filter(item=>item.ready && item.login==='logged_in').length;
+      if (auto) { report.hidden=usable>0; if (usable) return; }
       message(usable?`연결 점검 완료 · 바로 쓸 수 있는 모델 ${usable}개`:'연결 점검 완료 · 아래 안내대로 설치하거나 로그인한 뒤 다시 점검하세요.', usable?'success':'error');
     } catch(error) { $('connection-report').hidden=true; message(`연결 점검 실패 · ${error.message}`,'error'); }
     finally { state.checking=false; $('check-connection').textContent='연결 점검'; actions(); }
   }
-  $('check-connection').onclick=checkConnection;
+  $('check-connection').onclick=() => checkConnection(false);
   api('/api/status').then(result=>{
     if (state.checked) return;  // a manual check already gave fresher state
     applyBackends(result, false);
     if (!state.checking && !result.backends.some(item=>item.ready)) $('check-connection').classList.add('attention');
     actions();
+    if (!state.checking && !state.checked) checkConnection(true);  // fills the model menu; sends no prose
   }).catch(error=>{ $('connection').textContent='모델 연결 확인 실패'; message(error.message,'error'); actions(); });
 })();

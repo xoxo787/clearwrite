@@ -192,6 +192,118 @@ def login_status(info: CLIInfo) -> dict[str, str]:
             else 'unknown'}
 
 
+MODEL_NAME = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:/-]{0,120}')
+# Aliases documented in `claude --help` ("an alias for the latest model (e.g. 'fable', 'opus', or
+# 'sonnet')"). Claude Code has no model-list command; aliases follow the latest model by design.
+CLAUDE_ALIASES = ('fable', 'opus', 'sonnet')
+
+
+def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
+    """Models from Codex's versioned app-server protocol (v2 `model/list`, the picker list used by
+    its IDE clients). Returns None on any failure so the caller falls back; never raises."""
+    flags = getattr(subprocess, 'CREATE_NO_WINDOW', 0) if os.name == 'nt' else 0
+    try:
+        process = subprocess.Popen([*info.argv, 'app-server'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                   stderr=subprocess.DEVNULL, env=_environment(), creationflags=flags,
+                                   start_new_session=os.name != 'nt')
+    except OSError:
+        return None
+    lines: list[bytes] = []
+    arrived = threading.Condition()
+
+    def read() -> None:
+        try:
+            for line in iter(lambda: process.stdout.readline(1_000_000), b''):
+                with arrived:
+                    lines.append(line)
+                    arrived.notify()
+        except (OSError, ValueError):
+            pass
+        with arrived:
+            lines.append(b'')
+            arrived.notify()
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    deadline = time.monotonic() + timeout
+
+    def send(message: dict) -> None:
+        process.stdin.write((json.dumps(message) + '\n').encode('utf-8'))
+        process.stdin.flush()
+
+    def answer(request_id: int) -> dict | None:
+        with arrived:
+            while True:
+                while lines:
+                    line = lines.pop(0)
+                    if line == b'':
+                        return None
+                    try:
+                        message = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(message, dict) and message.get('id') == request_id:
+                        return message.get('result') if isinstance(message.get('result'), dict) else None
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    return None
+                arrived.wait(left)
+
+    models: list[dict] = []
+    try:
+        send({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
+              'params': {'clientInfo': {'name': 'clearwrite', 'version': '1'}}})
+        if answer(1) is None:
+            return None
+        send({'jsonrpc': '2.0', 'method': 'initialized'})
+        cursor = None
+        for page in range(5):
+            send({'jsonrpc': '2.0', 'id': 2 + page, 'method': 'model/list', 'params': {'cursor': cursor}})
+            result = answer(2 + page)
+            if result is None or not isinstance(result.get('data'), list):
+                return None
+            for item in result['data']:
+                if not isinstance(item, dict) or item.get('hidden') is True:
+                    continue
+                name = item.get('model') or item.get('id')
+                if not isinstance(name, str) or not MODEL_NAME.fullmatch(name):
+                    continue
+                label = item.get('displayName')
+                models.append({'id': name, 'label': label if isinstance(label, str) and label.strip() else name,
+                               'default': item.get('isDefault') is True})
+            cursor = result.get('nextCursor')
+            if not isinstance(cursor, str) or not cursor:
+                break
+    except (OSError, ValueError):
+        return None
+    finally:
+        try:
+            process.stdin.close()
+        except OSError:
+            pass
+        _terminate(process)
+        reader.join(2)
+        try:
+            process.stdout.close()
+        except OSError:
+            pass
+    unique = list({m['id']: m for m in models}.values())
+    return unique[:50] or None
+
+
+def model_options(info: CLIInfo) -> dict:
+    """Choices for the model menu. Every layer can fail without removing the menu: the CLI default
+    and free-text entry always remain."""
+    if info.backend == 'codex':
+        listed = codex_models(info)
+        if listed:
+            return {'source': 'cli', 'models': listed}
+        return {'source': 'none', 'models': [],
+                'note': 'Codex에서 모델 목록을 받지 못했습니다. CLI 기본 모델을 쓰거나 이름을 직접 입력하세요.'}
+    return {'source': 'aliases', 'models': [{'id': a, 'label': a, 'default': False} for a in CLAUDE_ALIASES],
+            'note': '별칭은 해당 계열의 최신 모델을 가리킵니다. 플랜에서 쓸 수 없는 모델은 실행할 때 CLI가 알려 줍니다.'}
+
+
 def connection_check() -> dict:
     """Fresh install, version and sign-in check for every backend, with the next step to take."""
     cli_info.cache_clear()
@@ -202,7 +314,8 @@ def connection_check() -> dict:
         label = 'Codex' if name == 'codex' else 'Claude Code'
         entry = {'id': name, 'name': label, 'installed': info is not None, 'ready': bool(info and info.supported),
                  'version': info.version if info else None, 'login': 'not_checked', 'login_method': None,
-                 'action': None, 'command': None, 'docs': setup['docs']}
+                 'action': None, 'command': None, 'docs': setup['docs'],
+                 'model_options': {'source': 'none', 'models': []}}
         if info is None:
             entry.update(action='install', command=setup['install'][system],
                          message=f'{label} CLI가 설치돼 있지 않습니다. 아래 명령으로 설치한 뒤 다시 점검하세요.')
@@ -211,7 +324,7 @@ def connection_check() -> dict:
                          message=f'{label} CLI가 너무 오래됐거나 확인되지 않습니다. 업데이트한 뒤 다시 점검하세요.')
         else:
             login = login_status(info)
-            entry.update(login=login['state'], login_method=login['method'])
+            entry.update(login=login['state'], login_method=login['method'], model_options=model_options(info))
             if login['state'] == 'logged_out':
                 entry.update(action='login', command=setup['login'],
                              message='로그인이 필요합니다. 터미널에서 아래 명령을 실행해 구독 계정으로 로그인하세요.')

@@ -7,13 +7,14 @@ from pathlib import Path
 import subprocess
 import sys
 import threading
+import time
 import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from clearwrite import model_cli
-from clearwrite.model_cli import CLIInfo, SETUP, connection_check, login_status
+from clearwrite.model_cli import CLIInfo, SETUP, codex_models, connection_check, login_status, model_options
 from clearwrite.ui import Server
 
 CODEX = CLIInfo('codex', ('codex-fixture',), 'codex-cli 1.0')
@@ -157,6 +158,46 @@ class ConnectionCheckTests(unittest.TestCase):
         self.assertEqual((SETUP['codex']['login'], SETUP['claude']['login']), ('codex login', 'claude auth login'))
 
 
+class ModelMenuTests(unittest.TestCase):
+    FAKE = CLIInfo('codex', (sys.executable, str(ROOT / 'tests/fixtures/fake_codex_app_server.py')), 'fake')
+
+    def models(self, mode, timeout=10):
+        with patch.dict(os.environ, {'FAKE_APP_SERVER_MODE': mode}):
+            return codex_models(self.FAKE, timeout=timeout)
+
+    def test_lists_visible_valid_models_across_pages(self):
+        models = self.models('ok')
+        self.assertEqual([m['id'] for m in models], ['model-a', 'model-b'])
+        self.assertEqual(models[1], {'id': 'model-b', 'label': 'model-b', 'default': True})
+
+    def test_failures_return_none(self):
+        for mode, timeout in (('crash', 10), ('error', 10), ('silent', 1)):
+            with self.subTest(mode=mode):
+                started = time.monotonic()
+                self.assertIsNone(self.models(mode, timeout))
+                self.assertLess(time.monotonic() - started, timeout + 9)
+
+    def test_missing_program_returns_none(self):
+        self.assertIsNone(codex_models(CLIInfo('codex', (str(ROOT / 'no-such-codex.exe'),), '')))
+
+    def test_codex_falls_back_without_list_and_claude_uses_aliases(self):
+        with patch('clearwrite.model_cli.codex_models', return_value=None):
+            codex = model_options(CODEX)
+        self.assertEqual((codex['source'], codex['models']), ('none', []))
+        self.assertIn('직접 입력', codex['note'])
+        claude = model_options(CLAUDE)
+        self.assertEqual(claude['source'], 'aliases')
+        self.assertEqual([m['id'] for m in claude['models']], ['fable', 'opus', 'sonnet'])
+
+    def test_check_attaches_menu_only_for_ready_backends(self):
+        with patch('clearwrite.model_cli.cli_info', side_effect=lambda name: {'codex': CODEX, 'claude': None}[name]), \
+             patch('clearwrite.model_cli.login_status', return_value={'state': 'logged_in', 'method': 'subscription'}), \
+             patch('clearwrite.model_cli.codex_models', return_value=[{'id': 'm', 'label': 'M', 'default': False}]):
+            entries = {e['id']: e for e in connection_check()['backends']}
+        self.assertEqual(entries['codex']['model_options']['models'][0]['id'], 'm')
+        self.assertEqual(entries['claude']['model_options'], {'source': 'none', 'models': []})
+
+
 class ConnectionEndpointTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -199,7 +240,10 @@ class ConnectionEndpointTests(unittest.TestCase):
         self.assertIn('id="check-connection"', page)
         self.assertIn('id="connection-report"', page)
         self.assertIn("api('/api/connection')", script)
-        self.assertIn("$('check-connection').onclick=checkConnection", script)
+        self.assertIn("$('check-connection').onclick=() => checkConnection(false)", script)
+        self.assertIn('id="model-choice"', page)
+        self.assertIn("['__custom__','직접 입력…']", script)
+        self.assertIn("['','CLI 기본 모델']", script)
         self.assertIn('if (state.checked) return;', script)
         self.assertNotIn('innerHTML', script)
 

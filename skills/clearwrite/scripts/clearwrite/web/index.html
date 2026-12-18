@@ -10,7 +10,7 @@
 <label class="field">편집 기준<select id="mode"><option value="personal">자연스럽게</option><option value="publish">필자의 말투 유지</option><option value="technical">기술 문서</option><option value="preserve">원문 보존</option></select></label>
 <label class="field">편집자 페르소나 · 개입 강도<select id="persona" aria-describedby="persona-summary">__PERSONA_OPTIONS__</select></label>
 <label class="field">문법 스타일<select id="style" aria-describedby="persona-summary">__STYLE_OPTIONS__</select></label>
-<details class="model-setting"><summary>모델 지정</summary><label class="field">모델 이름 <input id="model" maxlength="120" placeholder="비우면 CLI 기본 모델" aria-label="모델 이름"></label></details>
+<details class="model-setting"><summary>모델 지정</summary><div class="model-panel"><label class="field">모델 <select id="model-choice"><option value="">CLI 기본 모델</option><option value="__custom__">직접 입력…</option></select></label><label class="field" id="model-custom" hidden>모델 이름 <input id="model" maxlength="120" placeholder="비우면 CLI 기본 모델" aria-label="모델 이름"></label><p id="model-note" class="model-note"></p></div></details>
 <span id="connection" class="connection" role="status">모델 연결을 확인하고 있습니다…</span>
 <button id="check-connection" class="secondary" title="설치·로그인 상태를 확인합니다. 글은 보내지 않습니다">연결 점검</button>
 <button id="example" class="secondary">예시 체험</button>
