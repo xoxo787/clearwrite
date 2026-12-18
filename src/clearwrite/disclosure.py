@@ -26,8 +26,8 @@ DISCLAIMER_EN = (
 PRESETS: dict[str, dict[str, str]] = {
     "stm": {
         "id": "stm",
-        "label": "STM 분류 표준 (Basic / Advanced Refinement)",
-        "venue": "STM Association Classification of AI Use",
+        "label": "STM AI 활용 분류 권고 (2025)",
+        "venue": "STM Recommendations for a Classification of AI Use in Academic Manuscript Preparation (2025)",
     },
     "nature": {
         "id": "nature",
@@ -56,8 +56,8 @@ PRESETS: dict[str, dict[str, str]] = {
     },
     "gaidet": {
         "id": "gaidet",
-        "label": "GAIDeT 위임 분류 (비영어권 연구자 표준 선언)",
-        "venue": "GAIDeT Taxonomy",
+        "label": "GAIDeT 위임 분류 (2025 제안 체계)",
+        "venue": "GAIDeT (Generative AI Delegation Taxonomy, 2025 proposal)",
     },
 }
 
@@ -76,7 +76,13 @@ ADVANCED_PERSONAS = frozenset({"columnist", "plain", "friendly", "natural"})
 
 
 def stm_classification(persona_id: str, backend: str, applied_count: int) -> dict[str, str]:
-    """Map ClearWrite persona/backend to STM refinement tiers."""
+    """Map ClearWrite persona/backend to ClearWrite's own intervention levels.
+
+    The 2025 STM recommendations have one language-editing category ("Refine,
+    correct, edit, or format the manuscript to improve clarity of language") and
+    no basic/advanced tiers. These levels are ClearWrite's, not STM's; the name
+    is kept for report compatibility.
+    """
     if backend in {"builtin", "preserve", "demo"}:
         return {
             "level": "none_or_deterministic",
@@ -90,16 +96,16 @@ def stm_classification(persona_id: str, backend: str, applied_count: int) -> dic
             "level": "generative_no_edits",
             "en": "AI-assisted review with zero edits applied (original manuscript text retained)",
             "ko": "생성형 AI 검토 수행 · 적용된 수정 0곳(원문 그대로 유지)",
-            "scope_en": "AI-assisted proofreading check whose proposed edits were not applied",
-            "scope_ko": "생성형 AI 검토를 거쳤으나 수정은 적용하지 않고 원문을 유지",
+            "scope_en": "an AI-assisted proofreading check that left the text unchanged (no edits were proposed or none were kept)",
+            "scope_ko": "생성형 AI 검토를 거쳤으나 수정 제안이 없었거나 채택하지 않아 원문을 유지",
         }
     if persona_id == "proofreader":
         return {
             "level": "basic_refinement",
             "en": "Basic language refinement (spelling, spacing, grammar, and punctuation only)",
             "ko": "기초 언어 교정(맞춤법·띄어쓰기·조사·문법 오류만 수정)",
-            "scope_en": "spelling, grammar, and punctuation proofreading without altering content or structure",
-            "scope_ko": "내용과 구조를 유지한 맞춤법·문법·띄어쓰기 교정",
+            "scope_en": "spelling, grammar, and punctuation proofreading",
+            "scope_ko": "맞춤법·문법·띄어쓰기 교정",
         }
     if persona_id in {"editor", "formal"}:
         return {
@@ -114,8 +120,8 @@ def stm_classification(persona_id: str, backend: str, applied_count: int) -> dic
             "level": "advanced_refinement",
             "en": "Advanced language refinement (sentence-level restructuring for readability while preserving claims and data)",
             "ko": "심화 언어 윤문(사실·수치·주장을 보존하며 문장 구조와 흐름을 재구성)",
-            "scope_en": "readability-focused sentence restructuring and phrasing refinement without content generation",
-            "scope_ko": "새 내용 생성 없이 가독성을 위한 문장 구조·흐름 재구성",
+            "scope_en": "readability-focused sentence restructuring and phrasing refinement",
+            "scope_ko": "가독성을 위한 문장 구조·흐름 재구성",
         }
     return {
         "level": "unspecified_refinement",
@@ -140,11 +146,17 @@ def _guidance(preset: str, level: str) -> dict[str, str]:
             "en": "No edits were applied, but a generative model processed the draft; verify venue disclosure and confidentiality rules.",
         }
     if level == "basic_refinement":
-        if preset in {"nature", "icml"}:
+        if preset == "icml":
             return {
                 "status": "usually_exempt",
-                "ko": "기초 교정(proofreader) 단계는 Nature·ACL·ICML 등에서 보통 공개 면제 영역으로 분류됩니다. 다만 투고처 세부 규정을 확인하세요.",
-                "en": "Basic proofreading is typically exempt from disclosure at Nature/ACL/ICML; confirm venue-specific instructions.",
+                "ko": "ACL·NeurIPS 등은 언어만 다듬는 도움을 공개 대상에서 빼는 경우가 많습니다. 학회·트랙마다 다르므로 해당 연도 규정을 확인하세요.",
+                "en": "ACL/NeurIPS-style policies often exempt language-only assistance; rules differ by venue, year and track, so confirm them.",
+            }
+        if preset == "nature":
+            return {
+                "status": "check_threshold",
+                "ko": "Springer Nature 안내는 'AI 보조 교정'의 공개 여부를 문서마다 다르게 적고 있습니다. 투고 저널의 현재 규정을 확인하고, 가벼운 교정을 넘으면 공개하세요.",
+                "en": "Springer Nature guidance pages differ on whether AI-assisted copy editing must be declared; check the journal's current rules and declare anything beyond light editing.",
             }
         if preset == "elsevier":
             return {
@@ -154,25 +166,31 @@ def _guidance(preset: str, level: str) -> dict[str, str]:
             }
         if preset == "kci":
             return {
-                "status": "usually_exempt",
-                "ko": "한국연구재단 가이드 기준 단순 맞춤법·문법 교정은 공개가 면제·간소화되는 경우가 많으나, 투고 학회지 규정을 확인하세요.",
-                "en": "Basic grammar/spelling checks are often exempt under NRF guidelines; verify the target KCI journal policy.",
+                "status": "check_threshold",
+                "ko": "맞춤법·문법 교정의 공개 기준은 학회지와 소속 기관마다 다릅니다. 한국연구재단 「대학 연구자를 위한 생성형 AI 연구윤리 가이드」와 투고 학회지 규정을 확인하세요.",
+                "en": "Disclosure rules for grammar/spelling checks vary by KCI journal and institution; check the NRF research-ethics guide on generative AI and the journal's policy.",
             }
         if preset == "icmje":
             return {
                 "status": "declare_recommended",
-                "ko": "ICMJE·Science 계열은 기초 언어 교정 목적의 AI 활용도 커버레터와 원고(Methods/Acknowledgments)에 도구명·목적을 명시하는 것을 권장·요구합니다.",
+                "ko": "ICMJE 권고는 AI 활용을 커버레터와 원고 해당 부분에 함께 밝히도록 합니다. 맞춤법 검사기 같은 사소한 도구는 저널마다 예외가 있으니 투고 규정을 확인하세요.",
                 "en": "ICMJE/Science venues generally expect disclosure of AI-assisted editing in the cover letter and manuscript.",
             }
         return {
             "status": "check_threshold",
-            "ko": "기초 언어 교정(Basic refinement) 단계입니다. 저널에 따라 공개 면제이거나 간략 선언을 요구하므로 투고 규정을 확인하세요.",
-            "en": "Classified as Basic language refinement. Some venues exempt basic proofreading while others request a brief declaration; verify venue rules.",
+            "ko": "ClearWrite 기준 기초 언어 교정(맞춤법·문법만) 수준입니다. STM 권고는 공개 여부를 출판사에 맡기므로, 투고처가 면제하는지 간략 선언을 요구하는지 확인하세요.",
+            "en": "ClearWrite level: Basic language refinement (spelling and grammar only). STM leaves disclosure rules to each publisher; some exempt basic proofreading while others request a brief declaration.",
+        }
+    if level == "unspecified_refinement":
+        return {
+            "status": "check_threshold",
+            "ko": "편집 기준이 지정되지 않아 개입 정도를 자동으로 판단할 수 없습니다. 실제 수정 내역을 확인하고 투고처 규정에 맞춰 공개 여부를 정하세요.",
+            "en": "The editing profile is unspecified, so the extent of intervention cannot be classified automatically; review the applied edits and follow the venue's rules.",
         }
     if preset == "icmje":
         return {
             "status": "declare_recommended",
-            "ko": "ICMJE·Science 계열은 언어 교정 목적의 AI 활용도 커버레터와 원고(Methods/Acknowledgments)에 도구명·목적을 명시하는 것을 권장·요구합니다.",
+            "ko": "ICMJE 권고는 AI 활용을 커버레터와 원고 해당 부분(예: 사사)에 함께 밝히도록 합니다. 도구명과 목적을 적으세요.",
             "en": "ICMJE/Science venues generally expect disclosure of AI-assisted editing in the cover letter and manuscript.",
         }
     return {
@@ -201,10 +219,20 @@ def _require_list(value: Any, name: str) -> list[Any]:
 def _parse_rate(stats: dict[str, Any]) -> float:
     if "rate_percent" not in stats:
         return 0.0
-    raw = stats["rate_percent"]
-    if type(raw) not in (int, float) or not math.isfinite(raw):
+    return finite_rate(stats["rate_percent"])
+
+
+def finite_rate(raw: Any) -> float:
+    """Return a finite float rate; huge JSON integers raise InputError instead of OverflowError."""
+    if type(raw) not in (int, float):
         raise InputError("리포트의 change_statistics.rate_percent는 유한한 숫자여야 합니다.")
-    return float(raw)
+    try:
+        value = float(raw)
+    except OverflowError:
+        value = math.inf
+    if not math.isfinite(value):
+        raise InputError("리포트의 change_statistics.rate_percent는 유한한 숫자여야 합니다.")
+    return value
 
 
 def build_disclosure(
@@ -297,12 +325,13 @@ def build_disclosure(
 
     if tier["level"] == "none_or_deterministic":
         en = (
-            f"No generative AI was used on this manuscript. "
-            f"Only ClearWrite {__version__} deterministic inspection ({metrics_en}) was run. {review_en}"
+            f"No generative AI was used in this ClearWrite step: only ClearWrite {__version__} "
+            f"deterministic inspection ({metrics_en}) was run. Other tools used during manuscript "
+            f"preparation must be declared separately. {review_en}"
         )
         ko = (
-            f"본 원고에는 생성형 AI를 사용하지 않았으며, ClearWrite {__version__}의 결정적 검사"
-            f"({metrics_ko})만 수행되었습니다. {review_ko}"
+            f"이 ClearWrite 단계에서는 생성형 AI를 사용하지 않았으며, ClearWrite {__version__}의 결정적 검사"
+            f"({metrics_ko})만 수행되었습니다. 원고 준비 과정에서 쓴 다른 도구는 따로 밝혀야 합니다. {review_ko}"
         )
     elif tier["level"] == "generative_no_edits":
         en = (
@@ -317,48 +346,49 @@ def build_disclosure(
         en = (
             "Declaration of generative AI and AI-assisted technologies in the writing process: "
             f"During the preparation of this work, the author(s) used {tool_en} solely for "
-            f"{tier['scope_en']} ({metrics_en}). No scientific content, data, references, or "
-            f"interpretations were generated by AI. {review_en}"
+            f"{tier['scope_en']} ({metrics_en}). This tool was not used to generate scientific content, "
+            f"data, references, or interpretations. {review_en}"
         )
         ko = (
             "생성형 AI 및 AI 보조 기술 활용 선언(Elsevier/Cell Press 형식): "
             f"저자는 원고 작성 과정에서 {tier['scope_ko']} 목적으로만 {tool_ko}을(를) 활용하였습니다"
-            f"({metrics_ko}). AI를 통한 새 사실·데이터·참고문헌 생성은 없었습니다. {review_ko}"
+            f"({metrics_ko}). 이 도구로 새 사실·데이터·참고문헌·해석을 생성하지 않았습니다. {review_ko}"
         )
     elif preset == "nature":
         en = (
             f"AI-assisted copyediting statement (Springer Nature): The author(s) used {tool_en} "
-            f"for {tier['scope_en']} on human-written text ({metrics_en}). No core arguments, "
-            f"methods, results, or citations were AI-generated. {review_en}"
+            f"for {tier['scope_en']} on human-written text ({metrics_en}). This tool did not generate "
+            f"core arguments, methods, results, or citations. {review_en}"
         )
         ko = (
             f"AI 보조 언어 교정 공개(Springer Nature 형식): 저자가 직접 작성한 초고에 대해 "
             f"{tier['scope_ko']} 목적으로 {tool_ko}을(를) 사용하였습니다({metrics_ko}). "
-            f"핵심 논지·방법·결과·인용은 AI로 생성하지 않았습니다. {review_ko}"
+            f"이 도구로 핵심 논지·방법·결과·인용을 생성하지 않았습니다. {review_ko}"
         )
     elif preset == "icmje":
         en = (
             f"AI-assisted technology disclosure (ICMJE/Science): {tool_en} was used exclusively for "
-            f"{tier['scope_en']} ({metrics_en}). AI tools are not listed as authors and were not used "
+            f"{tier['scope_en']} ({metrics_en}). The tool is not listed as an author and was not used "
             f"to generate research data, analyses, or references. {review_en}"
         )
         ko = (
             f"AI 보조 기술 활용 공개(ICMJE/Science 형식): 본 원고의 {tier['scope_ko']}을 위해 "
-            f"{tool_ko}을(를) 제한적으로 사용하였습니다({metrics_ko}). AI는 저자로 등재되지 않으며 "
+            f"{tool_ko}을(를) 제한적으로 사용하였습니다({metrics_ko}). 이 도구는 저자로 등재되지 않으며 "
             f"연구 데이터·분석·인용 생성에는 사용하지 않았습니다. {review_ko}"
         )
     elif preset == "icml":
-        check_sentence_en = (
-            "Automated checks confirmed that equations, numbers, and citations matched the original draft."
-            if verification_status == "passed" else
-            "Because automated preservation checks did not pass cleanly, all technical claims, equations, "
-            "numbers, and citations require manual verification against the original draft."
-        )
-        check_sentence_ko = (
-            "자동 보존 검사에서 수식·수치·인용이 원문과 일치함을 확인하였습니다."
-            if verification_status == "passed" else
-            "자동 보존 검사가 통과되지 않았으므로 모든 기술적 주장·수식·수치·인용을 원문과 직접 대조해야 합니다."
-        )
+        check_sentence_en = {
+            "passed": "Automated checks found that equations, numbers, and citations matched the original draft.",
+            "flagged": "Because automated preservation checks flagged issues, all technical claims, equations, "
+                       "numbers, and citations require manual verification against the original draft.",
+            "not_run": "Because the automated preservation check result is unavailable, all technical claims, "
+                       "equations, numbers, and citations require manual verification against the original draft.",
+        }[verification_status]
+        check_sentence_ko = {
+            "passed": "자동 보존 검사에서 수식·수치·인용이 원문과 일치하는 것으로 나왔습니다.",
+            "flagged": "자동 보존 검사에서 문제가 표시되었으므로 모든 기술적 주장·수식·수치·인용을 원문과 직접 대조해야 합니다.",
+            "not_run": "자동 보존 검사 결과를 확인할 수 없으므로 모든 기술적 주장·수식·수치·인용을 원문과 직접 대조해야 합니다.",
+        }[verification_status]
         en = (
             f"LLM / AI Disclosure Statement: The author(s) used {tool_en} strictly for {tier['scope_en']} "
             f"of author-drafted prose ({metrics_en}). {check_sentence_en} {review_en}"
@@ -374,27 +404,29 @@ def build_disclosure(
         )
         ko = (
             f"생성형 AI 활용 공개(한국연구재단·KCI 형식): 저자는 본 논문의 {tier['scope_ko']}을 위해 "
-            f"{tool_ko}을(를) 보조적으로 활용하였습니다({metrics_ko}). 원고의 연구 내용·데이터·인용은 "
-            f"저자가 직접 작성하였으며, {review_ko}"
+            f"{tool_ko}을(를) 보조적으로 활용하였습니다({metrics_ko}). 이 도구로 연구 내용·데이터·인용을 "
+            f"생성하지 않았습니다. {review_ko}"
         )
     elif preset == "gaidet":
         en = (
             f"GAIDeT Declaration — Task delegated: Writing & Language Editing ({tier['en']}). "
             f"Tool: {tool_en}. Edit audit: {metrics_en}. "
-            f"Non-delegated tasks: Conceptualization, methodology, data analysis, citations, and final claims. {review_en}"
+            f"Not delegated to this tool: conceptualization, methodology, data analysis, citations, and final claims. {review_en}"
         )
         ko = (
             f"GAIDeT 위임 선언 — 위임 영역: 문장 윤문 및 언어 교정({tier['ko']}). "
             f"사용 도구: {tool_ko}. 편집 증적: {metrics_ko}. "
-            f"미위임 영역: 연구 설계, 방법론, 데이터 분석, 참고문헌, 핵심 주장. {review_ko}"
+            f"이 도구에 위임하지 않은 영역: 연구 설계, 방법론, 데이터 분석, 참고문헌, 핵심 주장. {review_ko}"
         )
     else:  # stm
         en = (
-            f"STM AI-Use Disclosure — Classification: {tier['en']}. "
+            "AI-use disclosure (STM category: refine, correct, edit, or format the manuscript to improve "
+            f"clarity of language) — ClearWrite intervention level: {tier['en']}. "
             f"Tool: {tool_en}. Audit trail: {metrics_en}. {review_en}"
         )
         ko = (
-            f"STM AI 활용 분류 공개 — 등급: {tier['ko']}. "
+            "AI 활용 공개(STM 분류: 언어 명료성을 위한 원고 다듬기·교정·편집·서식) — "
+            f"ClearWrite 개입 수준: {tier['ko']}. "
             f"도구: {tool_ko}. 검수 증적: {metrics_ko}. {review_ko}"
         )
 
@@ -417,7 +449,7 @@ def build_disclosure(
     }
     return {
         "schema_version": "1.0",
-        "preset": PRESETS[preset],
+        "preset": dict(PRESETS[preset]),
         "stm_classification": tier,
         "guidance": guide,
         "statement_en": en,
@@ -429,4 +461,4 @@ def build_disclosure(
 
 
 def list_presets() -> list[dict[str, str]]:
-    return list(PRESETS.values())
+    return [dict(item) for item in PRESETS.values()]

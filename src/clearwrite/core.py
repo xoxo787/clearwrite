@@ -66,7 +66,7 @@ CLAIM_RE = {key: re.compile(pattern, re.I) for key, pattern in CLAIM_PATTERNS.it
 # Academic hedging cues: distinguish tentative claims from definitive ones in academic mode.
 HEDGING_PATTERNS = {
     "tentative": (
-        r"시사(?:하|한|했|됨|된|할)|추정(?:되|된|한|하|할)|잠정(?:적)?|"
+        r"시사(?:하|한|했|됨|된|할)|추정(?:되|된|됐|됨|한|하|할|했)|잠정(?:적)?|"
         r"불확실(?:하|히|한)|"
         r"가능성(?:이|을|은)?(?=\s|$|[.,!?])|"
         r"\b(?:suggest(?:s|ed|ing)?|indicate(?:s|d)?|indicating|appear(?:s|ed|ing)?|"
@@ -217,9 +217,10 @@ def protected_spans(text: str, terms: tuple[str, ...] = ()) -> list[tuple[int, i
         (r"\$\$[^$]{1,4000}\$\$", "math"),
         (r"\\\[(?:[^\\]|\\[^\]]){1,4000}\\\]|\\\((?:[^\\]|\\[^)]){1,1000}\\\)", "math"),
         # Inline LaTeX math; skip bare or suffixed currency amounts such as "$100 to $200", "$5-$10", "$100k and $200k".
-        (r"(?<!\\)(?<!\$)\$(?!\s)(?!\d[\d,.]*(?:[kKmMbBtT]?(?:\s|$|[-–~.,;:!?)])))[^$\n]{1,500}(?<!\s)\$", "math"),
+        # Escaped dollars (\$) inside math are consumed as pairs so they never close the span early.
+        (r"(?<!\\)(?<!\$)\$(?!\s)(?!\d[\d,.]*(?:[kKmMbBtT]?(?:\s|$|[-–~.,;:!?)/])))(?:\\.|[^$\\\n]){1,500}(?<!\s)\$", "math"),
         (r"\\(?:cite[a-z]*|parencite|textcite|autocite|ref|eqref|autoref|cref|label)\*?(?:\[[^\]\n]{0,120}\]){0,2}\{[^}\n]{1,300}\}", "citation"),
-        (r"\((?:(?:e\.g\.,?\s+|see\s+|cf\.\s+)?(?:[A-Z][A-Za-z'’-]+(?:(?:,\s*[A-Z][A-Za-z'’-]+)*(?:,?\s*(?:&|and)\s+[A-Z][A-Za-z'’-]+)|\s+et\s+al\.)?|[가-힣]{2,6}(?:[·,]\s*[가-힣]{2,6}|\s*외)?),?\s*(?:19|20)\d{2}[a-z]?(?:,\s*pp?\.\s*\d+(?:[–-]\d+)?)?(?:;\s*)?)+\)", "citation"),
+        (r"\((?:(?:e\.g\.,?\s+|see\s+|cf\.\s+)?(?:[A-Z\u00C0-\u00D6\u00D8-\u00DE\u0100-\u024F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F'’-]+(?:(?:,\s*[A-Z\u00C0-\u00D6\u00D8-\u00DE\u0100-\u024F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F'’-]+)*(?:,?\s*(?:&|and)\s+[A-Z\u00C0-\u00D6\u00D8-\u00DE\u0100-\u024F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F'’-]+)|\s+et\s+al\.)?|[가-힣]{2,6}(?:[·,]\s*[가-힣]{2,6}|\s*외)?),?\s*(?:19|20)\d{2}[a-z]?(?:,\s*pp?\.\s*\d+(?:[–-]\d+)?)?(?:;\s*)?)+\)", "citation"),
         (r"(?<!\w)'[^'\n]{1,12000}'(?!\w)", "quotation"),
         (r'"[^"]{1,12000}"|“[^”]{1,12000}”|‘[^’]{1,12000}’|「[^」]{1,12000}」|『[^』]{1,12000}』', "quotation"),
         (r"https?://[^\s<>\"'`]+", "url"),
@@ -261,8 +262,10 @@ def claim_signature(text: str) -> dict[str, int]:
     return {key: len(pattern.findall(text)) for key, pattern in CLAIM_RE.items()}
 
 
-def hedging_signature(text: str) -> dict[str, int]:
-    return {key: len(pattern.findall(text)) for key, pattern in HEDGING_RE.items()}
+def hedging_signature(text: str) -> list[str]:
+    """Ordered hedging cue classes, so swapping certainty between two claims is still a change."""
+    hits = [(m.start(), key) for key, pattern in HEDGING_RE.items() for m in pattern.finditer(text)]
+    return [key for _, key in sorted(hits)]
 
 
 def number_signature(text: str) -> list[str]:

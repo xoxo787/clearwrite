@@ -144,10 +144,10 @@ def reapply_selected(data: dict) -> dict:
         raise InputError('선택한 수정 번호가 유효하지 않습니다.')
     if len(set(selected)) != len(selected):
         raise InputError('선택한 수정 번호가 중복되었습니다.')
-    raw_mode = data.get('mode')
-    mode = 'personal' if raw_mode is None else raw_mode
+    # Mode is required: silently defaulting to personal would drop academic hedging guards.
+    mode = data.get('mode')
     if not isinstance(mode, str) or mode not in MODES:
-        raise InputError('알 수 없는 편집 기준입니다.')
+        raise InputError('편집 기준(mode)을 지정해야 합니다.')
     terms = _parse_terms(data.get('terms'))
     persona = get_persona(data.get('persona'))
     style = resolve_style(persona, data.get('style') or None)
@@ -160,9 +160,12 @@ def reapply_selected(data: dict) -> dict:
     result = apply_plan(text, subset_plan, terms=terms, max_change=max_change, policy=policy,
                         guard_hedging=(mode == 'academic'), **gates)
     result.update(comparison(text, result))
+    # Provenance comes from the original result; an unknown origin is an error, not a guess.
     raw_backend = _optional_str(data.get('backend'), '백엔드 이름', None)
-    backend = 'preserve' if mode == 'preserve' else (raw_backend or 'local')
-    model = _optional_str(data.get('model'), '모델 이름', None)
+    if mode != 'preserve' and raw_backend is None:
+        raise InputError('원래 결과의 백엔드를 지정해야 합니다.')
+    backend = 'preserve' if mode == 'preserve' else raw_backend
+    model = None if mode == 'preserve' else _optional_str(data.get('model'), '모델 이름', None)
     result.update(backend=backend, model=model, mode=mode, terms=list(terms), source_text=text,
                   demonstration=(backend == 'demo'), model_requests=0, cli_runs=0,
                   persona=persona.public(), edit_budget={'max_change': max_change, 'policy': policy},
@@ -338,7 +341,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/api/jobs':
                 action = data.get('action')
                 if action == 'rewrite':
-                    allowed = {'action', 'text', 'mode', 'persona', 'style', 'backend', 'model', 'allow_model', 'terms', 'voice'}
+                    # 'candidate' stays accepted (and ignored) for clients built against the older shared key set.
+                    allowed = {'action', 'text', 'candidate', 'mode', 'persona', 'style', 'backend', 'model', 'allow_model', 'terms', 'voice'}
                     if set(data) - allowed or not isinstance(data.get('text'), str):
                         raise InputError('요청 형식이 올바르지 않습니다.')
                     checked_text(data['text'])
@@ -350,7 +354,8 @@ class Handler(BaseHTTPRequestHandler):
                     resolve_style(get_persona(data.get('persona')), data.get('style') or None)
                     task = partial(rewrite_job, data)
                 elif action == 'style':
-                    allowed = {'action', 'text', 'candidate', 'backend', 'model', 'allow_model'}
+                    # 'mode', 'persona' and 'style' stay accepted (and ignored) for older clients.
+                    allowed = {'action', 'text', 'candidate', 'mode', 'persona', 'style', 'backend', 'model', 'allow_model'}
                     if set(data) - allowed or not isinstance(data.get('text'), str):
                         raise InputError('요청 형식이 올바르지 않습니다.')
                     checked_text(data['text'])

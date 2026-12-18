@@ -44,7 +44,12 @@ ENDINGS = (
 TRAILING = "\"'”’)」』]>*_ \t"
 TRAILING_CLOSERS = "\"'”’)」』]>*_"
 TERMINATOR_RE = re.compile(r"[.!?。！？]+")
-ABBREV_RE = re.compile(r"(?:\b(?:e\.g|i\.e|vs|Fig|Figs|Tab|Eq|Eqs|Dr|Mr|Ms|Prof)|\bet\s+al)$")
+# e.g./i.e. are matched case-insensitively (sentence-initial "E.g."); the rest stay case-sensitive so
+# lowercase units such as "10 ms." still end a sentence.
+ABBREV_RE = re.compile(r"(?:\b(?:(?i:e\.g|i\.e)|vs|Fig|Figs|Tab|Eq|Eqs|Dr|Mr|Ms|Prof)|\bet\s+al)$")
+EI_FIRST_DOT_RE = re.compile(r"\b[ei]$", re.I)
+NON_TRAILING_RE = re.compile("[^" + re.escape(TRAILING) + "]")
+ABBREV_WINDOW = 16  # Longest abbreviation plus spacing; keeps each check O(1) instead of rescanning the segment.
 
 
 def _iter_sentences(text: str):
@@ -64,9 +69,11 @@ def _iter_sentences(text: str):
                 next_ch = body[m_end] if m_end < len(body) else ""
                 if prev_ch.isdigit() and next_ch.isdigit():
                     continue  # Decimal number such as 3.14
-                if re.search(r"\b[ei]$", body[seg_start:m_start], re.I) and body[m_end:m_end + 2].lower() in {"g.", "e."}:
+                window = max(seg_start, m_start - ABBREV_WINDOW)
+                if EI_FIRST_DOT_RE.search(body, window, m_start) and body[m_end:m_end + 2].lower() in {"g.", "e."}:
                     continue  # First dot of e.g. or i.e.
-                if ABBREV_RE.search(body[seg_start:m_start]):
+                # An abbreviation at the very end of a line still ends that sentence (e.g. "... Kim et al.").
+                if NON_TRAILING_RE.search(body, m_end) and ABBREV_RE.search(body, window, m_start):
                     continue  # Common scholarly abbreviation such as Fig. 1, Dr. Kim, et al.
             end = m_end
             while end < len(body) and body[end] in TRAILING_CLOSERS:

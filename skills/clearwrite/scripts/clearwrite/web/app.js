@@ -4,7 +4,7 @@
   const token = document.querySelector('meta[name="clearwrite-token"]').content;
   const state = {generation:0, result:null, generatedAt:-1, selected:0, busy:false, job:null,
     backends:[], style:null, editing:true, stopped:false, checking:false, checked:false, models:{}, lastBackend:'codex',
-    basePlan:null, selectedIds:new Set(), initialRejected:[], disclosure:null, disclosureSeq:0};
+    basePlan:null, selectedIds:new Set(), initialRejected:[], disclosure:null, disclosureSeq:0, disclosureActive:false};
   const label = {codex:'Codex', claude:'Claude Code', demo:'예시', preserve:'원문 보존 · 모델 요청 없음', local:'로컬 재적용'};
   const errors = {
     numbers_units_or_order_changed:'숫자·단위 변경',
@@ -150,7 +150,7 @@
     const seenRej=new Set();
     for (const item of [...state.initialRejected, ...(result.rejected_edits||[])]) {
       const edit=item.edit||{};
-      const key=`${edit.start}:${edit.end}:${item.reason||''}`;
+      const key=JSON.stringify([edit.start,edit.end,edit.original,edit.replacement,item.reason||'']);
       if (seenRej.has(key)) continue;
       seenRej.add(key);
       mergedRejected.push(item);
@@ -174,6 +174,7 @@
   }
   function resetDisclosure() {
     state.disclosure=null;
+    state.disclosureActive=false;
     state.disclosureSeq++;
     $('disclosure-reviewed').checked=false;
     $('disclosure-output').hidden=true;
@@ -181,10 +182,12 @@
     $('disclosure-ko').textContent='';
     $('disclosure-guidance').textContent=current()?'형식을 고르고 [공개문 만들기]를 누르면 영문·국문 초안이 생성됩니다.':'윤문 결과가 나오면 저널·학회 형식에 맞는 공개문 초안을 만들 수 있습니다.';
   }
-  async function reapplySelected() {
+  async function reapplySelected(nextIds) {
     if (!current() || !state.basePlan) return;
     const generation=state.generation;
-    const selected=Array.from(state.selectedIds).sort((a,b)=>a-b);
+    const previousIds=state.selectedIds;
+    state.selectedIds=nextIds;
+    const selected=Array.from(nextIds).sort((a,b)=>a-b);
     busy(true);
     try {
       const updated=await api('/api/reapply',{
@@ -195,12 +198,17 @@
         persona:(state.result.persona&&state.result.persona.id)||'editor',
         style:(state.result.style&&state.result.style.id)||'keep',
         terms:Array.isArray(state.result.terms)?state.result.terms:[],
-        backend:state.result.backend||'local',
+        backend:state.result.backend??null,
         model:state.result.model??null,
       });
       render(updated,generation,true);
     } catch (error) {
-      if (generation===state.generation) message(error.message||'선택 재적용에 실패했습니다.','error');
+      if (generation===state.generation) {
+        // Keep checkboxes truthful: the applied result did not change, so restore the previous selection.
+        state.selectedIds=previousIds;
+        reasons(state.result);
+        message(error.message||'선택 재적용에 실패했습니다.','error');
+      }
     } finally {
       busy(false);
     }
@@ -232,8 +240,9 @@
       const checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.className='edit-toggle';
       checkbox.checked=checked; checkbox.setAttribute('aria-label',`수정 ${baseId} 적용 여부`);
       checkbox.addEventListener('change',() => {
-        if (checkbox.checked) state.selectedIds.add(baseId); else state.selectedIds.delete(baseId);
-        reapplySelected();
+        const next=new Set(state.selectedIds);
+        if (checkbox.checked) next.add(baseId); else next.delete(baseId);
+        reapplySelected(next);
       });
       toggleLabel.append(checkbox);
       const number=document.createElement('span'); number.className='change-number'; number.textContent=String(baseId);
@@ -459,18 +468,23 @@
   };
   $('select-all-edits').onclick=() => {
     if (!state.basePlan) return;
-    state.selectedIds=new Set(state.basePlan.edits.map((_,i)=>i+1));
-    reapplySelected();
+    reapplySelected(new Set(state.basePlan.edits.map((_,i)=>i+1)));
   };
   $('clear-all-edits').onclick=() => {
     if (!state.basePlan) return;
-    state.selectedIds.clear();
-    reapplySelected();
+    reapplySelected(new Set());
   };
   async function generateDisclosure() {
     if (!current()) return;
     const generation=state.generation;
     const seq=++state.disclosureSeq;
+    // Never leave a draft built from older settings copyable while a new one is pending or failed.
+    state.disclosureActive=true;
+    state.disclosure=null;
+    $('disclosure-output').hidden=true;
+    $('disclosure-en').textContent='';
+    $('disclosure-ko').textContent='';
+    $('disclosure-guidance').textContent='공개문 초안을 만드는 중입니다…';
     try {
       const res=await api('/api/disclose',{
         report:state.result,
@@ -485,12 +499,15 @@
       $('disclosure-ko').textContent=res.statement_ko;
       $('disclosure-output').hidden=false;
     } catch (error) {
-      if (generation===state.generation && seq===state.disclosureSeq) message(error.message||'공개문 생성에 실패했습니다.','error');
+      if (generation===state.generation && seq===state.disclosureSeq) {
+        $('disclosure-guidance').textContent='공개문을 만들지 못했습니다. 형식을 확인하고 다시 시도하세요.';
+        message(error.message||'공개문 생성에 실패했습니다.','error');
+      }
     }
   }
   $('generate-disclosure').onclick=generateDisclosure;
-  $('disclosure-preset').onchange=() => { if (state.disclosure && current()) generateDisclosure(); };
-  $('disclosure-reviewed').onchange=() => { if (state.disclosure && current()) generateDisclosure(); };
+  $('disclosure-preset').onchange=() => { if (state.disclosureActive && current()) generateDisclosure(); };
+  $('disclosure-reviewed').onchange=() => { if (state.disclosureActive && current()) generateDisclosure(); };
   $('copy-disclosure-en').onclick=async() => {
     if (!state.disclosure) return;
     try { await navigator.clipboard.writeText(state.disclosure.statement_en); message('영문 공개문을 복사했습니다.','success'); }

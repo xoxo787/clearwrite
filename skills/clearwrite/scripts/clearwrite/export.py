@@ -8,7 +8,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import html
 import io
-import math
 from typing import Any
 import xml.etree.ElementTree as ET
 import zipfile
@@ -16,7 +15,7 @@ import zipfile
 from . import __version__
 from .comparison import comparison
 from .core import InputError
-from .disclosure import build_disclosure
+from .disclosure import build_disclosure, finite_rate
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 XML_NS = "http://www.w3.org/XML/1998/namespace"
@@ -39,6 +38,16 @@ def _xml_safe(text: str) -> str:
 
 def _esc(value: Any) -> str:
     return html.escape("" if value is None else str(value))
+
+
+def _optional(data: dict[str, Any], key: str, kind: type, default: Any) -> Any:
+    """Missing or null keeps the default; any other wrong type is an input error, never silently emptied."""
+    value = data.get(key)
+    if value is None:
+        return default
+    if not isinstance(value, kind):
+        raise InputError(f"리포트의 {key} 형식이 올바르지 않습니다.")
+    return value
 
 
 def _initials(name: str) -> str:
@@ -115,29 +124,22 @@ def export_html_proof(
     """Build a self-contained offline HTML proofreading & provenance sheet."""
     _, data = _resolve_source_and_comparison(report)
     disclosure = build_disclosure(data, preset=preset, model_name=model_name, author_reviewed=author_reviewed)
-    stats = data.get("change_statistics") or {}
-    if not isinstance(stats, dict):
-        raise InputError("리포트의 change_statistics 형식이 올바르지 않습니다.")
-    rate_raw = stats.get("rate_percent", 0.0) if "rate_percent" in stats else 0.0
-    if type(rate_raw) not in (int, float) or not math.isfinite(rate_raw):
-        raise InputError("리포트의 change_statistics.rate_percent는 유한한 숫자여야 합니다.")
-    rate_percent = float(rate_raw)
+    stats = _optional(data, "change_statistics", dict, {})
+    rate_percent = finite_rate(stats["rate_percent"]) if "rate_percent" in stats else 0.0
 
     verification = data.get("verification") if isinstance(data.get("verification"), dict) else {}
     persona = data.get("persona") if isinstance(data.get("persona"), dict) else {}
     style = data.get("style") if isinstance(data.get("style"), dict) else {}
-    changes = data.get("changes") or []
-    rejected = data.get("rejected_edits") or []
-    notes = data.get("notes") or []
-    if not isinstance(rejected, list) or not isinstance(notes, list):
-        raise InputError("리포트의 rejected_edits 또는 notes 형식이 올바르지 않습니다.")
+    changes = _optional(data, "changes", list, [])
+    rejected = _optional(data, "rejected_edits", list, [])
+    notes = _optional(data, "notes", list, [])
 
     rows = []
     for item in changes:
         if not isinstance(item, dict) or "id" not in item:
             raise InputError("리포트의 changes 항목 형식이 올바르지 않습니다.")
         repl_raw = item.get("replacement")
-        repl_text = _esc(repl_raw) if (isinstance(repl_raw, str) and repl_raw) else "(삭제)"
+        repl_text = "(삭제)" if repl_raw is None or repl_raw == "" else _esc(repl_raw)
         rows.append(
             "<tr>"
             f"<td>{_esc(item['id'])}</td>"
@@ -256,14 +258,15 @@ def _append_runs(parent: ET.Element, text: str, *, tag: str = "t") -> None:
 def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -> bytes:
     """Generate a minimal OOXML .docx with native Word Tracked Changes (<w:del>/<w:ins>) and comments."""
     source_text, data = _resolve_source_and_comparison(report)
-    raw_edits = data.get("applied_edits") or []
+    raw_edits = _optional(data, "applied_edits", list, [])
     for e in raw_edits:
-        if not isinstance(e, dict) or not {"start", "end", "original", "replacement"} <= set(e):
+        if (not isinstance(e, dict) or not {"start", "end", "original", "replacement"} <= set(e)
+                or type(e["start"]) is not int or type(e["end"]) is not int
+                or not 0 <= e["start"] <= e["end"] <= len(source_text)
+                or not isinstance(e["original"], str) or not isinstance(e["replacement"], str)):
             raise InputError("DOCX 생성할 편집 항목 형식이 올바르지 않습니다.")
     edits = sorted(raw_edits, key=lambda e: (e["start"], e["end"]))
-    notes = data.get("notes") or []
-    if not isinstance(notes, list):
-        raise InputError("리포트의 notes 형식이 올바르지 않습니다.")
+    notes = _optional(data, "notes", list, [])
     author_name = _xml_safe(author.strip() or "ClearWrite")[:80]
     author_initials = _initials(author_name)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

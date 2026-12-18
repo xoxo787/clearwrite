@@ -81,8 +81,13 @@ def write_bytes(path: str, data: bytes, *, force: bool = False, inputs: tuple[st
     # For new files use exclusive creation, preventing check/use races.
     if not force:
         fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
-        with os.fdopen(fd, "wb") as f:
-            f.write(data)
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(data)
+        except BaseException:
+            # O_EXCL means this process created the file, so a partial write is ours to remove.
+            os.unlink(p)
+            raise
         return
     # Atomic replacement does not follow a target symlink introduced by a race.
     fd, temporary = tempfile.mkstemp(prefix=".clearwrite-", dir=p.parent)

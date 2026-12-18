@@ -259,7 +259,13 @@ class DisclosureAndExportTests(unittest.TestCase):
         report["persona"] = {"id": "proofreader", "label": "꼼꼼한 교정자"}
         out = build_disclosure(report, preset="nature")
         self.assertEqual(out["stm_classification"]["level"], "basic_refinement")
-        self.assertEqual(out["guidance"]["status"], "usually_exempt")
+        # Springer Nature pages disagree on copy-editing declarations, so never claim an exemption.
+        self.assertEqual(out["guidance"]["status"], "check_threshold")
+        self.assertEqual(build_disclosure(report, preset="icml")["guidance"]["status"], "usually_exempt")
+        self.assertEqual(build_disclosure(report, preset="kci")["guidance"]["status"], "check_threshold")
+        stm_statement = build_disclosure(report, preset="stm")["statement_en"]
+        self.assertIn("STM category: refine, correct, edit, or format", stm_statement)
+        self.assertIn("ClearWrite intervention level", stm_statement)
         self.assertFalse(out["provenance"]["author_reviewed"])
 
         # STM default preset also describes proofreader as basic_refinement, not standard/advanced.
@@ -342,6 +348,136 @@ class DisclosureAndExportTests(unittest.TestCase):
             self.assertEqual(disc["preset"]["id"], "kci")
             self.assertIn("GAIDeT", html_path.read_text(encoding="utf-8"))
             self.assertTrue(zipfile.is_zipfile(docx_path))
+
+
+class CrossReviewRegressionTests(unittest.TestCase):
+    """Regressions from the 2026-12-18 cross-review of the roadmap branch."""
+
+    def report(self):
+        return DisclosureAndExportTests.sample_report(self)
+
+    def test_huge_integer_rate_is_an_input_error_not_overflow(self):
+        report = self.report()
+        report["change_statistics"]["rate_percent"] = 10 ** 400
+        with self.assertRaises(InputError):
+            build_disclosure(report)
+        with self.assertRaises(InputError):
+            export_html_proof(report)
+
+    def test_html_export_rejects_wrong_container_types_instead_of_emptying_them(self):
+        for key, bad in (("change_statistics", []), ("notes", False), ("rejected_edits", {}), ("changes", "x")):
+            report = self.report()
+            report[key] = bad
+            with self.subTest(key=key), self.assertRaises(InputError):
+                export_html_proof(report)
+
+    def test_html_export_shows_non_string_replacement_instead_of_deletion(self):
+        report = self.report()
+        report["changes"][0]["replacement"] = 10
+        doc = export_html_proof(report)
+        self.assertIn("<td class='repl'>10</td>", doc)
+
+    def test_docx_rejects_reversed_or_mistyped_offsets(self):
+        for edit in ({"start": 2, "end": 1, "original": "", "replacement": "X"},
+                     {"start": "0", "end": 1, "original": "이", "replacement": "X"}):
+            report = self.report()
+            report["applied_edits"] = [report["applied_edits"][0], edit]
+            with self.subTest(edit=edit), self.assertRaises(InputError):
+                export_docx_tracked(report)
+        report = self.report()
+        report["applied_edits"] = {}
+        with self.assertRaises(InputError):
+            export_docx_tracked(report)
+
+    def test_disclosure_statements_scope_negative_claims_to_this_tool(self):
+        report = self.report()
+        for preset in PRESETS:
+            out = build_disclosure(report, preset=preset)
+            with self.subTest(preset=preset):
+                self.assertNotIn("No scientific content", out["statement_en"])
+                self.assertNotIn("were AI-generated", out["statement_en"])
+        det = {**report, "backend": "builtin"}
+        out = build_disclosure(det)
+        self.assertIn("in this ClearWrite step", out["statement_en"])
+        self.assertNotIn("used on this manuscript", out["statement_en"])
+
+    def test_icml_statement_distinguishes_unavailable_from_failed_checks(self):
+        report = self.report()
+        report["verification"] = {k: v for k, v in report["verification"].items() if k != "passed"}
+        out = build_disclosure(report, preset="icml")
+        self.assertIn("result is unavailable", out["statement_en"])
+        self.assertIn("확인할 수 없으므로", out["statement_ko"])
+
+    def test_unspecified_persona_guidance_does_not_assert_restructuring(self):
+        report = {**self.report(), "persona": {"id": "custom-x"}}
+        out = build_disclosure(report)
+        self.assertEqual(out["guidance"]["status"], "check_threshold")
+        self.assertNotIn("modifies phrasing", out["guidance"]["en"])
+
+    def test_preset_listing_returns_copies(self):
+        from clearwrite.disclosure import list_presets
+        list_presets()[0].clear()
+        self.assertTrue(list_presets()[0])
+        build_disclosure(self.report())["preset"].clear()
+        self.assertTrue(PRESETS["stm"])
+
+    def test_hedging_guard_detects_swapped_certainty(self):
+        text = "Method A appears reliable. Method B is definitely reliable."
+        swapped = "Method A is definitely reliable. Method B appears reliable."
+        self.assertIn("academic_hedging_changed", verify(text, swapped, guard_hedging=True)["failures"])
+        ko = "연구진은 이를 효과로 추정했다."
+        self.assertNotIn("academic_hedging_changed",
+                         verify(ko, "연구진은 이를 효과로 추정하였다.", guard_hedging=True)["failures"])
+
+    def test_math_and_citation_protection_edge_cases(self):
+        def kinds(text):
+            return [(text[a:b], k) for a, b, k in protected_spans(text)]
+        self.assertIn(("$x + \\text{\\$5}$", "math"), kinds("식 $x + \\text{\\$5}$ 끝"))
+        self.assertEqual(kinds("$5/$10 가격"), [])
+        self.assertIn(("(García, 2020)", "citation"), kinds("(García, 2020) 결과"))
+
+    def test_sentence_splitter_edges_and_linear_time(self):
+        from clearwrite.styles import _iter_sentences
+        def spans(text):
+            return [text[a:b] for a, b in _iter_sentences(text)]
+        self.assertEqual(spans("이 결과의 출처는 Kim et al.\n"), ["이 결과의 출처는 Kim et al."])
+        self.assertEqual(spans("E.g. 다음과 같습니다."), ["E.g. 다음과 같습니다."])
+        self.assertEqual(spans("측정은 10 ms. 끝."), ["측정은 10 ms.", " 끝."])
+        import time
+        started = time.perf_counter()
+        self.assertEqual(len(spans("Fig. " * 20000 + "확인했다.")), 1)
+        self.assertLess(time.perf_counter() - started, 5)
+
+    def test_reapply_requires_mode_and_origin_and_drops_model_for_preserve(self):
+        d = demo()
+        base = {"text": d["source_text"], "plan": d["proposed_plan"], "selected": [1],
+                "persona": "editor", "style": "keep", "backend": "demo"}
+        with self.assertRaises(InputError):
+            reapply_selected(base)  # mode omitted
+        with self.assertRaises(InputError):
+            reapply_selected({**base, "mode": "personal", "backend": None})
+        kept = reapply_selected({**base, "mode": "preserve", "backend": "codex", "model": "gpt-x"})
+        self.assertEqual(kept["backend"], "preserve")
+        self.assertIsNone(kept["model"])
+
+    def test_failed_exclusive_write_leaves_no_partial_file(self):
+        from clearwrite import io as cw_io
+        class Boom(Exception):
+            pass
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "out.docx"
+            real_fdopen = cw_io.os.fdopen
+            def failing_fdopen(fd, *args, **kwargs):
+                handle = real_fdopen(fd, *args, **kwargs)
+                def write(_data):
+                    raise Boom()
+                handle.write = write
+                return handle
+            with patch.object(cw_io.os, "fdopen", failing_fdopen), self.assertRaises(Boom):
+                cw_io.write_bytes(str(target), b"data")
+            self.assertFalse(target.exists())
+            cw_io.write_bytes(str(target), b"data")
+            self.assertEqual(target.read_bytes(), b"data")
 
 
 class WebNewEndpointsTests(unittest.TestCase):
