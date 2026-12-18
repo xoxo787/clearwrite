@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORIES = {'src','scripts','tests','skills','plugins','docs','data','examples','licenses','reports','.github','.agents'}
-TOP_FILES = {'README.md','README.en.md','LICENSE','THIRD_PARTY_NOTICES.md','SECURITY.md','AGENTS.md','CHANGELOG.md','CONTRIBUTING.md','pyproject.toml','requirements-build.txt','requirements-build.lock.txt','rewrite.py','.gitignore','.gitattributes'}
+TOP_FILES = {'README.md','README.en.md','LICENSE','THIRD_PARTY_NOTICES.md','SECURITY.md','AGENTS.md','CHANGELOG.md','CONTRIBUTING.md','CODE_OF_CONDUCT.md','pyproject.toml','requirements-build.txt','requirements-build.lock.txt','rewrite.py','.gitignore','.gitattributes'}
 SKIP_PARTS = {'__pycache__','.venv','node_modules','reproduced','local','browser-local','dist','build'}
 SECRET_RE = re.compile(rb'(?:-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{25,}|\bgithub_pat_[A-Za-z0-9_]{25,}|\bsk-(?:proj-)?[A-Za-z0-9_-]{25,})')
 

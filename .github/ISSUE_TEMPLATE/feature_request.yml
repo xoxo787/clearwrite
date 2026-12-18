@@ -1,0 +1,29 @@
+name: 기능 제안 · Feature request
+description: 필요한 기능이나 개선을 제안해 주세요.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 어떤 문제를 겪고 있나요
+      description: 기능보다 먼저, 지금 무엇이 불편한지 적어 주세요.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 제안
+    validations:
+      required: true
+  - type: textarea
+    id: meaning
+    attributes:
+      label: 뜻 보존과의 관계 (선택)
+      description: 이 기능이 원문의 사실·수치·주장을 바꿀 수 있다면 어떻게 막을지 적어 주세요.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 확인
+      options:
+        - label: AI 탐지기 회피나 가짜 인용·경험 생성을 위한 제안이 아닙니다.
+          required: true

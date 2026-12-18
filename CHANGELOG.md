@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — 2026-11-29
+## 0.5.0 — 2026-12-18
+
+### Repository and build
+- Build lock updated from a fresh Windows build environment (Python 3.13): pip 26.3.1, setuptools 84.1.0 and wheel 0.46.2. This addresses the three open Dependabot alerts on the old lock (pip, setuptools, wheel). Runtime dependencies remain zero.
+- Added `CODE_OF_CONDUCT.md`, issue forms for bugs and feature requests, and a pull request checklist that asks contributors to mark only checks they actually ran.
+- The 0.5.0 Windows build stores only relative module paths (no build-machine paths). Checked by inspecting every module in the bundled archive.
 
 ### Stability & schema fixes
 - Codex feature discovery stays fail-closed: Codex is used only when every restricted feature in `CODEX_DISABLED_FEATURES` appears in `codex features list` and is disabled per run. A draft that accepted a partial list was reverted before release, because a renamed feature could stay enabled under its new name.

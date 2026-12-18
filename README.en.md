@@ -4,7 +4,7 @@
 
 **See what changed. Understand why. Keep your voice.**
 
-[Download Windows beta](https://github.com/xoxo787/clearwrite/releases/download/v0.4.0/ClearWrite-0.4.0-Windows-x64.zip) · [한국어](README.md) · [Desktop guide](docs/DESKTOP.md) · [Report an issue](https://github.com/xoxo787/clearwrite/issues)
+[Download Windows beta](https://github.com/xoxo787/clearwrite/releases/download/v0.5.0/ClearWrite-0.5.0-Windows-x64.zip) · [한국어](README.md) · [Desktop guide](docs/DESKTOP.md) · [Report an issue](https://github.com/xoxo787/clearwrite/issues)
 
 </div>
 
@@ -69,7 +69,7 @@ Use `--backend claude` or `--provider claude` for Claude Code. The default CLI r
 
 ## Verification and development
 
-Windows x64 EXE startup, single-instance reuse and shutdown were tested. Codex CLI 0.147.0 was called for real rewriting and style assessment. Claude Code has offline subprocess/response contract tests but no live call in the release environment. GitHub Actions passed all 12 combinations of Ubuntu, Windows and macOS with Python 3.10–3.13. The recorded Windows/Python 3.13.14 suite ran 223 tests: 221 passed, 2 symlink-related skips. Browser QA covered linked navigation, scores/reasons, downloads, failures, cancellation, stale inputs and responsive layouts. A local wheel was installed in a clean environment without network downloads.
+Windows x64 EXE startup, single-instance reuse and shutdown were tested on the 0.5.0 build. Codex CLI 0.147.0 was called for real rewriting and style assessment; Codex CLI 0.178.0 was used to check the connection check and model list. Claude Code 2.1.304 real responses were checked for 0.4.0; Claude Code 2.1.351 was used to check the connection check and model menu. GitHub Actions passed all 12 combinations of Ubuntu, Windows and macOS with Python 3.10–3.13. The local Windows/Python 3.14 suite ran 432 tests: 430 passed, 2 skipped. Browser QA covered linked navigation, scores/reasons, downloads, failures, cancellation, stale inputs, responsive layouts, per-edit accept/reject and disclosure drafts including failed requests. The 0.5.0 wheel was installed in a clean environment without network downloads and ran `rewrite`, `disclose` and `export`. Academic mode and author notes were not run against real models, and the tracked-changes `.docx` was not opened in Word.
 
 These checks do not validate authorship detection, reader cognition or universal semantic preservation. Current CI results are available in [Actions](https://github.com/xoxo787/clearwrite/actions).
 

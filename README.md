@@ -4,7 +4,7 @@
 
 **어디를 왜 고쳤는지 보여 주는 한국어·영어 윤문 프로그램**
 
-[Windows 베타 다운로드](https://github.com/xoxo787/clearwrite/releases/download/v0.4.0/ClearWrite-0.4.0-Windows-x64.zip) · [사용 설명서](docs/DESKTOP.md) · [English](README.en.md) · [오류 제보](https://github.com/xoxo787/clearwrite/issues)
+[Windows 베타 다운로드](https://github.com/xoxo787/clearwrite/releases/download/v0.5.0/ClearWrite-0.5.0-Windows-x64.zip) · [사용 설명서](docs/DESKTOP.md) · [English](README.en.md) · [오류 제보](https://github.com/xoxo787/clearwrite/issues)
 
 [![Offline tests](https://github.com/xoxo787/clearwrite/actions/workflows/ci.yml/badge.svg)](https://github.com/xoxo787/clearwrite/actions/workflows/ci.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-285d4c)](LICENSE)
@@ -34,7 +34,7 @@
 
 **고친 곳을 보고, 이유를 읽고, 내 글로 남기세요.**
 
-[ClearWrite 0.4.0 베타 다운로드](https://github.com/xoxo787/clearwrite/releases/tag/v0.4.0)
+[ClearWrite 0.5.0 베타 다운로드](https://github.com/xoxo787/clearwrite/releases/tag/v0.5.0)
 
 *연구 인용은 정보처리에 어려움이 있는 참여자 10명의 소규모 탐색 결과입니다. 모든 AI 글의 피로도나 ClearWrite의 효과를 입증한 결과는 아닙니다. [연구 범위와 출처](docs/promotion-review/README.md#연구-인용의-범위)*
 
@@ -72,7 +72,7 @@
 ### Windows에서 사용하기
 
 1. [Codex CLI](https://developers.openai.com/codex/cli/) 또는 [Claude Code](https://code.claude.com/docs/en/overview)를 설치하고 본인 계정으로 로그인합니다. 데스크톱 앱 로그인만으로 CLI가 준비되지는 않습니다.
-2. [Windows x64 ZIP](https://github.com/xoxo787/clearwrite/releases/download/v0.4.0/ClearWrite-0.4.0-Windows-x64.zip)을 내려받아 **전체 압축을 풉니다**.
+2. [Windows x64 ZIP](https://github.com/xoxo787/clearwrite/releases/download/v0.5.0/ClearWrite-0.5.0-Windows-x64.zip)을 내려받아 **전체 압축을 풉니다**.
 3. `ClearWrite/ClearWrite.exe`를 실행합니다. `_internal` 폴더는 실행 파일 옆에 그대로 두세요.
 4. **예시 체험**을 눌러 수정 표시와 이유를 살펴봅니다. 이 버튼은 모델을 호출하지 않습니다.
 5. 모델 연결이 되는지 모르겠으면 **연결 점검**을 누릅니다. 설치·로그인 상태와 다음에 실행할 명령을 보여 주며, 글은 보내지 않습니다.
@@ -209,13 +209,15 @@ python scripts/install_codex.py --host claude --apply
 
 | 항목 | 확인 상태 |
 | --- | --- |
-| Windows x64 포터블 EXE | 실행·중복 실행 재사용·종료 확인 |
-| Codex CLI 0.147.0 | 실제 윤문·문체 분석 연결 확인 |
-| Claude Code | 모의 프로세스·응답 규약 검사 완료, 실제 호출 미검증 |
-| 로컬 자동 검사 | Windows / Python 3.13에서 390개 실행, 388개 통과·2개 생략 |
-| 브라우저 화면 | 형광펜·수정 이유·점수·다운로드·실패·취소·입력 변경·반응형 검사 |
-| Python wheel | 새 가상 환경에서 오프라인 설치·CLI 실행 확인 |
+| Windows x64 포터블 EXE | 0.5.0 빌드에서 실행·중복 실행 재사용·종료 확인 |
+| Codex CLI | 0.147.0에서 실제 윤문·문체 분석 확인, 0.178.0에서 연결 점검·모델 목록 확인 |
+| Claude Code | 2.1.304에서 실제 응답 처리 확인(0.4.0), 2.1.351에서 연결 점검·모델 메뉴 확인 |
+| 로컬 자동 검사 | Windows / Python 3.14에서 432개 실행, 430개 통과·2개 생략 |
+| 브라우저 화면 | 형광펜·수정 이유·점수·다운로드·실패·취소·입력 변경·반응형, 수정별 적용·해제, 공개문 생성과 실패 처리 |
+| Python wheel | 새 가상 환경에서 오프라인 설치, `rewrite`·`disclose`·`export` 실행 확인 |
 | GitHub Actions | Ubuntu·Windows·macOS / Python 3.10~3.13의 12개 조합 통과 |
+| 학술 모드·필자 메모를 실제 모델로 실행 | 검증하지 않음 |
+| Word에서 `.docx` 변경 내용 추적 표시 | 검증하지 않음(OOXML 구조만 자동 검사) |
 | AI 저자 판별 정확도 · 독자 이해도 개선 | 검증하지 않음 |
 
 자동 검사는 실제 모델을 호출하지 않습니다. 실제 모델 연결 검사와 모의 응답 검사를 구분해 적었습니다. 최신 자동 검사 결과는 상단 배지와 [Actions](https://github.com/xoxo787/clearwrite/actions)에서 확인하세요.
