@@ -374,7 +374,7 @@
       applyBackends(result, true);
       const report=$('connection-report'); report.replaceChildren(...result.backends.map(connectionRow));
       const note=document.createElement('p'); note.className='connection-note';
-      note.textContent='설치된 CLI에 버전과 로그인 상태만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
+      note.textContent='설치된 CLI에 버전, 로그인 상태, 고를 수 있는 모델 목록만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
       report.append(note); report.hidden=false; state.checked=true; $('check-connection').classList.remove('attention');
       const usable=result.backends.filter(item=>item.ready && item.login==='logged_in').length;
       if (auto) { report.hidden=usable>0; if (usable) return; }
