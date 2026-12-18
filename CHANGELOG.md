@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased — 2026-11-04
+## Unreleased — 2026-11-29
+
+### Stability & schema fixes
+- Relaxed Codex CLI feature discovery (`model_cli.cli_info`) to require only essential isolation flags (`shell_tool`) and disable the intersection of `CODEX_DISABLED_FEATURES` actually supported by the installed CLI, preventing future Codex CLI renames from blocking the backend.
+- Hardened `styles.SENTENCE_RE` so decimal numbers (`3.14`) and common scholarly abbreviations (`Fig. 1`, `et al.`) do not prematurely split Korean sentences during style conformance checks.
+- Disambiguated `cli.summary_text` verdicts by edit span offsets `(start, end)` in addition to `(original, replacement)`, and added `[메모:...]` output for author notes.
+- Added missing Korean error labels in `web/app.js` for `claim_qualifier_changed`, `academic_hedging_changed`, `new_protected_structure`, `format_control_in_replacement`, `rhetoric_erased`, `glossary_term_changed`, and `empty_output`.
+
+### Human-in-the-loop editor & structured author notes
+- Extended `plan_schema()` and `proposal_schema()` with a `notes` array (`quote`, `category`, `note`, exact-quote verified against source text) so `natural` v3's `specificity` reminders work in standalone CLI and web runs, while keeping legacy `edits`-only 1.0 plans valid.
+- Added per-edit accept/reject checkboxes and select-all/clear-all controls in the web editor backed by local `POST /api/reapply` (zero model calls, full preservation re-check), plus toolbar inputs for protected `--term` lists and `--voice` samples, and dedicated UI panels for `notes` and `rejected_edits`.
+
+### Academic guards, AI disclosure drafts, and offline exports
+- Added `academic` editing mode (`--mode academic` and web selector): extends `protected_spans()` to guard LaTeX math (`$$...$$`, `$...$` without matching bare currency pairs like `$100 to $200`, `\(...\)`, `\[...\]`), LaTeX citation/reference commands (`\cite{...}`, `\ref{...}`), and author-year citations (`(Smith et al., 2024)`), and enables `academic_hedging_changed` checks to block tentative↔definitive overclaiming (`suggests`↔`proves`, `시사한다`↔`입증한다`).
+- Added zero-dependency `disclosure.py` (`clearwrite disclose` and `POST /api/disclose`) to generate English/Korean AI-use disclosure drafts and provenance summaries for STM, Springer Nature, Elsevier/Cell Press, ICMJE/Science, ICML/ACL/NeurIPS/ACM, NRF/KCI, and GAIDeT from actual ClearWrite reports. Drafts are reference templates, not legal or publisher approval.
+- Added zero-dependency `export.py` (`clearwrite export --format html|docx` and `POST /api/export`) to produce standalone offline HTML proofreading sheets and native OOXML Word `.docx` tracked-changes files (`<w:del>`, `<w:ins>`, and `<w:comment>`). Word desktop rendering and live model runs were not tested by offline unit tests.
 
 The `natural` persona now edits only diagnosed problem spans. It first marks spans by category (cliche, unnecessary exposition, purple prose, awkward wording, sentence structure, punctuation and connectives, tense and ending consistency, lack of specificity), adapted from the edit taxonomy of Chakrabarty et al. (CHI 2025), then edits only those spans; lack-of-specificity spans are left unedited and listed in the final note instead of being filled with invented detail. Undiagnosed synonym swaps, reordering, inserted connectives and general "improve" rewrites are excluded. An earlier subtractive-only variant changed too little to be distinguishable, and a broad rewording variant read as less natural in a one-reader trial; neither result is a validated measurement. Sentence splitting must not leave three or more short sentences with the same ending in a row, which read as choppy in 합니다체. When a span is both vague and in another category, the vagueness rule wins and the span is left unedited. Spans holding facts, numbers or conditions are not deleted, and a cliche that is the only expression of the writer's feeling keeps the feeling. Tense alignment leaves intended time shifts, quotes and dialogue alone. The design rests on English-language research and has not been validated with Korean readers. These rules are prompt guidance; tests check that the instructions are present, not live model output.
 

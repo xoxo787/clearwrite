@@ -14,6 +14,8 @@ from typing import Any
 from . import __version__
 from .comparison import comparison
 from .core import InputError, MODES, analyze, apply_plan, checked_text, make_plan, resolve_proposals, text_hash
+from .disclosure import PRESETS as DISCLOSURE_PRESETS, build_disclosure
+from .export import export_docx_tracked, export_html_proof
 from .io import strict_json
 from .jobs import BusyError, Jobs
 from .model_cli import backend_status, model_plan, model_style
@@ -35,11 +37,54 @@ def style_options() -> str:
         f'<option value="{s.id}">{html.escape(s.label)}{" · " + html.escape(s.example) if s.example else ""}</option>'
         for s in STYLES.values())
 
-PAGE = (WEB / 'index.html').read_text(encoding='utf-8').replace('__STYLE__', (WEB / 'app.css').read_text(encoding='utf-8')).replace('__SCRIPT__', (WEB / 'app.js').read_text(encoding='utf-8')).replace('__VERSION__', __version__).replace('__PERSONA_OPTIONS__', persona_options()).replace('__STYLE_OPTIONS__', style_options())
+def disclosure_options() -> str:
+    return ''.join(
+        f'<option value="{p["id"]}">{html.escape(p["label"])}</option>'
+        for p in DISCLOSURE_PRESETS.values())
+
+PAGE = (
+    (WEB / 'index.html').read_text(encoding='utf-8')
+    .replace('__STYLE__', (WEB / 'app.css').read_text(encoding='utf-8'))
+    .replace('__SCRIPT__', (WEB / 'app.js').read_text(encoding='utf-8'))
+    .replace('__VERSION__', __version__)
+    .replace('__PERSONA_OPTIONS__', persona_options())
+    .replace('__STYLE_OPTIONS__', style_options())
+    .replace('__DISCLOSURE_OPTIONS__', disclosure_options())
+)
 DEMO_TEXT = ('처음 도구를 사용하는 분들은 다음 절차를 참고하여 설정을 진행할 수 있습니다. '
              '설정을 시작하기 전에는 원본 파일을 별도로 보관해야 합니다.\n\n'
              '설정이 끝나면 결과 파일을 열어 내용이 올바른지 확인하세요. '
              '문제가 있다면 원본 파일로 돌아가 다시 확인하면 됩니다.')
+
+def _parse_terms(value: Any) -> tuple[str, ...]:
+    if value is None:
+        return ()
+    if not isinstance(value, list) or len(value) > 100:
+        raise InputError('보호 용어는 최대 100개 목록이어야 합니다.')
+    terms: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            raise InputError('보호 용어는 각 1~500자의 비어 있지 않은 문자열이어야 합니다.')
+        cleaned = item.strip()
+        if not cleaned or len(cleaned) > 500:
+            raise InputError('보호 용어는 각 1~500자의 비어 있지 않은 문자열이어야 합니다.')
+        terms.append(checked_text(cleaned))
+    return tuple(dict.fromkeys(terms))
+
+def _parse_voice(value: Any) -> str:
+    if value is None or value == '':
+        return ''
+    if not isinstance(value, str) or len(value) > 3000:
+        raise InputError('문체 예시는 3,000자 이하 문자열이어야 합니다.')
+    return checked_text(value, allow_empty=True)
+
+def _optional_str(value: Any, label_name: str, default: str | None = None) -> str | None:
+    if value is None:
+        return default
+    if not isinstance(value, str):
+        raise InputError(f'{label_name}은(는) 문자열이어야 합니다.')
+    cleaned = value.strip()
+    return cleaned if cleaned else default
 
 def demo() -> dict:
     old = '처음 도구를 사용하는 분들은 다음 절차를 참고하여 설정을 진행할 수 있습니다.'
@@ -51,7 +96,7 @@ def demo() -> dict:
          'reason': '파일을 여는 동작과 내용을 확인하는 동작의 연결을 다듬었습니다.', 'rule': 'demo-context'}]}
     result = apply_plan(DEMO_TEXT, resolve_proposals(DEMO_TEXT, proposal))
     result.update(comparison(DEMO_TEXT, result))
-    result.update(backend='demo', demonstration=True, source_text=DEMO_TEXT, model_requests=0)
+    result.update(backend='demo', model=None, mode='personal', terms=[], demonstration=True, source_text=DEMO_TEXT, model_requests=0)
     return result
 
 def rewrite_job(data: dict, cancel: threading.Event) -> dict:
@@ -61,24 +106,70 @@ def rewrite_job(data: dict, cancel: threading.Event) -> dict:
         raise InputError('모델과 편집 기준을 확인하세요.')
     if mode != 'preserve' and data.get('allow_model') is not True:
         raise InputError('선택한 모델 서비스로 원문을 전송하는 데 동의해야 합니다.')
-    model = data.get('model') or None
-    if model is not None and not isinstance(model, str):
-        raise InputError('모델 이름은 문자열이어야 합니다.')
+    model = _optional_str(data.get('model'), '모델 이름', None)
+    terms = _parse_terms(data.get('terms'))
+    voice = _parse_voice(data.get('voice'))
     persona = get_persona(data.get('persona'))
     style = resolve_style(persona, data.get('style') or None)
     max_change, policy = edit_budget(persona, style)
-    plan = make_plan(text, mode='preserve') if mode == 'preserve' else model_plan(
-        text, backend=backend, allow_model=True, model=model, mode=mode, cancel=cancel,
+    plan = make_plan(text, mode='preserve', terms=terms) if mode == 'preserve' else model_plan(
+        text, backend=backend, allow_model=True, model=model, mode=mode, terms=terms, voice=voice, cancel=cancel,
         persona=persona.id, style=style.id)
     gates = gate_options(persona)
-    result = apply_plan(text, plan, max_change=max_change, policy=policy, **gates)
+    result = apply_plan(text, plan, terms=terms, max_change=max_change, policy=policy,
+                        guard_hedging=(mode == 'academic'), **gates)
     result.update(comparison(text, result))
-    result.update(backend='preserve' if mode == 'preserve' else backend, source_text=text, demonstration=False,
+    result.update(backend='preserve' if mode == 'preserve' else backend, model=None if mode == 'preserve' else model,
+                  mode=mode, terms=list(terms),
+                  source_text=text, demonstration=False,
                   model_requests=0 if mode == 'preserve' else None, cli_runs=0 if mode == 'preserve' else 1,
                   persona=persona.public(), edit_budget={'max_change': max_change, 'policy': policy}, gates=gates,
                   style=style.public())
     if style.id != KEEP and mode != 'preserve':
-        result['style_conformance'] = {'before': conformance(text, style.id), 'after': conformance(result['text'], style.id)}
+        result['style_conformance'] = {'before': conformance(text, style.id, terms=terms),
+                                       'after': conformance(result['text'], style.id, terms=terms)}
+    return result
+
+def reapply_selected(data: dict) -> dict:
+    """Re-apply a user-chosen subset of edits locally without calling any model."""
+    if not isinstance(data.get('text'), str):
+        raise InputError('원문은 문자열이어야 합니다.')
+    text = checked_text(data['text'])
+    plan = data.get('plan')
+    if not isinstance(plan, dict) or not isinstance(plan.get('edits'), list):
+        raise InputError('재적용할 편집 계획이 올바르지 않습니다.')
+    selected = data.get('selected')
+    all_edits = plan['edits']
+    if not isinstance(selected, list) or any(type(i) is not int or not 1 <= i <= len(all_edits) for i in selected):
+        raise InputError('선택한 수정 번호가 유효하지 않습니다.')
+    if len(set(selected)) != len(selected):
+        raise InputError('선택한 수정 번호가 중복되었습니다.')
+    raw_mode = data.get('mode')
+    mode = 'personal' if raw_mode is None else raw_mode
+    if not isinstance(mode, str) or mode not in MODES:
+        raise InputError('알 수 없는 편집 기준입니다.')
+    terms = _parse_terms(data.get('terms'))
+    persona = get_persona(data.get('persona'))
+    style = resolve_style(persona, data.get('style') or None)
+    max_change, policy = edit_budget(persona, style)
+    chosen = [all_edits[i - 1] for i in sorted(selected)]
+    if any(not isinstance(item, dict) for item in chosen):
+        raise InputError('편집 항목 형식이 올바르지 않습니다.')
+    subset_plan = {**plan, 'edits': chosen}
+    gates = gate_options(persona)
+    result = apply_plan(text, subset_plan, terms=terms, max_change=max_change, policy=policy,
+                        guard_hedging=(mode == 'academic'), **gates)
+    result.update(comparison(text, result))
+    raw_backend = _optional_str(data.get('backend'), '백엔드 이름', None)
+    backend = 'preserve' if mode == 'preserve' else (raw_backend or 'local')
+    model = _optional_str(data.get('model'), '모델 이름', None)
+    result.update(backend=backend, model=model, mode=mode, terms=list(terms), source_text=text,
+                  demonstration=(backend == 'demo'), model_requests=0, cli_runs=0,
+                  persona=persona.public(), edit_budget={'max_change': max_change, 'policy': policy},
+                  gates=gates, style=style.public(), selected_indices=sorted(selected))
+    if style.id != KEEP and mode != 'preserve':
+        result['style_conformance'] = {'before': conformance(text, style.id, terms=terms),
+                                       'after': conformance(result['text'], style.id, terms=terms)}
     return result
 
 def style_job(data: dict, cancel: threading.Event) -> dict:
@@ -131,6 +222,20 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
+    def send_bytes(self, code: int, data: bytes, *, content_type: str, filename: str) -> None:
+        self.send_response(code)
+        self.send_header('Content-Type', content_type)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Content-Disposition', f'attachment; filename="{filename}"')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.send_header('Referrer-Policy', 'no-referrer')
+        try:
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
     def valid_host(self) -> bool:
         return self.headers.get('Host') == f'127.0.0.1:{self.server.server_port}'
     def authorized(self, *, origin_required: bool = False) -> bool:
@@ -165,7 +270,8 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= 100_000 or self.headers.get('Transfer-Encoding'):
+            max_body = 1_000_000 if self.path in {'/api/reapply', '/api/disclose', '/api/export'} else 100_000
+            if not 0 < length <= max_body or self.headers.get('Transfer-Encoding'):
                 self.send(413, {'error': '요청이 너무 크거나 길이가 없습니다.'})
                 return
             data = strict_json(self.rfile.read(length).decode('utf-8'))
@@ -182,20 +288,72 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.jobs.cancel(self.path.split('/')[3])
                 self.send(200 if result else 404, result or {'error': '작업이 없습니다.'})
                 return
+            if self.path in {'/api/reapply', '/api/disclose', '/api/export'}:
+                if not self.server.processing.acquire(blocking=False):
+                    raise BusyError('다른 작업이 진행 중입니다.')
+                try:
+                    if self.path == '/api/reapply':
+                        allowed = {'text', 'plan', 'selected', 'mode', 'persona', 'style', 'terms', 'backend', 'model'}
+                        if set(data) - allowed or not isinstance(data.get('text'), str):
+                            raise InputError('요청 형식이 올바르지 않습니다.')
+                        checked_text(data['text'])
+                        self.send(200, reapply_selected(data))
+                    elif self.path == '/api/disclose':
+                        allowed = {'report', 'preset', 'model', 'author_reviewed'}
+                        if set(data) - allowed or not isinstance(data.get('report'), dict):
+                            raise InputError('공개문 요청 형식이 올바르지 않습니다.')
+                        preset = _optional_str(data.get('preset'), '공개문 형식', 'stm') or 'stm'
+                        model_name = _optional_str(data.get('model'), '모델 이름', None)
+                        reviewed = data.get('author_reviewed', False)
+                        if type(reviewed) is not bool:
+                            raise InputError('검토 확인 값이 올바르지 않습니다.')
+                        self.send(200, build_disclosure(data['report'], preset=preset, model_name=model_name, author_reviewed=reviewed))
+                    else:
+                        allowed = {'report', 'format', 'preset', 'model', 'author', 'author_reviewed'}
+                        if set(data) - allowed or not isinstance(data.get('report'), dict):
+                            raise InputError('내보내기 요청 형식이 올바르지 않습니다.')
+                        fmt = data.get('format')
+                        if fmt == 'html':
+                            preset = _optional_str(data.get('preset'), '공개문 형식', 'stm') or 'stm'
+                            model_name = _optional_str(data.get('model'), '모델 이름', None)
+                            reviewed = data.get('author_reviewed', False)
+                            if type(reviewed) is not bool:
+                                raise InputError('검토 확인 값이 올바르지 않습니다.')
+                            html_doc = export_html_proof(data['report'], preset=preset, model_name=model_name, author_reviewed=reviewed)
+                            self.send_bytes(200, html_doc.encode('utf-8'), content_type='text/html; charset=utf-8', filename='clearwrite-proof.html')
+                        elif fmt == 'docx':
+                            author = _optional_str(data.get('author'), '작성자 이름', 'ClearWrite') or 'ClearWrite'
+                            docx_bytes = export_docx_tracked(data['report'], author=author)
+                            self.send_bytes(200, docx_bytes,
+                                            content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                            filename='clearwrite-tracked.docx')
+                        else:
+                            raise InputError('내보내기 형식은 html 또는 docx여야 합니다.')
+                finally:
+                    self.server.processing.release()
+                return
             if self.path == '/api/jobs':
-                allowed = {'action', 'text', 'candidate', 'mode', 'persona', 'style', 'backend', 'model', 'allow_model'}
-                if set(data) - allowed or not isinstance(data.get('text'), str):
-                    raise InputError('요청 형식이 올바르지 않습니다.')
-                checked_text(data['text'])
                 action = data.get('action')
                 if action == 'rewrite':
+                    allowed = {'action', 'text', 'mode', 'persona', 'style', 'backend', 'model', 'allow_model', 'terms', 'voice'}
+                    if set(data) - allowed or not isinstance(data.get('text'), str):
+                        raise InputError('요청 형식이 올바르지 않습니다.')
+                    checked_text(data['text'])
                     if data.get('backend') not in {'codex', 'claude'} or (data.get('mode') != 'preserve' and data.get('allow_model') is not True):
                         raise InputError('모델을 선택하고 원문 전송에 동의하세요.')
+                    _optional_str(data.get('model'), '모델 이름', None)
+                    _parse_terms(data.get('terms'))
+                    _parse_voice(data.get('voice'))
                     resolve_style(get_persona(data.get('persona')), data.get('style') or None)
                     task = partial(rewrite_job, data)
                 elif action == 'style':
+                    allowed = {'action', 'text', 'candidate', 'backend', 'model', 'allow_model'}
+                    if set(data) - allowed or not isinstance(data.get('text'), str):
+                        raise InputError('요청 형식이 올바르지 않습니다.')
+                    checked_text(data['text'])
                     if data.get('backend') not in {'codex', 'claude'} or data.get('allow_model') is not True:
                         raise InputError('모델을 선택하고 분석할 글의 전송에 동의하세요.')
+                    _optional_str(data.get('model'), '모델 이름', None)
                     if data.get('candidate') is not None and not isinstance(data['candidate'], str):
                         raise InputError('수정본은 문자열이어야 합니다.')
                     if data.get('candidate'):
@@ -208,18 +366,21 @@ class Handler(BaseHTTPRequestHandler):
             if self.path != '/api/process':
                 self.send(404, {'error': '없는 경로'})
                 return
-            allowed = {'action', 'text', 'mode', 'backend', 'model'}
+            allowed = {'action', 'text', 'mode', 'backend', 'model', 'terms'}
             if set(data) - allowed or not isinstance(data.get('text'), str):
                 raise InputError('요청 형식이 올바르지 않습니다.')
+            terms = _parse_terms(data.get('terms'))
             if not self.server.processing.acquire(blocking=False):
                 raise BusyError('다른 작업이 진행 중입니다.')
             try:
                 if data.get('action') == 'analyze':
-                    result = analyze(data['text'])
+                    result = analyze(data['text'], terms=terms)
                 elif data.get('action') == 'rewrite':
                     if data.get('backend', 'builtin') != 'builtin' and data.get('mode') != 'preserve':
                         raise InputError('지원하지 않는 엔진입니다.')
-                    result = apply_plan(data['text'], make_plan(data['text'], mode=data.get('mode', 'personal')))
+                    mode = data.get('mode', 'personal')
+                    result = apply_plan(data['text'], make_plan(data['text'], mode=mode, terms=terms),
+                                        terms=terms, guard_hedging=(mode == 'academic'))
                     result.update(comparison(data['text'], result))
                 else:
                     raise InputError('허용하지 않는 작업입니다.')

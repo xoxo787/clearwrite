@@ -73,18 +73,22 @@ def ensure_destination(path: str, *, force: bool = False, inputs: tuple[str, ...
 
 
 def write_text(path: str, text: str, *, force: bool = False, inputs: tuple[str, ...] = ()) -> None:
+    write_bytes(path, text.encode("utf-8"), force=force, inputs=inputs)
+
+
+def write_bytes(path: str, data: bytes, *, force: bool = False, inputs: tuple[str, ...] = ()) -> None:
     p = ensure_destination(path, force=force, inputs=inputs)
     # For new files use exclusive creation, preventing check/use races.
     if not force:
-        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
+        fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
         return
     # Atomic replacement does not follow a target symlink introduced by a race.
     fd, temporary = tempfile.mkstemp(prefix=".clearwrite-", dir=p.parent)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            f.write(text)
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
         os.replace(temporary, p)
     finally:
         if os.path.exists(temporary):

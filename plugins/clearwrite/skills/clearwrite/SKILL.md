@@ -70,7 +70,7 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" doctor
 ## 기본 작업 흐름: 현재 모델 + 결정적 검사
 
 1. 사용자 원문을 UTF-8 파일에 그대로 보관한다. 원본을 덮어쓰지 않는다. 가능하면 작업 폴더의 `.clearwrite-runs/` 아래에 실행별 폴더를 만든다. 이미 있는 파일은 교체하지 않는다. 입력은 최대 12,000자다. 긴 글은 문단별 작업을 사용자에게 알리고 처리한다. 나눠 처리한 경우 문서 전체 의미가 검증됐다고 주장하지 않는다.
-2. 가볍게(`proofreader`) 범위가 아니면 [편집 원칙](references/editorial_rules.md)을 읽는다. 사용 목적은 `personal`, `publish`, `technical`, `preserve` 중 정한다. 특별한 요구가 없으면 `personal`이다. 역사적 문학·직접 인용·정확한 원문 보관은 `preserve`를 우선한다. 주어진 독자·용도·개입 강도를 작업 기준으로 삼고, 문단의 주장·근거·예시·조건을 먼저 파악한다. 문장 분리, 번역투, 모호한 지시어를 고칠 때는 [판단 예시](references/editing_examples.md)의 해당 사례를 참고한다.
+2. 가볍게(`proofreader`) 범위가 아니면 [편집 원칙](references/editorial_rules.md)을 읽는다. 사용 목적은 `personal`, `publish`, `technical`, `academic`, `preserve` 중 정한다. 특별한 요구가 없으면 `personal`이다. 학술 원고는 `academic`을 사용해 LaTeX 수식·인용과 주장 강도(헤징: 시사한다/입증한다, suggests/proves)를 함께 보호한다. 역사적 문학·직접 인용·정확한 원문 보관은 `preserve`를 우선한다. 주어진 독자·용도·개입 강도를 작업 기준으로 삼고, 문단의 주장·근거·예시·조건을 먼저 파악한다. 문장 분리, 번역투, 모호한 지시어를 고칠 때는 [판단 예시](references/editing_examples.md)의 해당 사례를 참고한다.
    [시작 전 확인](#시작-전-확인-강도와-말투)에서 정한 편집자 페르소나와 말투를 쓴다. 질문 없이 기본값으로 진행했으면 `editor`다. `prepare` 출력의 `persona`와 지시문에 적힌 범위만큼만 고친다.
 
    | 페르소나 | 강도 | 하는 일 | 변경 한도·적용 |
@@ -115,9 +115,17 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" prepare "input.txt" 
       "reason": "정보는 유지하면서 무엇을 줄였는지",
       "rule": "editorial-context"
     }
+  ],
+  "notes": [
+    {
+      "quote": "원문에 실제로 있는 구간(구체성 부족 등 원문을 고치지 않고 남길 메모)",
+      "category": "specificity",
+      "note": "어떤 구체 사례·수치를 보태면 좋을지 필자에게 남기는 짧은 메모"
+    }
   ]
 }
 ```
+(`notes`는 선택이며, 남길 메모가 없으면 빈 배열 `[]`로 둔다.)
 
 5. 제안을 실제 엔진에 적용한다. 스크립트가 모호한 위치·숫자 변조·보호 구간 수정·과도한 변경을 차단한다.
 
@@ -161,6 +169,14 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" apply "input.txt" --
 
 ```text
 python "<실제 스킬 경로>/scripts/clearwrite_skill.py" rewrite "input.txt" -o "edited.txt" --report "report.json"
+```
+
+검수 JSON(`report.json`)에서 저널·학회·한국연구재단(KCI)·GAIDeT 형식의 AI 활용 공개문 초안을 만들거나 교정지 HTML·Word 변경 내용 추적(`.docx`)으로 내보낼 수도 있다(모두 로컬 처리, 모델 호출 없음).
+
+```text
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" disclose "report.json" --preset elsevier
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" export "report.json" --format docx -o "tracked.docx"
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" export "report.json" --format html -o "proof.html"
 ```
 
 ## 요청한 경우의 문체 평가

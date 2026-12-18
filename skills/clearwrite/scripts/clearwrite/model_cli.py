@@ -28,6 +28,7 @@ from .style import INTERPRETATION, prepare_style, response_schema, validate_styl
 
 MAX_OUTPUT = 2_000_000
 BACKENDS = ('codex', 'claude')
+CODEX_REQUIRED_DISABLED_FEATURES = ('shell_tool', 'unified_exec')
 CODEX_DISABLED_FEATURES = ('shell_tool', 'unified_exec', 'apps', 'plugins', 'remote_plugin', 'hooks',
                            'memories', 'skill_search', 'multi_agent', 'browser_use', 'computer_use',
                            'image_generation', 'view_image', 'code_mode', 'code_mode_host',
@@ -44,6 +45,7 @@ class CLIInfo:
     argv: tuple[str, ...]
     version: str = ''
     supported: bool = True
+    disabled_features: tuple[str, ...] | None = None
 
 
 def _environment() -> dict[str, str]:
@@ -114,12 +116,15 @@ def cli_info(backend: str) -> CLIInfo | None:
             '--tools', '--json-schema', '--no-session-persistence', '--strict-mcp-config',
             '--setting-sources', '--disable-slash-commands')
         supported = help_result.returncode == 0 and all(x in help_text for x in required)
+        disabled_features: tuple[str, ...] | None = None
         if supported and backend == 'codex':
             features = subprocess.run([*argv, 'features', 'list'], capture_output=True, timeout=8,
                                       env=_environment(), creationflags=flags, check=False)
             names = {line.split()[0] for line in features.stdout.decode('utf-8', errors='replace').splitlines() if line.split()}
-            supported = features.returncode == 0 and set(CODEX_DISABLED_FEATURES) <= names
-        return CLIInfo(backend, argv, version, supported)
+            supported = features.returncode == 0 and set(CODEX_REQUIRED_DISABLED_FEATURES) <= names
+            if supported:
+                disabled_features = tuple(f for f in CODEX_DISABLED_FEATURES if f in names)
+        return CLIInfo(backend, argv, version, supported, disabled_features)
     except (OSError, subprocess.TimeoutExpired):
         return CLIInfo(backend, argv, '', False)
 
@@ -145,7 +150,8 @@ def _command(info: CLIInfo, directory: Path, model: str | None, schema: dict | N
                 '--sandbox', 'read-only', '--color', 'never', '--json',
                 '--output-schema', str(directory / 'schema.json'), '-C', str(directory)]
         # These are invocation-local restrictions, not changes to user settings.
-        for feature in CODEX_DISABLED_FEATURES:
+        features_to_disable = CODEX_DISABLED_FEATURES if info.disabled_features is None else info.disabled_features
+        for feature in features_to_disable:
             argv += ['--disable', feature]
         for setting in ('mcp_servers={}', 'web_search="disabled"', 'project_doc_max_bytes=0',
                         'approval_policy="never"'):

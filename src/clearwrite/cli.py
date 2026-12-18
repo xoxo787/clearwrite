@@ -11,7 +11,9 @@ from typing import Any
 from . import __version__
 from .core import (InputError, MODES, DEFAULT_MIN_RETENTION, analyze, apply_plan, make_plan, prepare,
                    proposal_schema, resolve_proposals, verify)
-from .io import dumps, ensure_destination, read_json, read_text, write_text
+from .disclosure import PRESETS as DISCLOSURE_PRESETS, build_disclosure
+from .export import export_docx_tracked, export_html_proof
+from .io import dumps, ensure_destination, read_json, read_text, write_bytes, write_text
 from .personas import BUILTIN_PERSONAS, PERSONAS, edit_budget, gate_options, get_persona, resolve_style
 from .styles import KEEP, STYLES, conformance
 from .providers import ProviderError, ollama_plan
@@ -27,7 +29,7 @@ def parser() -> argparse.ArgumentParser:
         c.add_argument("-o", "--output", help="텍스트 또는 JSON 출력 파일 (명령에 따라 다름)")
         c.add_argument("--force", action="store_true", help="기존 출력만 교체. 입력 파일은 교체 불가")
         c.add_argument("--term", action="append", default=[], help="보호할 고유명사/용어, 여러 번 지정 가능")
-        if name in {"rewrite", "plan", "prepare"}:
+        if name in {"rewrite", "plan", "prepare", "apply", "verify"}:
             c.add_argument("--mode", choices=sorted(MODES), default="personal")
         if name in {"rewrite", "prepare"}:
             c.add_argument("--voice", help="문체 참고 UTF-8 파일, 최대 3,000자")
@@ -68,6 +70,24 @@ def parser() -> argparse.ArgumentParser:
             c.add_argument("--candidate", help="함께 분석할 수정본 UTF-8 파일")
             c.add_argument("--model", help="비우면 선택한 CLI 기본 모델")
             c.add_argument("--timeout", type=float, default=90)
+    c = sub.add_parser("disclose", help="검수 JSON에서 저널·학회·KCI 형식 AI 활용 공개문 초안 생성")
+    c.add_argument("report", help="ClearWrite 검수 리포트 JSON 파일")
+    c.add_argument("--preset", choices=list(DISCLOSURE_PRESETS), default="stm", help="저널·분류 표준 형식")
+    c.add_argument("--model", help="공개문에 적을 모델 이름(선택)")
+    c.add_argument("--reviewed", action="store_true", help="저자가 모든 수정을 직접 검토·승인했음을 명시")
+    c.add_argument("-o", "--output", help="공개문 JSON 출력 파일")
+    c.add_argument("--force", action="store_true", help="기존 출력만 교체")
+
+    c = sub.add_parser("export", help="검수 JSON을 독립 교정지 HTML 또는 Word(.docx) 변경 내용 추적으로 내보내기")
+    c.add_argument("report", help="ClearWrite 검수 리포트 JSON 파일")
+    c.add_argument("--format", choices=["html", "docx"], required=True, help="내보낼 형식")
+    c.add_argument("--preset", choices=list(DISCLOSURE_PRESETS), default="stm", help="HTML 교정지 공개문 형식(HTML 형식 전용)")
+    c.add_argument("--model", help="HTML 교정지 공개문에 적을 모델 이름(HTML 형식 전용)")
+    c.add_argument("--reviewed", action="store_true", help="HTML 교정지 공개문에 저자 검토 완료 표시(HTML 형식 전용)")
+    c.add_argument("--author", default="ClearWrite", help="DOCX 변경 내용 추적 작성자 표시(DOCX 형식 전용)")
+    c.add_argument("-o", "--output", required=True, help="출력 파일 경로")
+    c.add_argument("--force", action="store_true", help="기존 출력만 교체")
+
     c = sub.add_parser("serve", help="127.0.0.1에서 글 붙여넣기 화면 실행")
     c.add_argument("--port", type=int, default=0, help="0은 사용 가능한 포트 자동 선택")
     c.add_argument("--open", action="store_true", dest="open_browser")
@@ -105,22 +125,33 @@ def select_edits(plan: Any, select: str | None) -> tuple[Any, list[int]]:
 def summary_text(result: dict[str, Any], numbers: list[int], plan_edits: list[dict[str, Any]],
                  *, max_change: float, include_text: bool) -> str:
     """Compact per-proposal verdicts so a host model needs no extra file reads."""
-    def key(e: dict[str, Any]) -> tuple[str, str]:
+    def pos_key(e: dict[str, Any]) -> tuple[Any, Any, str, str]:
+        return e.get("start"), e.get("end"), e.get("original", ""), e.get("replacement", "")
+    def text_key(e: dict[str, Any]) -> tuple[str, str]:
         return e.get("original", ""), e.get("replacement", "")
-    applied = {key(e) for e in result["applied_edits"]}
-    rejected = {key(r["edit"]): r["reason"] for r in result["rejected_edits"]}
+    applied_pos = {pos_key(e) for e in result["applied_edits"]}
+    rejected_pos = {pos_key(r["edit"]): r["reason"] for r in result["rejected_edits"]}
+    applied_txt = {text_key(e) for e in result["applied_edits"]}
+    rejected_txt = {text_key(r["edit"]): r["reason"] for r in result["rejected_edits"]}
     check = result["verification"]
-    lines = [f'상태: {result["status"]} · 적용 {len(result["applied_edits"])}곳 · 제외 {len(rejected)}곳 · '
+    lines = [f'상태: {result["status"]} · 적용 {len(result["applied_edits"])}곳 · 제외 {len(result["rejected_edits"])}곳 · '
              f'변경률 {check["character_change_rate"]:.1%} (한도 {max_change:.0%})']
     for n, e in zip(numbers, plan_edits):
-        k = key(e)
-        if k in applied:
+        has_offsets = e.get("start") is not None and e.get("end") is not None
+        pk = pos_key(e)
+        tk = text_key(e)
+        if (has_offsets and pk in applied_pos) or (not has_offsets and tk in applied_txt):
             verdict = "적용"
-        elif k in rejected:
-            verdict = f"제외({rejected[k]})"
+        elif has_offsets and pk in rejected_pos:
+            verdict = f"제외({rejected_pos[pk]})"
+        elif not has_offsets and tk in rejected_txt:
+            verdict = f"제외({rejected_txt[tk]})"
         else:
             verdict = "보류(문서 검사 실패)"
         lines.append(f'[{n}] {verdict}  "{e.get("original", "")}" → "{e.get("replacement", "")}"  · {e.get("reason", "")}')
+    for note in result.get("notes") or []:
+        if isinstance(note, dict):
+            lines.append(f'[메모:{note.get("category", "note")}] "{note.get("quote", "")}" · {note.get("note", "")}')
     if check["failures"]:
         lines.append("문서 검사 실패: " + ", ".join(check["failures"]))
     lines.append("AI 작성 확률이 아닙니다. 검사 통과는 의미 보존의 증명이 아닙니다.")
@@ -153,6 +184,27 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "serve":
             from .ui import serve
             serve(port=args.port, open_browser=args.open_browser)
+            return 0
+        if args.command == "disclose":
+            inputs = (args.report,)
+            if args.output:
+                ensure_destination(args.output, force=args.force, inputs=inputs)
+            report_data = read_json(args.report)
+            value = build_disclosure(report_data, preset=args.preset, model_name=args.model,
+                                     author_reviewed=args.reviewed)
+            emit(value, args.output, args.force, inputs)
+            return 0
+        if args.command == "export":
+            inputs = (args.report,)
+            ensure_destination(args.output, force=args.force, inputs=inputs)
+            report_data = read_json(args.report)
+            if args.format == "html":
+                write_text(args.output, export_html_proof(report_data, preset=args.preset,
+                                                          model_name=args.model, author_reviewed=args.reviewed),
+                           force=args.force, inputs=inputs)
+            else:
+                write_bytes(args.output, export_docx_tracked(report_data, author=args.author),
+                            force=args.force, inputs=inputs)
             return 0
         inputs = (args.input,)
         if args.command == "verify":
@@ -191,7 +243,8 @@ def main(argv: list[str] | None = None) -> int:
             selected = get_persona(args.persona)
             max_change, _ = edit_budget(selected, resolve_style(selected, args.style), args.max_change)
             value = verify(text, read_text(args.candidate), terms=terms, max_change=max_change,
-                           min_retention=gate_options(selected, args.min_retention)["min_retention"])
+                           min_retention=gate_options(selected, args.min_retention)["min_retention"],
+                           guard_hedging=(args.mode == "academic"))
         else:
             persona = get_persona(args.persona)
             style = resolve_style(persona, args.style)
@@ -227,8 +280,11 @@ def main(argv: list[str] | None = None) -> int:
                                          "proofreader·editor와 --style keep을 쓰거나 모델 백엔드를 선택하세요.")
                     plan = make_plan(text, mode=args.mode, terms=terms)
             gates = gate_options(persona, args.min_retention)
-            result = apply_plan(text, plan, terms=terms, max_change=max_change, policy=policy, **gates)
+            result = apply_plan(text, plan, terms=terms, max_change=max_change, policy=policy,
+                                guard_hedging=(args.mode == "academic"), **gates)
+            result["source_text"] = text
             result["backend"] = backend
+            result["mode"] = args.mode
             result["persona"] = persona.public()
             result["edit_budget"] = {"max_change": max_change, "policy": policy}
             result["gates"] = gates

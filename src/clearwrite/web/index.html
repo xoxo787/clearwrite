@@ -7,10 +7,11 @@
 <main>
 <section class="toolbar" aria-label="윤문 설정">
 <label class="field">윤문·분석 모델<select id="backend"><option value="codex">Codex</option><option value="claude">Claude Code</option></select></label>
-<label class="field">편집 기준<select id="mode"><option value="personal">자연스럽게</option><option value="publish">필자의 말투 유지</option><option value="technical">기술 문서</option><option value="preserve">원문 보존</option></select></label>
+<label class="field">편집 기준<select id="mode"><option value="personal">자연스럽게</option><option value="publish">필자의 말투 유지</option><option value="technical">기술 문서</option><option value="academic">학술 논문</option><option value="preserve">원문 보존</option></select></label>
 <label class="field">편집자 페르소나 · 개입 강도<select id="persona" aria-describedby="persona-summary">__PERSONA_OPTIONS__</select></label>
 <label class="field">문법 스타일<select id="style" aria-describedby="persona-summary">__STYLE_OPTIONS__</select></label>
 <details class="model-setting"><summary>모델 지정</summary><label class="field">모델 이름 <input id="model" maxlength="120" placeholder="비우면 CLI 기본 모델" aria-label="모델 이름"></label></details>
+<details class="model-setting"><summary>보호 용어 · 문체 예시</summary><div class="setting-popover"><label class="field">보호 용어 (한 줄에 하나씩 입력) <textarea id="terms" rows="2" maxlength="4000" placeholder="한 줄에 하나씩 입력 (예:&#10;ClearWrite&#10;Smith, J.)"></textarea></label><label class="field">문체 예시 (말투만 참고, 최대 3,000자) <textarea id="voice" rows="3" maxlength="3000" placeholder="본인 평소 글의 문체 예시를 붙여 넣으세요."></textarea></label></div></details>
 <span id="connection" class="connection" role="status">모델 연결을 확인하고 있습니다…</span>
 <button id="example" class="secondary">예시 체험</button>
 </section>
@@ -21,9 +22,11 @@
 <section class="workspace" aria-label="원문과 수정본 비교">
 <section class="pane input-pane" aria-labelledby="input-title"><div class="pane-head"><h2 id="input-title">원문 <span id="input-count">0자</span></h2><button id="edit-toggle" class="small quiet" hidden>원문 편집</button></div><label class="sr-only" for="input">원문</label><textarea id="input" maxlength="12000" placeholder="여기에 글을 붙여 넣으세요.\n최대 12,000자까지 다듬을 수 있습니다." spellcheck="false"></textarea><div id="original-diff" class="prose" role="region" aria-label="원문 변경 표시" hidden></div><div class="pane-foot"><span>원본은 결과와 별도로 유지됩니다.</span></div></section>
 <section class="pane result-pane" aria-labelledby="result-title"><div class="pane-head"><h2 id="result-title">수정본 <span id="result-count">—</span></h2><div class="inline-actions"><button id="copy" class="small quiet" disabled>복사</button><button id="save-text" class="small quiet" disabled>저장</button></div></div><div id="result" class="prose" role="region" aria-label="수정본"><div class="empty-state"><span class="paper-lines" aria-hidden="true">≋</span><p>다듬은 글이 여기에 표시됩니다.</p><small>바뀐 구간을 선택하면 수정 이유를 볼 수 있어요.</small></div></div><div class="pane-foot legend"><span><i class="swatch added"></i>추가·수정</span><span><i class="swatch removed"></i>삭제·기존 표현</span></div></section>
-<aside class="changes-pane" aria-labelledby="changes-title"><div class="pane-head"><h2 id="changes-title">어떻게, 왜? <span id="change-count">0곳</span></h2><div class="inline-actions"><button id="previous-change" class="small quiet arrow" aria-label="이전 수정" disabled>↑</button><button id="next-change" class="small quiet arrow" aria-label="다음 수정" disabled>↓</button></div></div><div id="changes" class="changes-list"><p class="empty-reasons">수정 이유가 여기에 쌓입니다.<br>필요한 수정인지 하나씩 살펴보세요.</p></div></aside>
+<aside class="changes-pane" aria-labelledby="changes-title"><div class="pane-head"><h2 id="changes-title">어떻게, 왜? <span id="change-count">0곳</span></h2><div class="inline-actions"><button id="select-all-edits" class="small quiet" title="모든 제안 적용" aria-label="모든 수정 제안 적용" disabled>모두</button><button id="clear-all-edits" class="small quiet" title="모든 제안 원문 유지" aria-label="모든 수정 제안 해제" disabled>해제</button><button id="previous-change" class="small quiet arrow" aria-label="이전 수정" disabled>↑</button><button id="next-change" class="small quiet arrow" aria-label="다음 수정" disabled>↓</button></div></div><div id="changes" class="changes-list"><p class="empty-reasons">수정 이유가 여기에 쌓입니다.<br>필요한 수정인지 하나씩 골라 적용하세요.</p></div></aside>
 </section>
-<div class="verification-strip"><p id="verification">숫자·인용·변경량을 적용 전에 검사합니다.</p><button id="save-report" class="quiet" disabled title="원문과 수정본이 포함된 JSON을 저장합니다">검수 기록 저장</button></div>
+<div class="verification-strip"><p id="verification">숫자·인용·변경량을 적용 전에 검사합니다.</p><div class="export-actions"><button id="export-html" class="quiet" disabled title="원문·수정본·이유·공개문이 담긴 오프라인 교정지 HTML을 저장합니다">교정지 HTML</button><button id="export-docx" class="quiet" disabled title="Word 변경 내용 추적(.docx) 파일로 저장합니다">Word 변경추적</button><button id="save-report" class="quiet" disabled title="원문과 수정본이 포함된 JSON을 저장합니다">검수 기록 저장</button></div></div>
+<section id="notes-panel" class="aux-panel" aria-labelledby="notes-title" hidden><h3 id="notes-title">필자 확인 메모 <span id="notes-count">0건</span></h3><p class="aux-hint">모델이 지어내지 않고 남긴 메모(구체성 부족 등)입니다. 원문은 바꾸지 않았습니다.</p><ul id="notes-list" class="aux-list"></ul></section>
+<section id="rejected-panel" class="aux-panel rejected-panel" aria-labelledby="rejected-title" hidden><h3 id="rejected-title">보존 검사로 제외된 제안 <span id="rejected-count">0건</span></h3><p class="aux-hint">수치·인용·조건·주장 강도 등 안전장치에 걸려 적용하지 않은 제안입니다.</p><ul id="rejected-list" class="aux-list"></ul></section>
 <section class="style-review" aria-labelledby="style-title">
 <div class="style-heading"><div><span class="step-label">02 / 문체 살펴보기</span><h2 id="style-title">AI 문체 점수와 판단 이유</h2><p>위에서 선택한 모델로 분석합니다. 높은 점수는 반복·상투적 표현 등 문체 특징이 두드러진다는 뜻입니다.</p></div><button id="style-analyze" class="secondary" disabled>AI 문체 분석</button></div>
 <p id="style-status" class="style-status" role="status" aria-live="polite">모델 분석 전 · 원문만 넣어도 분석할 수 있습니다.</p>
@@ -32,6 +35,15 @@
 <article class="style-card" aria-label="수정본 문체 평가"><h3>수정본 문체</h3><strong id="ai-after">미분석</strong><span class="score-scale"> / 100 · 모델 추정</span><p id="ai-after-detail">윤문 후 원문과 함께 분석할 수 있습니다.</p><div id="style-after-reasons" class="style-reasons"></div></article>
 <article class="style-card change-metric" aria-label="실제 수정 비율"><h3>실제 수정 비율</h3><strong id="change-rate">—</strong><p id="change-rate-detail">윤문 결과가 나오면 글자 차이로 계산합니다.</p><small>공백 포함 · (삭제·교체된 원문 글자 + 추가·대체된 글자) ÷ (원문 + 수정본 글자 수)</small></article>
 </div><p class="style-note">문체 점수는 검증되지 않은 참고용 평가이며 AI 작성 확률·작성률이나 저자 판정이 아닙니다. 네 항목별 0~25점을 합산합니다. 실제 수정 비율은 이번 윤문의 변경량으로, 기존 글의 AI 작성 여부를 뜻하지 않습니다.</p>
+</section>
+<section class="style-review disclosure-review" aria-labelledby="disclosure-title">
+<div class="style-heading"><div><span class="step-label">03 / 투명성 공개</span><h2 id="disclosure-title">저널·학회 AI 활용 공개문 초안</h2><p>검수 기록의 개입 강도·실제 수정 비율·보존 검사 결과를 바탕으로 영문·국문 공개 문구를 로컬에서 만듭니다. 모델 호출은 없습니다.</p></div><div class="disclosure-controls"><label class="sr-only" for="disclosure-preset">공개문 형식</label><select id="disclosure-preset">__DISCLOSURE_OPTIONS__</select><button id="generate-disclosure" class="secondary" disabled>공개문 만들기</button></div></div>
+<label class="check disclosure-check"><input id="disclosure-reviewed" type="checkbox"><span>적용된 수정 내용과 이유를 필자가 직접 검토·승인했습니다(체크해야 '검토 완료' 문구가 들어갑니다).</span></label>
+<p id="disclosure-guidance" class="style-status" role="status" aria-live="polite">윤문 결과가 나오면 저널·학회 형식에 맞는 공개문 초안을 만들 수 있습니다.</p>
+<div id="disclosure-output" class="disclosure-grid" hidden>
+<article class="disclosure-card"><div class="disclosure-head"><h3>English</h3><button id="copy-disclosure-en" class="small quiet">복사</button></div><p id="disclosure-en"></p></article>
+<article class="disclosure-card"><div class="disclosure-head"><h3>한국어</h3><button id="copy-disclosure-ko" class="small quiet">복사</button></div><p id="disclosure-ko"></p></article>
+</div>
 </section>
 <details class="analysis-details"><summary>문체 분석과 보존 검사 자세히 보기</summary><p id="analysis-summary">문체 분석만 실행하면 모델 요청 없이 로컬 규칙으로 편집 후보를 확인합니다.</p><pre id="details"></pre></details>
 </main><footer><span>ClearWrite __VERSION__</span><span>윤문은 요약이 아닙니다. 마지막 판단은 필자의 몫입니다.</span></footer>
