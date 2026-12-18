@@ -163,12 +163,18 @@ def login_status(info: CLIInfo) -> dict[str, str]:
     except (OSError, subprocess.TimeoutExpired):
         return {'state': 'unknown', 'method': 'unknown'}
     if info.backend == 'codex':
+        # Codex 0.178 prints one status line on stderr: exit 0 'Logged in using ...', exit 1 'Not logged in'.
         text = (result.stdout[:4000] + b'\n' + result.stderr[:4000]).decode('utf-8', errors='replace')
-        if result.returncode == 0 and 'Logged in' in text:
-            method = 'subscription' if 'ChatGPT' in text else 'not_subscription' if 'API key' in text else 'unknown'
+        lines = [line.strip() for line in text.splitlines()]
+        status = next((line for line in lines if line.startswith('Logged in using')), None)
+        if result.returncode == 0 and status:
+            method = ('subscription' if status.startswith('Logged in using ChatGPT') else
+                      'not_subscription' if 'API key' in status else 'unknown')
             return {'state': 'logged_in', 'method': method}
-        if 'Not logged in' in text:
+        if result.returncode == 1 and 'Not logged in' in lines:
             return {'state': 'logged_out', 'method': 'none'}
+        return {'state': 'unknown', 'method': 'unknown'}
+    if result.returncode not in (0, 1):
         return {'state': 'unknown', 'method': 'unknown'}
     try:
         value = json.loads(result.stdout[:200_000].decode('utf-8', errors='replace'))
@@ -178,10 +184,12 @@ def login_status(info: CLIInfo) -> dict[str, str]:
         return {'state': 'unknown', 'method': 'unknown'}
     if not value['loggedIn']:
         return {'state': 'logged_out', 'method': 'none'}
-    # 'claude.ai' is a Pro/Max subscription sign-in; anything else (Console, API key, cloud) is not.
-    method = value.get('authMethod')
-    return {'state': 'logged_in', 'method': 'subscription' if method == 'claude.ai' else
-            'not_subscription' if isinstance(method, str) and method not in {'', 'none'} else 'unknown'}
+    # A claude.ai sign-in with a reported plan is a subscription; Console, API key or cloud sign-ins are not.
+    method, plan = value.get('authMethod'), value.get('subscriptionType')
+    if method == 'claude.ai':
+        return {'state': 'logged_in', 'method': 'subscription' if isinstance(plan, str) and plan.strip() else 'unknown'}
+    return {'state': 'logged_in', 'method': 'not_subscription' if isinstance(method, str) and method not in {'', 'none'}
+            else 'unknown'}
 
 
 def connection_check() -> dict:

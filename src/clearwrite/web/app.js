@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const token = document.querySelector('meta[name="clearwrite-token"]').content;
   const state = {generation:0, result:null, generatedAt:-1, selected:0, busy:false, job:null,
-    backends:[], style:null, editing:true, stopped:false, checking:false};
+    backends:[], style:null, editing:true, stopped:false, checking:false, checked:false};
   const label = {codex:'Codex', claude:'Claude Code', demo:'예시', preserve:'원문 보존 · 모델 요청 없음'};
   const errors = {numbers_units_or_order_changed:'숫자·단위 변경', protected_content_changed:'인용·보호 구간 변경',
     protected_span_overlap:'보호 구간과 겹침', excessive_local_compression:'일부 문장의 과도한 축약',
@@ -338,21 +338,22 @@
     return row;
   }
   async function checkConnection() {
-    state.checking=true; actions(); $('check-connection').textContent='점검 중…';
+    state.checking=true; actions(); $('check-connection').textContent='점검 중…'; $('check-connection').classList.remove('attention');
     try {
       const result=await api('/api/connection');
       applyBackends(result, true);
       const report=$('connection-report'); report.replaceChildren(...result.backends.map(connectionRow));
       const note=document.createElement('p'); note.className='connection-note';
       note.textContent='설치된 CLI에 버전과 로그인 상태만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
-      report.append(note); report.hidden=false;
+      report.append(note); report.hidden=false; state.checked=true;
       const usable=result.backends.filter(item=>item.ready && item.login==='logged_in').length;
       message(usable?`연결 점검 완료 · 바로 쓸 수 있는 모델 ${usable}개`:'연결 점검 완료 · 아래 안내대로 설치하거나 로그인한 뒤 다시 점검하세요.', usable?'success':'error');
-    } catch(error) { message(error.message,'error'); }
+    } catch(error) { $('connection-report').hidden=true; message(`연결 점검 실패 · ${error.message}`,'error'); }
     finally { state.checking=false; $('check-connection').textContent='연결 점검'; actions(); }
   }
   $('check-connection').onclick=checkConnection;
   api('/api/status').then(result=>{
+    if (state.checked) return;  // a manual check already gave fresher state
     applyBackends(result, false);
     if (!result.backends.some(item=>item.ready)) $('check-connection').classList.add('attention');
     actions();

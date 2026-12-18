@@ -39,6 +39,15 @@ class LoginStatusTests(unittest.TestCase):
         value, _ = self.check(CODEX, completed(0, out=b'Logged in using an API key - sk-proj-***\n'))
         self.assertEqual(value, {'state': 'logged_in', 'method': 'not_subscription'})
 
+    def test_codex_warning_mentioning_chatgpt_does_not_hide_api_key(self):
+        value, _ = self.check(CODEX, completed(0, out=b'Logged in using an API key - sk-***\n',
+                                                err=b'Warning: ChatGPT sign-in unavailable\n'))
+        self.assertEqual(value['method'], 'not_subscription')
+
+    def test_codex_error_exit_is_unknown_not_logged_out(self):
+        value, _ = self.check(CODEX, completed(2, err=b'Error: Not logged in to credential service\n'))
+        self.assertEqual(value['state'], 'unknown')
+
     def test_codex_logged_out(self):
         value, _ = self.check(CODEX, completed(1, err=b'Not logged in\n'))
         self.assertEqual(value['state'], 'logged_out')
@@ -52,7 +61,16 @@ class LoginStatusTests(unittest.TestCase):
                   'orgName': 'Example Org', 'subscriptionType': 'max'}
         value, call = self.check(CLAUDE, completed(0, out=json.dumps(status).encode()))
         self.assertEqual(value, {'state': 'logged_in', 'method': 'subscription'})
+        self.assertNotIn('person@example.com', json.dumps(value))
         self.assertEqual(call.args[0], ['claude-fixture', 'auth', 'status', '--json'])
+
+    def test_claude_ai_without_plan_is_not_labelled_subscription(self):
+        value, _ = self.check(CLAUDE, completed(0, out=b'{"loggedIn": true, "authMethod": "claude.ai"}'))
+        self.assertEqual(value, {'state': 'logged_in', 'method': 'unknown'})
+
+    def test_claude_error_exit_is_unknown(self):
+        value, _ = self.check(CLAUDE, completed(2, out=b'{"loggedIn": false, "authMethod": "none"}'))
+        self.assertEqual(value['state'], 'unknown')
 
     def test_claude_console_sign_in_is_not_subscription(self):
         value, _ = self.check(CLAUDE, completed(0, out=b'{"loggedIn": true, "authMethod": "console"}'))
@@ -85,8 +103,8 @@ class ConnectionCheckTests(unittest.TestCase):
     def run_check(self, infos, logins):
         with patch('clearwrite.model_cli.cli_info', side_effect=lambda name: infos[name]) as discover, \
              patch('clearwrite.model_cli.login_status', side_effect=lambda info: logins[info.backend]):
-            discover.cache_clear = lambda: None
-            return {e['id']: e for e in connection_check()['backends']}, connection_check()
+            result = connection_check()
+            return {e['id']: e for e in result['backends']}, result
 
     def test_next_step_for_each_state(self):
         old = CLIInfo('claude', ('claude-fixture',), '0.1', supported=False)
@@ -129,6 +147,14 @@ class ConnectionCheckTests(unittest.TestCase):
             for command in (*setup['install'].values(), setup['update'], setup['login']):
                 self.assertIsInstance(command, str)
                 self.assertTrue(command)
+        # Pinned to the official READMEs so an edit cannot silently point users elsewhere.
+        self.assertEqual(SETUP['codex']['install'], {
+            'windows': 'powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 | iex"',
+            'other': 'npm install -g @openai/codex'})
+        self.assertEqual(SETUP['claude']['install'], {
+            'windows': 'irm https://claude.ai/install.ps1 | iex',
+            'other': 'curl -fsSL https://claude.ai/install.sh | bash'})
+        self.assertEqual((SETUP['codex']['login'], SETUP['claude']['login']), ('codex login', 'claude auth login'))
 
 
 class ConnectionEndpointTests(unittest.TestCase):
@@ -146,16 +172,18 @@ class ConnectionEndpointTests(unittest.TestCase):
 
     def get(self, path, headers):
         connection = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=10)
-        connection.request('GET', path, headers=headers)
-        response = connection.getresponse()
-        status, body = response.status, json.loads(response.read())
-        connection.close()
-        return status, body
+        try:
+            connection.request('GET', path, headers=headers)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            connection.close()
 
     def test_requires_token(self):
         with patch('clearwrite.ui.connection_check') as check:
-            status, _ = self.get('/api/connection', {'X-ClearWrite-Token': ''})
-        self.assertEqual(status, 403)
+            for token in ('', 'invalid-token', self.server.token + 'x'):
+                status, _ = self.get('/api/connection', {'X-ClearWrite-Token': token})
+                self.assertEqual(status, 403)
         check.assert_not_called()
 
     def test_returns_check(self):
@@ -171,6 +199,8 @@ class ConnectionEndpointTests(unittest.TestCase):
         self.assertIn('id="check-connection"', page)
         self.assertIn('id="connection-report"', page)
         self.assertIn("api('/api/connection')", script)
+        self.assertIn("$('check-connection').onclick=checkConnection", script)
+        self.assertIn('if (state.checked) return;', script)
         self.assertNotIn('innerHTML', script)
 
 
