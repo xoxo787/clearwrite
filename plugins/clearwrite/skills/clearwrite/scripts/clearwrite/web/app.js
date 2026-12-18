@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const token = document.querySelector('meta[name="clearwrite-token"]').content;
   const state = {generation:0, result:null, generatedAt:-1, selected:0, busy:false, job:null,
-    backends:[], style:null, editing:true, stopped:false, checking:false, checked:false};
+    backends:[], style:null, editing:true, stopped:false, checking:false, checked:false, models:{}, lastBackend:'codex'};
   const label = {codex:'Codex', claude:'Claude Code', demo:'예시', preserve:'원문 보존 · 모델 요청 없음'};
   const errors = {numbers_units_or_order_changed:'숫자·단위 변경', protected_content_changed:'인용·보호 구간 변경',
     protected_span_overlap:'보호 구간과 겹침', excessive_local_compression:'일부 문장의 과도한 축약',
@@ -205,7 +205,11 @@
     if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
   });
   $('edit-toggle').onclick=() => showOriginal(!state.editing);
-  $('backend').onchange=() => { $('model-consent').checked=false; $('model').value=''; connection(); };
+  $('backend').onchange=() => {
+    $('model-consent').checked=false;
+    rememberModel();
+    connection();
+  };
   $('mode').onchange=() => { personaSummary(); actions(); };
   $('persona').onchange=personaSummary;
   $('style').onchange=personaSummary;
@@ -216,6 +220,12 @@
     $('connection').textContent=item?`${item.name}${item.version?' · '+item.version:''} · ${item.message}`:'연결할 CLI가 없습니다.';
     modelMenu(item);
     actions();
+  }
+  function rememberModel() {
+    // Each backend keeps its own model choice; a Codex model name is never sent to Claude.
+    const now=$('backend').value;
+    if (now===state.lastBackend) return;
+    state.models[state.lastBackend]=$('model').value; $('model').value=state.models[now]||''; state.lastBackend=now;
   }
   function modelMenu(item) {
     // The CLI default and free-text entry always stay, so the menu survives any CLI change.
@@ -337,6 +347,7 @@
     }
     const chosen=result.backends.find(item=>item.id===$('backend').value);
     if (!keepChoice || !chosen || !chosen.ready) $('backend').value=result.default_backend;
+    rememberModel();
     connection();
   }
   function connectionRow(item) {

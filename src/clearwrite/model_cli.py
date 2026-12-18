@@ -224,7 +224,6 @@ def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
             arrived.notify()
 
     reader = threading.Thread(target=read, daemon=True)
-    reader.start()
     deadline = time.monotonic() + timeout
 
     def send(message: dict) -> None:
@@ -240,7 +239,7 @@ def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
                         return None
                     try:
                         message = json.loads(line)
-                    except ValueError:
+                    except (ValueError, RecursionError):
                         continue
                     if isinstance(message, dict) and message.get('id') == request_id:
                         return message.get('result') if isinstance(message.get('result'), dict) else None
@@ -251,6 +250,7 @@ def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
 
     models: list[dict] = []
     try:
+        reader.start()
         send({'jsonrpc': '2.0', 'id': 1, 'method': 'initialize',
               'params': {'clientInfo': {'name': 'clearwrite', 'version': '1'}}})
         if answer(1) is None:
@@ -272,9 +272,10 @@ def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
                 models.append({'id': name, 'label': label if isinstance(label, str) and label.strip() else name,
                                'default': item.get('isDefault') is True})
             cursor = result.get('nextCursor')
-            if not isinstance(cursor, str) or not cursor:
+            # A short cursor keeps every request far below a pipe buffer, so writes cannot block.
+            if not isinstance(cursor, str) or not cursor or len(cursor) > 4096:
                 break
-    except (OSError, ValueError):
+    except (OSError, ValueError, RuntimeError):
         return None
     finally:
         try:
@@ -282,11 +283,13 @@ def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
         except OSError:
             pass
         _terminate(process)
-        reader.join(2)
-        try:
-            process.stdout.close()
-        except OSError:
-            pass
+        if reader.is_alive():
+            reader.join(2)
+        if not reader.is_alive():  # a stray holder of the pipe must not block cleanup
+            try:
+                process.stdout.close()
+            except OSError:
+                pass
     unique = list({m['id']: m for m in models}.values())
     return unique[:50] or None
 

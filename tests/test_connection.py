@@ -175,7 +175,23 @@ class ModelMenuTests(unittest.TestCase):
             with self.subTest(mode=mode):
                 started = time.monotonic()
                 self.assertIsNone(self.models(mode, timeout))
-                self.assertLess(time.monotonic() - started, timeout + 9)
+                self.assertLess(time.monotonic() - started, timeout + 4)
+
+    def test_reader_thread_failure_still_cleans_up(self):
+        original, calls = threading.Thread.start, []
+        def start_once_failing(thread):
+            calls.append(thread)
+            if len(calls) == 1:  # only the reader fails; cleanup may still use threads
+                raise RuntimeError('no threads')
+            return original(thread)
+        with patch('clearwrite.model_cli.threading.Thread.start', start_once_failing), \
+             patch('clearwrite.model_cli._terminate', wraps=model_cli._terminate) as terminate:
+            self.assertIsNone(self.models('ok'))
+        terminate.assert_called_once()
+
+    def test_custom_sentinel_cannot_be_a_listed_model(self):
+        # The menu's free-text sentinel starts with '_', which the model-name rule rejects.
+        self.assertIsNone(model_cli.MODEL_NAME.fullmatch('__custom__'))
 
     def test_missing_program_returns_none(self):
         self.assertIsNone(codex_models(CLIInfo('codex', (str(ROOT / 'no-such-codex.exe'),), '')))
@@ -244,6 +260,7 @@ class ConnectionEndpointTests(unittest.TestCase):
         self.assertIn('id="model-choice"', page)
         self.assertIn("['__custom__','직접 입력…']", script)
         self.assertIn("['','CLI 기본 모델']", script)
+        self.assertIn('state.models[state.lastBackend]=', script)
         self.assertIn('if (state.checked) return;', script)
         self.assertNotIn('innerHTML', script)
 
