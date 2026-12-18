@@ -384,10 +384,11 @@ class CrossReviewRegressionTests(unittest.TestCase):
             report["applied_edits"] = [report["applied_edits"][0], edit]
             with self.subTest(edit=edit), self.assertRaises(InputError):
                 export_docx_tracked(report)
-        report = self.report()
-        report["applied_edits"] = {}
-        with self.assertRaises(InputError):
-            export_docx_tracked(report)
+        for key, bad in (("applied_edits", {}), ("notes", False)):
+            report = self.report()
+            report[key] = bad
+            with self.subTest(key=key), self.assertRaises(InputError):
+                export_docx_tracked(report)
 
     def test_disclosure_statements_scope_negative_claims_to_this_tool(self):
         report = self.report()
@@ -407,6 +408,14 @@ class CrossReviewRegressionTests(unittest.TestCase):
         out = build_disclosure(report, preset="icml")
         self.assertIn("result is unavailable", out["statement_en"])
         self.assertIn("확인할 수 없으므로", out["statement_ko"])
+        self.assertNotIn("통과되지 않았으므로", out["statement_ko"])
+
+    def test_local_reapply_without_edits_does_not_claim_ai_review(self):
+        from clearwrite.disclosure import stm_classification
+        self.assertEqual(stm_classification("proofreader", "local", 0)["level"], "unknown_origin_no_edits")
+        out = build_disclosure({**self.report(), "backend": "local", "applied_edits": []})
+        self.assertNotIn("AI-assisted review", out["statement_en"])
+        self.assertEqual(out["guidance"]["status"], "check_threshold")
 
     def test_unspecified_persona_guidance_does_not_assert_restructuring(self):
         report = {**self.report(), "persona": {"id": "custom-x"}}
@@ -476,6 +485,18 @@ class CrossReviewRegressionTests(unittest.TestCase):
             with patch.object(cw_io.os, "fdopen", failing_fdopen), self.assertRaises(Boom):
                 cw_io.write_bytes(str(target), b"data")
             self.assertFalse(target.exists())
+            # A file that replaced ours at the same path is left alone.
+            real_os_stat = cw_io.os.stat
+            def swapped_stat(path, *args, **kwargs):
+                result = real_os_stat(path, *args, **kwargs)
+                if Path(path) == target:
+                    return cw_io.os.stat_result((result.st_mode, result.st_ino + 1) + tuple(result)[2:])
+                return result
+            with patch.object(cw_io.os, "fdopen", failing_fdopen), patch.object(cw_io.os, "stat", swapped_stat), \
+                    self.assertRaises(Boom):
+                cw_io.write_bytes(str(target), b"data")
+            self.assertTrue(target.exists())
+            target.unlink()
             cw_io.write_bytes(str(target), b"data")
             self.assertEqual(target.read_bytes(), b"data")
 

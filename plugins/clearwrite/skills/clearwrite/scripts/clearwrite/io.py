@@ -81,12 +81,19 @@ def write_bytes(path: str, data: bytes, *, force: bool = False, inputs: tuple[st
     # For new files use exclusive creation, preventing check/use races.
     if not force:
         fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
+        created = os.fstat(fd)
         try:
             with os.fdopen(fd, "wb") as f:
                 f.write(data)
         except BaseException:
-            # O_EXCL means this process created the file, so a partial write is ours to remove.
-            os.unlink(p)
+            # O_EXCL means this process created the file; remove the partial write only if the
+            # path still names that same file, never something another process put there since.
+            try:
+                now = os.stat(p, follow_symlinks=False)
+                if (now.st_dev, now.st_ino) == (created.st_dev, created.st_ino):
+                    os.unlink(p)
+            except OSError:
+                pass
             raise
         return
     # Atomic replacement does not follow a target symlink introduced by a race.

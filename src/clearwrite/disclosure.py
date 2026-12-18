@@ -91,6 +91,15 @@ def stm_classification(persona_id: str, backend: str, applied_count: int) -> dic
             "scope_en": "rule-based text inspection without generative AI",
             "scope_ko": "생성형 AI 없이 결정적 규칙 검사만 수행",
         }
+    if backend == "local" and applied_count == 0:
+        # "local" means re-application with an unknown original backend: no claim either way.
+        return {
+            "level": "unknown_origin_no_edits",
+            "en": "Local re-application of earlier proposals with zero edits kept (original backend not recorded)",
+            "ko": "이전 제안의 로컬 재적용 · 채택한 수정 0곳(원래 사용한 백엔드 기록 없음)",
+            "scope_en": "a local re-application that kept no edits; the tool that proposed the edits is not recorded",
+            "scope_ko": "수정을 하나도 채택하지 않은 로컬 재적용(제안을 만든 도구 기록 없음)",
+        }
     if applied_count == 0:
         return {
             "level": "generative_no_edits",
@@ -138,6 +147,12 @@ def _guidance(preset: str, level: str) -> dict[str, str]:
             "status": "not_required",
             "ko": "생성형 AI를 사용하지 않아 일반적으로 AI 활용 공개 대상이 아닙니다.",
             "en": "No generative AI was used; AI disclosure is generally not required.",
+        }
+    if level == "unknown_origin_no_edits":
+        return {
+            "status": "check_threshold",
+            "ko": "수정은 적용되지 않았지만 처음 제안을 만든 도구가 기록되지 않았습니다. 그 도구가 생성형 AI였다면 투고처 규정에 맞춰 밝히세요.",
+            "en": "No edits were kept, but the tool that proposed them is not recorded; if it was generative AI, follow the venue's disclosure rules.",
         }
     if level == "generative_no_edits":
         return {
