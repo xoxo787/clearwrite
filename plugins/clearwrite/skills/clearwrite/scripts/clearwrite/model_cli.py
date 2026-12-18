@@ -272,8 +272,9 @@ def codex_models(info: CLIInfo, timeout: float = 10) -> list[dict] | None:
                 models.append({'id': name, 'label': label if isinstance(label, str) and label.strip() else name,
                                'default': item.get('isDefault') is True})
             cursor = result.get('nextCursor')
-            # A short cursor keeps every request far below a pipe buffer, so writes cannot block.
-            if not isinstance(cursor, str) or not cursor or len(cursor) > 4096:
+            # Short cursors keep all seven request lines together under 4 KB (the smallest Windows
+            # pipe buffer), so writes cannot block even if Codex stops reading stdin.
+            if not isinstance(cursor, str) or not cursor or len(cursor) > 256 or not (cursor.isascii() and cursor.isprintable()):
                 break
     except (OSError, ValueError, RuntimeError):
         return None
