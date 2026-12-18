@@ -373,6 +373,11 @@
     const note=item && item.model_options ? (item.model_options.note || (item.model_options.source==='cli'?`${item.name}에서 받은 목록 · ${options.length}개`:'')) : '';
     $('model-note').textContent=note || '연결 점검을 하면 고를 수 있는 모델이 나타납니다. 이름을 직접 입력할 수도 있습니다.';
   }
+  // Settings popovers share one spot under the toolbar; opening one closes the others.
+  for (const panel of document.querySelectorAll('details.model-setting'))
+    panel.querySelector('summary').addEventListener('click', () => {
+      if (!panel.open) for (const other of document.querySelectorAll('details.model-setting')) if (other!==panel) other.open=false;
+    });
   $('model-choice').onchange=() => {
     const value=$('model-choice').value;
     if (value==='__custom__') { $('model-custom').hidden=false; $('model').value=''; $('model').focus(); }
