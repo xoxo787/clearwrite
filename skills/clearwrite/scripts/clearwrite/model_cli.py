@@ -118,6 +118,8 @@ def cli_info(backend: str) -> CLIInfo | None:
             features = subprocess.run([*argv, 'features', 'list'], capture_output=True, timeout=8,
                                       env=_environment(), creationflags=flags, check=False)
             names = {line.split()[0] for line in features.stdout.decode('utf-8', errors='replace').splitlines() if line.split()}
+            # Fail closed: every risky feature must be disableable. A renamed feature could stay
+            # enabled under its new name, so a missing name blocks Codex until ClearWrite is updated.
             supported = features.returncode == 0 and set(CODEX_DISABLED_FEATURES) <= names
         return CLIInfo(backend, argv, version, supported)
     except (OSError, subprocess.TimeoutExpired):

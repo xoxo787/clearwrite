@@ -58,12 +58,14 @@
 
 | 기능 | 화면에서 확인하는 것 |
 | --- | --- |
-| **형광펜 비교** | 추가·수정은 노란색, 삭제·기존 표현은 분홍색과 취소선 |
-| **수정 이유** | 바꾸기 전 표현, 바꾼 표현, 수정한 이유를 연결해서 표시 |
+| **형광펜 비교** | 추가·수정은 노란색(파란 밑줄), 삭제·기존 표현은 분홍색과 취소선 |
+| **수정 이유 · 개별 선택** | 바꾸기 전 표현, 바꾼 표현, 수정한 이유를 보고 카드 체크박스로 수정별 적용/원문 유지를 즉시 선택 |
 | **같은 위치로 이동** | 구간이나 설명을 누르면 원문·수정본·이유 영역을 함께 이동 |
+| **보호 용어 · 문체 예시** | 툴바에서 보호할 고유명사·전문용어와 참고 문체 예시를 직접 입력 |
+| **필자 메모 · 제외 제안** | 구체성 부족 메모(`notes`)와 안전장치로 제외한 제안의 차단 사유를 별도 패널로 확인 |
 | **AI 문체 분석** | 선택한 Codex·Claude의 문체 점수와 실제 인용 근거 |
 | **실제 수정 비율** | 적용된 글자 차이를 계산하고 삭제·추가 글자 수를 표시 |
-| **결과 보관** | 수정본 TXT와 원문·편집 내역·문체 평가를 포함한 JSON 저장 |
+| **AI 공개문 · 내보내기** | STM·Nature·Elsevier·ICMJE·ICML·KCI·GAIDeT 형식 공개문 초안 생성, 수정본 TXT · 검수 JSON · 교정지 HTML · Word(`.docx`) 변경 내용 추적 저장 |
 
 ## 시작하기
 
@@ -140,7 +142,7 @@ ClearWrite는 글의 뜻과 말투를 유지하면서 **필요한 만큼 다듬�
 | 칼럼니스트 `columnist` | 적극적으로 | 관점은 지키되 문장을 재구성해 흐름을 살립니다. |
 | 쉬운 말 해설가 `plain` | 적극적으로 | 긴 문장을 나누고 어려운 낱말을 쉬운 말로 바꿉니다. |
 | 다정한 안내자 `friendly` | 적극적으로 · 말투 변경 | 해요체로 바꿔 부드럽게 씁니다. |
-| 자연스러운 글 편집자 `natural` | 적극적으로 · 구조 변경 | 문장 순서와 연결을 다시 짜고 정보 없는 예고·감상 문장과 상투적 묘사를 덜어 냅니다. 숫자·조건 검사는 그대로이고 분량은 75% 이상 유지합니다. |
+| 자연스러운 글 편집자 `natural` | 적극적으로 · 문제 구간만 | 상투구·과장·군더더기 설명·어색한 표현·늘어진 문장을 진단한 구간만 고치고 나머지는 그대로 둡니다. 구체성 부족 구간은 지어내지 않고 `notes` 메모로 남깁니다. 숫자·조건 검사는 그대로이고 분량은 75% 이상 유지합니다. |
 
 **문법 스타일**은 페르소나와 따로 고릅니다. 종결어미를 `합니다체`·`해요체`·`한다체`로 통일하거나 `원문 유지`를 선택합니다. 고르지 않으면 페르소나 기본값을 따릅니다(격식 있는 보고자는 합니다체, 다정한 안내자는 해요체, 나머지는 원문 유지). 예를 들어 "칼럼니스트처럼 과감하게, 한다체로"를 고를 수 있습니다. 결과에는 목표 어미로 끝난 문장의 비율(예: 20문장 중 19문장, 95%)을 함께 보여줍니다. 이 비율은 문장 끝 어미만 보는 규칙 판정이며 인용·코드·제목은 세지 않습니다.
 
@@ -179,6 +181,16 @@ python rewrite.py rewrite input.txt --backend claude --allow-model --persona col
 # 원문과 수정본의 문체를 함께 평가
 python rewrite.py detect input.txt --provider codex --candidate edited.txt --allow-model -o style.json
 
+# 학술 논문 모드 (LaTeX 수식·인용 및 시사/입증 등 주장 강도 헤징 보호)
+python rewrite.py rewrite paper.md --backend claude --allow-model --mode academic --persona proofreader -o edited.md --report report.json
+
+# 검수 JSON에서 저널·학회·KCI·GAIDeT 형식 AI 활용 공개문 초안 생성 (로컬, 모델 호출 없음)
+python rewrite.py disclose report.json --preset elsevier
+
+# 검수 JSON을 오프라인 교정지 HTML 또는 Word(.docx) 변경 내용 추적으로 내보내기 (로컬)
+python rewrite.py export report.json --format html -o proof.html
+python rewrite.py export report.json --format docx -o tracked.docx
+
 # 모델 요청 없이 로컬 규칙으로 편집 후보 분석
 python rewrite.py analyze input.txt
 
@@ -200,7 +212,7 @@ python scripts/install_codex.py --host claude --apply
 | Windows x64 포터블 EXE | 실행·중복 실행 재사용·종료 확인 |
 | Codex CLI 0.147.0 | 실제 윤문·문체 분석 연결 확인 |
 | Claude Code | 모의 프로세스·응답 규약 검사 완료, 실제 호출 미검증 |
-| 로컬 자동 검사 | Windows / Python 3.13.14에서 223개 실행, 221개 통과·2개 생략 |
+| 로컬 자동 검사 | Windows / Python 3.13에서 390개 실행, 388개 통과·2개 생략 |
 | 브라우저 화면 | 형광펜·수정 이유·점수·다운로드·실패·취소·입력 변경·반응형 검사 |
 | Python wheel | 새 가상 환경에서 오프라인 설치·CLI 실행 확인 |
 | GitHub Actions | Ubuntu·Windows·macOS / Python 3.10~3.13의 12개 조합 통과 |

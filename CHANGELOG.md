@@ -1,6 +1,30 @@
 # Changelog
 
-## Unreleased — 2026-11-04
+## Unreleased — 2026-11-29
+
+### Stability & schema fixes
+- Codex feature discovery stays fail-closed: Codex is used only when every restricted feature in `CODEX_DISABLED_FEATURES` appears in `codex features list` and is disabled per run. A draft that accepted a partial list was reverted before release, because a renamed feature could stay enabled under its new name.
+- Hardened `styles.SENTENCE_RE` so decimal numbers (`3.14`) and common scholarly abbreviations (`Fig. 1`, `et al.`) do not prematurely split Korean sentences during style conformance checks.
+- Disambiguated `cli.summary_text` verdicts by edit span offsets `(start, end)` in addition to `(original, replacement)`, and added `[메모:...]` output for author notes.
+- Added missing Korean error labels in `web/app.js` for `claim_qualifier_changed`, `academic_hedging_changed`, `new_protected_structure`, `format_control_in_replacement`, `rhetoric_erased`, `glossary_term_changed`, and `empty_output`.
+
+### Human-in-the-loop editor & structured author notes
+- Extended `plan_schema()` and `proposal_schema()` with a `notes` array (`quote`, `category`, `note`, exact-quote verified against source text) so `natural` v3's `specificity` reminders work in standalone CLI and web runs, while keeping legacy `edits`-only 1.0 plans valid.
+- Added per-edit accept/reject checkboxes and select-all/clear-all controls in the web editor backed by local `POST /api/reapply` (zero model calls, full preservation re-check), plus toolbar inputs for protected `--term` lists and `--voice` samples, and dedicated UI panels for `notes` and `rejected_edits`.
+
+### Academic guards, AI disclosure drafts, and offline exports
+- Added `academic` editing mode (`--mode academic` and web selector): extends `protected_spans()` to guard LaTeX math (`$$...$$`, `$...$` without matching bare currency pairs like `$100 to $200`, `\(...\)`, `\[...\]`), LaTeX citation/reference commands (`\cite{...}`, `\ref{...}`), and author-year citations (`(Smith et al., 2024)`), and enables `academic_hedging_changed` checks to block tentative↔definitive overclaiming (`suggests`↔`proves`, `시사한다`↔`입증한다`).
+- Added zero-dependency `disclosure.py` (`clearwrite disclose` and `POST /api/disclose`) to generate English/Korean AI-use disclosure drafts and provenance summaries for STM, Springer Nature, Elsevier/Cell Press, ICMJE/Science, ICML/ACL/NeurIPS/ACM, NRF/KCI, and GAIDeT from actual ClearWrite reports. Drafts are reference templates, not legal or publisher approval.
+- Added zero-dependency `export.py` (`clearwrite export --format html|docx` and `POST /api/export`) to produce standalone offline HTML proofreading sheets and native OOXML Word `.docx` tracked-changes files (`<w:del>`, `<w:ins>`, and `<w:comment>`). Word desktop rendering and live model runs were not tested by offline unit tests.
+- Cross-review fixes before release:
+  - Disclosure presets were checked against official sources. STM's 2025 recommendations have a single language-editing category and leave disclosure rules to publishers. The basic/standard/advanced levels are therefore labelled as ClearWrite's own, not STM tiers.
+  - Springer Nature pages disagree on whether AI copy editing must be declared, so that preset no longer claims an exemption. The NRF/KCI preset now points to the NRF generative-AI research-ethics guide instead of claiming an exemption. GAIDeT is described as a 2025 proposal, not a standard.
+  - Negative claims such as "no references were generated" are now limited to this tool. Deterministic-only runs no longer say the whole manuscript used no generative AI. The ICML wording now separates checks that did not run from checks that failed. A local re-application that keeps no edits, when the original backend is unknown, makes no AI claim either way.
+  - Exports reject wrong container types instead of silently emptying them, and reject reversed or non-integer DOCX offsets. Very large integers in the report now raise an input error instead of an OverflowError. A failed new-file write no longer leaves a partial file behind, and the cleanup removes only the file this process created.
+  - Academic hedging checks compare the order of cues, so swapping certainty between two claims is caught. `추정했다` is recognised. Escaped `\$` inside inline math, `$5/$10` prices and accented author names (`García`) are handled.
+  - The style sentence splitter no longer drops a sentence ending in `et al.` at the end of a line, and handles sentence-initial `E.g.`. It also no longer takes quadratic time on long abbreviation runs: 100k characters took 48 s before the fix and 0.04 s after.
+  - `/api/reapply` now requires `mode` and the original backend, and drops the model name in preserve mode. In the editor, a failed re-apply restores the checkboxes, and a disclosure draft from older settings cannot be copied while a new one is pending or after it fails. Distinct rejected edits on the same span are no longer merged.
+  - `/api/jobs` again accepts the older shared key set.
 
 The editor adds a **연결 점검** (connection check) button and `GET /api/connection`. It re-runs CLI discovery and asks each CLI for its sign-in state (`codex login status`, `claude auth status --json`) with inherited API keys removed, no stdin and a 10-second timeout. Only the state and whether it is a subscription sign-in are kept; account email and organisation are discarded. No prose is sent and no model request is made. For each backend it shows the next step: the official install command, an update command, or the CLI's login command, with a copy button and a link to the official setup page. A sign-in that is not a subscription (Codex API key; Claude Console or other non-claude.ai methods) is reported as possibly billed at API rates; a claude.ai sign-in is labelled a subscription only when the CLI reports a plan. A status command that exits with an unexpected code, or prints something unrecognised, is reported as unknown rather than signed out. A late startup status reply no longer overwrites a finished check, and a failed re-check hides the previous report.
 

@@ -41,8 +41,48 @@ ENDINGS = (
     ("haeyo", re.compile(r"(?:요|죠)$")),
     ("handa", re.compile(r"(?:다|가|까|냐|라|자)$")),
 )
-SENTENCE_RE = re.compile(r"[^.!?。！？\n]+[.!?。！？]+")
 TRAILING = "\"'”’)」』]>*_ \t"
+TRAILING_CLOSERS = "\"'”’)」』]>*_"
+TERMINATOR_RE = re.compile(r"[.!?。！？]+")
+# e.g./i.e. are matched case-insensitively (sentence-initial "E.g."); the rest stay case-sensitive so
+# lowercase units such as "10 ms." still end a sentence.
+ABBREV_RE = re.compile(r"(?:\b(?:(?i:e\.g|i\.e)|vs|Fig|Figs|Tab|Eq|Eqs|Dr|Mr|Ms|Prof)|\bet\s+al)$")
+EI_FIRST_DOT_RE = re.compile(r"\b[ei]$", re.I)
+NON_TRAILING_RE = re.compile("[^" + re.escape(TRAILING) + "]")
+ABBREV_WINDOW = 16  # Longest abbreviation plus spacing; keeps each check O(1) instead of rescanning the segment.
+
+
+def _iter_sentences(text: str):
+    """Yield (start, end) spans of terminated sentences without splitting decimals or common abbreviations."""
+    line_start = 0
+    for line in text.splitlines(keepends=True):
+        body = line.rstrip("\r\n")
+        seg_start = 0
+        pos = 0
+        for match in TERMINATOR_RE.finditer(body):
+            m_start, m_end = match.span()
+            if m_start < pos:
+                continue
+            token = match.group(0)
+            if token == ".":
+                prev_ch = body[m_start - 1] if m_start > 0 else ""
+                next_ch = body[m_end] if m_end < len(body) else ""
+                if prev_ch.isdigit() and next_ch.isdigit():
+                    continue  # Decimal number such as 3.14
+                window = max(seg_start, m_start - ABBREV_WINDOW)
+                if EI_FIRST_DOT_RE.search(body, window, m_start) and body[m_end:m_end + 2].lower() in {"g.", "e."}:
+                    continue  # First dot of e.g. or i.e.
+                # An abbreviation at the very end of a line still ends that sentence (e.g. "... Kim et al.").
+                if NON_TRAILING_RE.search(body, m_end) and ABBREV_RE.search(body, window, m_start):
+                    continue  # Common scholarly abbreviation such as Fig. 1, Dr. Kim, et al.
+            end = m_end
+            while end < len(body) and body[end] in TRAILING_CLOSERS:
+                end += 1
+            if body[seg_start:end].strip():
+                yield line_start + seg_start, line_start + end
+            seg_start = end
+            pos = end
+        line_start += len(line)
 
 
 def get_style(style_id: Any) -> Style:
@@ -78,15 +118,15 @@ def conformance(text: str, style_id: str, *, terms: tuple[str, ...] = ()) -> dic
     # Quotations and code keep their own register, so they are not counted.
     prose = mask_protected(text, protected_spans(text, terms))
     total, matching, misses = 0, 0, []
-    for match in SENTENCE_RE.finditer(prose):
-        kind = ending_class(match.group(0))
+    for start, end in _iter_sentences(prose):
+        kind = ending_class(prose[start:end])
         if kind is None:
             continue
         total += 1
         if kind == style.id:
             matching += 1
         elif len(misses) < 5:
-            misses.append(text[match.start():match.end()].strip()[-40:])
+            misses.append(text[start:end].strip()[-40:])
     return {"target": style.id, "label": style.label, "sentences": total, "matching": matching,
             "rate": round(matching / total, 4) if total else None, "mismatched_examples": misses,
             "method": "문장 끝 어미 규칙 판정(휴리스틱). 인용·코드·제목은 제외합니다."}

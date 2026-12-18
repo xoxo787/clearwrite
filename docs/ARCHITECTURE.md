@@ -2,7 +2,7 @@
 
 ## 모듈
 
-`core.py`는 분석, 보호 구간, 계획 생성·검증·적용을 담당하는 순수 Python 코드입니다. `upstream_compat.py`의 문자 변경률과 대구 카운터는 im-not-ai에서 작은 부분을 추출·변형했습니다. `io.py`는 UTF-8와 크기 제한, 엄격한 JSON, 원문 덮어쓰기 방지를 담당합니다. `providers.py`는 기존 Ollama 어댑터, `model_cli.py`는 Codex/Claude 프로세스 연결을 담당합니다. `cli.py`와 `ui.py`는 같은 엔진을 호출합니다. 스킬도 별도 계산식을 갖지 않습니다.
+`core.py`는 분석, 보호 구간, 계획 생성·검증·적용을 담당하는 순수 Python 코드입니다. `upstream_compat.py`의 문자 변경률과 대구 카운터는 im-not-ai에서 작은 부분을 추출·변형했습니다. `io.py`는 UTF-8·바이너리 안전 쓰기와 크기 제한, 엄격한 JSON, 원문 덮어쓰기 방지를 담당합니다. `providers.py`는 기존 Ollama 어댑터, `model_cli.py`는 Codex/Claude 프로세스 연결을 담당합니다. `disclosure.py`는 검수 리포트에서 STM·Nature·Elsevier·ICMJE·ICML·KCI·GAIDeT 형식의 AI 활용 공개문 초안을 로컬에서 만들고, `export.py`는 표준 라이브러리만으로 독립 교정지 HTML과 Word `.docx` 변경 내용 추적(`<w:del>`/`<w:ins>`/`<w:comment>`)을 생성합니다. `cli.py`와 `ui.py`는 같은 엔진을 호출합니다. 스킬도 별도 계산식을 갖지 않습니다.
 
 0.2의 `comparison.py`는 실제 적용 편집에만 문자 diff를 계산하고 양쪽 세그먼트와 이유 ID를 연결합니다. 표시용 diff는 편집 허용 여부를 판단하지 않습니다. 원문 세그먼트를 합치면 입력, 결과 세그먼트를 합치면 실제 결과와 일치해야 합니다. 0.2.1부터 insert opcode는 원문에 `insertion_marker`, delete opcode는 수정본에 `deletion_marker`를 둡니다. 이 위치 표식의 text는 빈 문자열이며 레이블은 CSS로만 표시하므로 글 내용에 섞이지 않습니다. 선택은 세 영역의 내부 스크롤 위치를 맞춥니다. `jobs.py`는 메모리 작업·취소·만료, `desktop.py`는 포트/단일 인스턴스/종료를 담당합니다. 브라우저는 원문 수정 세대 번호로 이전 응답을 무효화합니다. 글을 HTML로 삽입하지 않습니다.
 
@@ -19,7 +19,9 @@
 
 ## 보호 범위와 한계
 
-인식되는 영역: fenced/tilded/indented 코드, 닫히지 않은 fenced 코드, inline 코드, Markdown 인용/표/링크/인용 번호, YAML frontmatter, 흔한 따옴표 인용, HTML 태그, 지정한 용어. 완전한 CommonMark·HTML 파서가 아닙니다. 틀리게 닫힌 인용, 중첩된 복잡한 문법, 링크 괄호의 모든 조합은 완벽히 이해하지 못합니다. 중요한 고유명사는 `--term`으로 명시하세요.
+인식되는 영역: fenced/tilded/indented 코드, 닫히지 않은 fenced 코드, inline 코드, LaTeX 수식(`$$...$$`, `$...$`, `\(...\)`, `\[...\]`; 단독 통화 표기 제외), LaTeX 인용/참조(`\cite{}`, `\ref{}`), 저자-연도 인용(`(Smith et al., 2024)`), Markdown 인용/표/링크/인용 번호, YAML frontmatter, 흔한 따옴표 인용, HTML 태그, 지정한 용어. 완전한 CommonMark·HTML·LaTeX 파서가 아닙니다. 틀리게 닫힌 인용, 중첩된 복잡한 문법, 링크 괄호의 모든 조합은 완벽히 이해하지 못합니다. 중요한 고유명사는 `--term`으로 명시하세요.
+
+`academic` 모드에서는 추가로 학술 헤징 표지(`suggests/indicates/시사` ↔ `proves/demonstrates/입증`)의 변화를 `academic_hedging_changed`로 차단합니다. 계획/제안 JSON은 선택적 `notes` 배열(`quote`, `category`, `note`)을 허용하며, `quote`가 원문에 실제로 존재할 때만 통과시켜 필자 확인 메모(구체성 부족 등)를 원문 수정 없이 전달합니다. 웹 UI의 `POST /api/reapply`는 사용자가 선택한 수정 번호만 모델 재호출 없이 로컬 엔진으로 재적용합니다.
 
 숫자 검사는 아라비아 숫자의 순서·부호·범위와 제한된 단위·배율을 정규식으로 비교합니다. `%p`와 `%`, `10mg`와 `10g`, `10mg/L`와 `10mg/mL`, `3천 원`과 `3만 원`, `10시간`과 `10시`의 차이를 감시합니다. 단위의 대소문자도 보존하며 공백 차이는 허용합니다. `1억 5천만 원`은 `1억5천만원`이라는 하나의 토큰으로 보고합니다. **한글/영어로 풀어 쓴 수, 수식·분수·모든 단위·통화 표기, 수가 어떤 사건에 연결되는지**를 완벽히 이해하는 것은 아닙니다.
 

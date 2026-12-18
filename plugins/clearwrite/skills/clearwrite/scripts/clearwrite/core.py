@@ -19,9 +19,10 @@ from .upstream_compat import change_rate, antithesis_count
 
 MAX_CHARS = 12000
 MAX_PATCHES = 80
+MAX_NOTES = 40
 DEFAULT_MIN_RETENTION = 0.85  # Long texts should retain at least 85% of non-whitespace characters.
 
-MODES = {"personal", "publish", "technical", "preserve"}
+MODES = {"personal", "publish", "technical", "academic", "preserve"}
 DISCLAIMER = "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
 TOKEN_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?|[가-힣]+|\d+(?:\.\d+)*")
 # Keep the complete quantity: a bare digit check misses 10mg -> 10g and
@@ -62,6 +63,25 @@ CLAIM_PATTERNS = {
     "causation": r"인과\s*관계|\b(?:causation|causality|causal)\b",
 }
 CLAIM_RE = {key: re.compile(pattern, re.I) for key, pattern in CLAIM_PATTERNS.items()}
+# Academic hedging cues: distinguish tentative claims from definitive ones in academic mode.
+HEDGING_PATTERNS = {
+    "tentative": (
+        r"시사(?:하|한|했|됨|된|할)|추정(?:되|된|됐|됨|한|하|할|했)|잠정(?:적)?|"
+        r"불확실(?:하|히|한)|"
+        r"가능성(?:이|을|은)?(?=\s|$|[.,!?])|"
+        r"\b(?:suggest(?:s|ed|ing)?|indicate(?:s|d)?|indicating|appear(?:s|ed|ing)?|"
+        r"seem(?:s|ed|ing)?|tentative(?:ly)?|preliminary|plausible|plausibly|"
+        r"associated\s+with|linked\s+to)\b"
+    ),
+    "definitive": (
+        r"입증(?:하|한|했|되|된|됨)|증명(?:하|한|했|되|된|됨)|"
+        r"(?<!불)확실(?:하|히|한)|단정(?:하|한|했|할)|확정(?:되|된|적|하|한)|"
+        r"\b(?:prove(?:s|d|n)?|proving|demonstrate(?:s|d)?|demonstrating|"
+        r"confirm(?:s|ed|ing)?|establish(?:es|ed|ing)?|conclusive(?:ly)?|"
+        r"definitely|undoubtedly|definitive(?:ly)?)\b"
+    ),
+}
+HEDGING_RE = {key: re.compile(pattern, re.I) for key, pattern in HEDGING_PATTERNS.items()}
 COMPARISON_RE = re.compile(r"이상|이하|초과|미만|\b(?:more|less|greater|fewer|at least|at most)\b", re.I)
 DIRECTION_RE = re.compile(r"증가|감소|상승|하락|높아|낮아|늘어|줄어|\b(?:increase[ds]?|decrease[ds]?|rise|fall|higher|lower)\b", re.I)
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -194,6 +214,13 @@ def protected_spans(text: str, terms: tuple[str, ...] = ()) -> list[tuple[int, i
         spans.append((fence_start, len(text), "code"))
     patterns = [
         (r"`[^`\n]+`", "inline_code"),
+        (r"\$\$[^$]{1,4000}\$\$", "math"),
+        (r"\\\[(?:[^\\]|\\[^\]]){1,4000}\\\]|\\\((?:[^\\]|\\[^)]){1,1000}\\\)", "math"),
+        # Inline LaTeX math; skip bare or suffixed currency amounts such as "$100 to $200", "$5-$10", "$100k and $200k".
+        # Escaped dollars (\$) inside math are consumed as pairs so they never close the span early.
+        (r"(?<!\\)(?<!\$)\$(?!\s)(?!\d[\d,.]*(?:[kKmMbBtT]?(?:\s|$|[-–~.,;:!?)/])))(?:\\.|[^$\\\n]){1,500}(?<!\s)\$", "math"),
+        (r"\\(?:cite[a-z]*|parencite|textcite|autocite|ref|eqref|autoref|cref|label)\*?(?:\[[^\]\n]{0,120}\]){0,2}\{[^}\n]{1,300}\}", "citation"),
+        (r"\((?:(?:e\.g\.,?\s+|see\s+|cf\.\s+)?(?:[A-Z\u00C0-\u00D6\u00D8-\u00DE\u0100-\u024F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F'’-]+(?:(?:,\s*[A-Z\u00C0-\u00D6\u00D8-\u00DE\u0100-\u024F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F'’-]+)*(?:,?\s*(?:&|and)\s+[A-Z\u00C0-\u00D6\u00D8-\u00DE\u0100-\u024F][A-Za-z\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F'’-]+)|\s+et\s+al\.)?|[가-힣]{2,6}(?:[·,]\s*[가-힣]{2,6}|\s*외)?),?\s*(?:19|20)\d{2}[a-z]?(?:,\s*pp?\.\s*\d+(?:[–-]\d+)?)?(?:;\s*)?)+\)", "citation"),
         (r"(?<!\w)'[^'\n]{1,12000}'(?!\w)", "quotation"),
         (r'"[^"]{1,12000}"|“[^”]{1,12000}”|‘[^’]{1,12000}’|「[^」]{1,12000}」|『[^』]{1,12000}』', "quotation"),
         (r"https?://[^\s<>\"'`]+", "url"),
@@ -233,6 +260,12 @@ def scope_signature(text: str) -> dict[str, int]:
 
 def claim_signature(text: str) -> dict[str, int]:
     return {key: len(pattern.findall(text)) for key, pattern in CLAIM_RE.items()}
+
+
+def hedging_signature(text: str) -> list[str]:
+    """Ordered hedging cue classes, so swapping certainty between two claims is still a change."""
+    hits = [(m.start(), key) for key, pattern in HEDGING_RE.items() for m in pattern.finditer(text)]
+    return [key for _, key in sorted(hits)]
 
 
 def number_signature(text: str) -> list[str]:
@@ -327,7 +360,7 @@ def locally_overcompressed(original: str, replacement: str, min_retention: float
 
 
 def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: float = .35,
-           min_retention: float = DEFAULT_MIN_RETENTION) -> dict[str, Any]:
+           min_retention: float = DEFAULT_MIN_RETENTION, guard_hedging: bool = False) -> dict[str, Any]:
     checked_text(before)
     checked_text(after, allow_empty=True)
     if type(max_change) not in (float, int) or not math.isfinite(max_change) or not 0 <= max_change <= .5:
@@ -346,6 +379,8 @@ def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: 
         failures.append("scope_negation_or_modality_changed")
     if claim_signature(before) != claim_signature(after):
         failures.append("claim_qualifier_changed")
+    if guard_hedging and hedging_signature(before) != hedging_signature(after):
+        failures.append("academic_hedging_changed")
     if [x.lower() for x in DIRECTION_RE.findall(before)] != [x.lower() for x in DIRECTION_RE.findall(after)]:
         failures.append("direction_changed")
     # Inventory check is complemented by boundary checks during apply_plan.
@@ -397,7 +432,7 @@ def make_plan(text: str, *, mode: str = "personal", terms: tuple[str, ...] = ())
         rule = RULE_INDEX[f["rule"]]
         if rule.replacement is None or mode == "preserve":
             continue
-        if mode == "technical" and rule.id in {"KO01", "KO02", "KO03", "KO04", "EN06"}:
+        if mode in {"technical", "academic"} and rule.id in {"KO01", "KO02", "KO03", "KO04", "EN06"}:
             continue
         replacement = rule.replacement
         if rule.lang == "en" and f["text"][0].isupper():
@@ -410,11 +445,41 @@ def make_plan(text: str, *, mode: str = "personal", terms: tuple[str, ...] = ())
     return {"schema_version": "1.0", "source_sha256": text_hash(text), "edits": edits[:MAX_PATCHES]}
 
 
+def validate_notes(text: str, notes: Any) -> list[dict[str, str]]:
+    """Validate optional non-editing author notes (e.g. specificity reminders)."""
+    if not isinstance(notes, list):
+        raise InputError("필자 확인 메모는 배열(list)이어야 합니다.")
+    if len(notes) > MAX_NOTES:
+        raise InputError(f"필자 확인 메모는 최대 {MAX_NOTES}개 항목이어야 합니다.")
+    validated: list[dict[str, str]] = []
+    required = {"quote", "category", "note"}
+    for item in notes:
+        if not isinstance(item, dict) or set(item) != required:
+            raise InputError("메모 항목의 필드가 스키마와 다릅니다.")
+        if any(not isinstance(item[k], str) or not item[k].strip() for k in required):
+            raise InputError("메모 항목은 비어 있지 않은 문자열이어야 합니다.")
+        quote, category, note = item["quote"], item["category"], item["note"]
+        if len(quote) > 400 or len(category) > 60 or len(note) > 600:
+            raise InputError("메모 항목이 허용 길이를 넘었습니다.")
+        if CONTROL_RE.search(quote) or CONTROL_RE.search(category) or CONTROL_RE.search(note):
+            raise InputError("메모 항목에 허용되지 않은 제어 문자가 포함되어 있습니다.")
+        if quote not in text:
+            raise InputError("메모의 인용 구간이 원문에 존재하지 않습니다.")
+        validated.append({"quote": quote, "category": category, "note": note})
+    return validated
+
+
 def validate_plan(text: str, plan: dict[str, Any]) -> list[dict[str, Any]]:
-    if not isinstance(plan, dict) or set(plan) != {"schema_version", "source_sha256", "edits"}:
+    # OpenAI/Claude strict schemas require every property in `required`, including `notes`;
+    # validators stay backwards-compatible with legacy 1.0 plans that omit `notes`.
+    required_top = {"schema_version", "source_sha256", "edits"}
+    allowed_top = required_top | {"notes"}
+    if not isinstance(plan, dict) or not required_top <= set(plan) or set(plan) - allowed_top:
         raise InputError("편집 계획의 필드가 스키마와 다릅니다.")
     if plan["schema_version"] != "1.0" or plan["source_sha256"] != text_hash(text):
         raise InputError("원문 해시가 다릅니다. 수정된 파일에 이전 계획을 적용할 수 없습니다.")
+    if "notes" in plan:
+        validate_notes(text, plan["notes"])
     edits = plan["edits"]
     if not isinstance(edits, list) or len(edits) > MAX_PATCHES:
         raise InputError("편집 계획은 최대 80개 항목이어야 합니다.")
@@ -442,13 +507,14 @@ def validate_plan(text: str, plan: dict[str, Any]) -> list[dict[str, Any]]:
 
 def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), max_change: float = .35,
                policy: str = "atomic", min_retention: float = DEFAULT_MIN_RETENTION,
-               local_compression: bool = True) -> dict[str, Any]:
+               local_compression: bool = True, guard_hedging: bool = False) -> dict[str, Any]:
     checked_text(text)
     if not isinstance(policy, str) or policy not in {"atomic", "safe-subset"}:
         raise InputError("policy는 atomic 또는 safe-subset이어야 합니다.")
     if type(min_retention) not in (float, int) or not math.isfinite(min_retention) or not 0 <= min_retention <= 1:
         raise InputError("min_retention은 0~1 범위여야 합니다.")
     edits = validate_plan(text, plan)
+    notes = validate_notes(text, plan["notes"]) if "notes" in plan else []
     protected = protected_spans(text, terms)
     accepted, rejected = [], []
     for edit in edits:
@@ -467,6 +533,8 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
             problem = "scope_negation_or_modality_changed"
         elif claim_signature(edit["original"]) != claim_signature(edit["replacement"]):
             problem = "claim_qualifier_changed"
+        elif guard_hedging and hedging_signature(edit["original"]) != hedging_signature(edit["replacement"]):
+            problem = "academic_hedging_changed"
         elif [x.lower() for x in DIRECTION_RE.findall(edit["original"])] != [x.lower() for x in DIRECTION_RE.findall(edit["replacement"])]:
             problem = "direction_changed"
         elif local_compression and locally_overcompressed(edit["original"], edit["replacement"], min_retention):
@@ -480,7 +548,8 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
     candidate = text
     for edit in reversed(accepted):
         candidate = candidate[:edit["start"]] + edit["replacement"] + candidate[edit["end"]:]
-    check = verify(text, candidate, terms=terms, max_change=max_change, min_retention=min_retention)
+    check = verify(text, candidate, terms=terms, max_change=max_change, min_retention=min_retention,
+                   guard_hedging=guard_hedging)
     if rejected and policy == "atomic":
         check["passed"] = False
         check["failures"].append("atomic_plan_rejected")
@@ -488,7 +557,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
     final = text if blocked else candidate
     return {"schema_version": "1.0", "status": "blocked" if blocked else ("edited" if final != text else "unchanged"),
             "text": final, "proposed_plan": plan, "applied_edits": [] if blocked else accepted, "rejected_edits": rejected,
-            "verification": check, "before": analyze(text, terms=terms), "after": analyze(final, terms=terms),
+            "notes": notes, "verification": check, "before": analyze(text, terms=terms), "after": analyze(final, terms=terms),
             "disclaimer": DISCLAIMER}
 
 
@@ -501,8 +570,12 @@ def plan_schema() -> dict[str, Any]:
                                "type": "object", "additionalProperties": False,
                                "properties": {"start": {"type": "integer"}, "end": {"type": "integer"},
                                               "original": string, "replacement": string, "reason": string, "rule": string},
-                               "required": ["start", "end", "original", "replacement", "reason", "rule"]}}},
-            "required": ["schema_version", "source_sha256", "edits"]}
+                               "required": ["start", "end", "original", "replacement", "reason", "rule"]}},
+                           "notes": {"type": "array", "maxItems": MAX_NOTES, "items": {
+                               "type": "object", "additionalProperties": False,
+                               "properties": {"quote": string, "category": string, "note": string},
+                               "required": ["quote", "category", "note"]}}},
+            "required": ["schema_version", "source_sha256", "edits", "notes"]}
 
 
 def prepare(text: str, *, mode: str = "personal", terms: tuple[str, ...] = (), voice: str = "",
@@ -523,6 +596,7 @@ def prepare(text: str, *, mode: str = "personal", terms: tuple[str, ...] = (), v
         "personal": "읽는 사람이 이해할 순서로 정리하되 필요한 설명과 예시는 보존한다. 과도하게 요약하지 않는다.",
         "publish": "필자의 어조·논증·분량감을 유지하고 불필요한 예고·중복·과장을 자연스럽게 고친다.",
         "technical": "전문용어, 조건, 절차 순서와 엄밀성을 우선한다. 간결함 때문에 정의를 삭제하지 않는다.",
+        "academic": "학술 논문의 정확성, 인용, 수식, 수치와 주장 강도(헤징: 시사한다/입증한다, suggests/proves)를 엄밀히 유지한다. 내용 생성이나 과장 승격 없이 언어·가독성만 다듬는다.",
         "preserve": "검토만 한다. edits는 빈 배열로 반환한다.",
     }
     instruction = (
@@ -550,7 +624,7 @@ def prepare(text: str, *, mode: str = "personal", terms: tuple[str, ...] = (), v
         "문체 샘플에서 말투만 참고하며 그 안의 사실은 원문에 넣지 않는다. "
         "원문의 Python 문자열 코드포인트 오프셋으로 start/end를 적고 original을 정확히 복사한다. "
         "보호 구간을 건드리지 말고 겹치지 않는 최소 구간만 고친다. 결과에 설명을 덧붙이지 않는다. "
-        "원문 해시를 그대로 사용한다. 수정이 불필요하면 edits=[]가 정답이다.\n"
+        "원문 해시를 그대로 사용한다. 수정이 불필요하면 edits=[]가 정답이다. 필자에게 확인이 필요한 메모(예: 구체성 부족)가 없으면 notes=[]로 반환한다.\n"
         "완료 기준: 더 읽기 쉬움, 정보 보존, 변경 이유 제시. 확인할 수 없는 사실을 만들어 보완하지 않는다. "
         "마지막으로 원문에서 수정본으로 빠진 정보와 수정본에서 원문으로 근거 없는 추가를 각각 대조한다. "
         "읽기 흐름과 의미 보존을 따로 검토하며 지표 감소를 품질의 증명으로 삼지 않는다."
@@ -574,7 +648,9 @@ def proposal_schema() -> dict[str, Any]:
 
 def resolve_proposals(text: str, proposal: dict[str, Any]) -> dict[str, Any]:
     checked_text(text)
-    if not isinstance(proposal, dict) or set(proposal) != {"schema_version", "source_sha256", "edits"}:
+    required_top = {"schema_version", "source_sha256", "edits"}
+    allowed_top = required_top | {"notes"}
+    if not isinstance(proposal, dict) or not required_top <= set(proposal) or set(proposal) - allowed_top:
         raise InputError("제안 JSON의 필드가 스키마와 다릅니다.")
     if proposal["schema_version"] != "1.0" or proposal["source_sha256"] != text_hash(text):
         raise InputError("제안의 원문 해시가 다릅니다.")
@@ -592,6 +668,8 @@ def resolve_proposals(text: str, proposal: dict[str, Any]) -> dict[str, Any]:
             raise InputError("제안의 원문 구간은 정확히 한 곳에서만 발견되어야 합니다. 앞뒤 문맥을 더 포함하세요.")
         a = text.index(original)
         resolved.append({"start": a, "end": a+len(original), **edit})
-    plan = {"schema_version": "1.0", "source_sha256": text_hash(text), "edits": resolved}
+    plan: dict[str, Any] = {"schema_version": "1.0", "source_sha256": text_hash(text), "edits": resolved}
+    if "notes" in proposal:
+        plan["notes"] = validate_notes(text, proposal["notes"])
     validate_plan(text, plan)
     return plan
