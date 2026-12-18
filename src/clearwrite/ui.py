@@ -16,7 +16,7 @@ from .comparison import comparison
 from .core import InputError, MODES, analyze, apply_plan, checked_text, make_plan, resolve_proposals, text_hash
 from .io import strict_json
 from .jobs import BusyError, Jobs
-from .model_cli import backend_status, model_plan, model_style
+from .model_cli import backend_status, connection_check, model_plan, model_style
 from .personas import DEFAULT_PERSONA, INTENSITIES, PERSONAS, edit_budget, gate_options, get_persona, resolve_style
 from .styles import KEEP, STYLES, conformance
 from .providers import ProviderError
@@ -149,6 +149,9 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/status':
             self.send(200, {**backend_status(), 'style_assessment': {'backends': ['codex', 'claude'],
                             'requires_model_consent': True, 'calibrated': False}})
+        elif self.path == '/api/connection':
+            # Runs each CLI's own version and sign-in status commands; no prose or model request.
+            self.send(200, connection_check())
         elif self.path == '/api/example':
             self.send(200, demo())
         elif re.fullmatch(r'/api/jobs/[A-Za-z0-9_-]{24}', self.path):
