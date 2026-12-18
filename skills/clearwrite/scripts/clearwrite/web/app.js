@@ -345,7 +345,7 @@
       const report=$('connection-report'); report.replaceChildren(...result.backends.map(connectionRow));
       const note=document.createElement('p'); note.className='connection-note';
       note.textContent='설치된 CLI에 버전과 로그인 상태만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
-      report.append(note); report.hidden=false; state.checked=true;
+      report.append(note); report.hidden=false; state.checked=true; $('check-connection').classList.remove('attention');
       const usable=result.backends.filter(item=>item.ready && item.login==='logged_in').length;
       message(usable?`연결 점검 완료 · 바로 쓸 수 있는 모델 ${usable}개`:'연결 점검 완료 · 아래 안내대로 설치하거나 로그인한 뒤 다시 점검하세요.', usable?'success':'error');
     } catch(error) { $('connection-report').hidden=true; message(`연결 점검 실패 · ${error.message}`,'error'); }
@@ -355,7 +355,7 @@
   api('/api/status').then(result=>{
     if (state.checked) return;  // a manual check already gave fresher state
     applyBackends(result, false);
-    if (!result.backends.some(item=>item.ready)) $('check-connection').classList.add('attention');
+    if (!state.checking && !result.backends.some(item=>item.ready)) $('check-connection').classList.add('attention');
     actions();
   }).catch(error=>{ $('connection').textContent='모델 연결 확인 실패'; message(error.message,'error'); actions(); });
 })();
