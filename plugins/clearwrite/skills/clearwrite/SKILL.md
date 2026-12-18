@@ -7,7 +7,7 @@ description: >-
   edit source code, fabricate facts, or silently rewrite every response.
 license: MIT
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # ClearWrite · 맑은글

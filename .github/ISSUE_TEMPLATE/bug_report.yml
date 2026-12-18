@@ -1,0 +1,54 @@
+name: 오류 제보 · Bug report
+description: 예상과 다르게 동작하는 문제를 알려 주세요.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        개인 원문, API 키, 계정 정보는 넣지 마세요. 재현에는 직접 만든 짧은 예문을 써 주세요.
+        보안 문제는 이슈 대신 SECURITY.md를 따라 주세요.
+  - type: textarea
+    id: what
+    attributes:
+      label: 무엇을 했나요 (재현 순서나 명령)
+      placeholder: "예: python rewrite.py rewrite sample.txt --persona editor -o out.txt"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 결과와 실제 결과
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: 비식별 최소 예문 (선택)
+      description: 문제를 재현하는 가장 짧은 글. 실제 원고는 넣지 마세요.
+      render: text
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 실행 방식
+      options:
+        - Windows 앱
+        - CLI (rewrite.py / python -m clearwrite)
+        - Codex 스킬
+        - Claude Code 스킬
+        - 기타
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 환경
+      placeholder: "예: ClearWrite 0.5.0, Windows 11, Python 3.13, Codex CLI 0.178.0"
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 확인
+      options:
+        - label: 개인 원문, API 키, 계정 정보를 넣지 않았습니다.
+          required: true

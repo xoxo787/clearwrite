@@ -1,4 +1,4 @@
-# ClearWrite 0.4.0 실행과 모델 연결
+# ClearWrite 0.5.0 실행과 모델 연결
 
 ## Windows 사용
 
