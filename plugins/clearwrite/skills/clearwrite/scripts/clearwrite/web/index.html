@@ -10,11 +10,13 @@
 <label class="field">편집 기준<select id="mode"><option value="personal">자연스럽게</option><option value="publish">필자의 말투 유지</option><option value="technical">기술 문서</option><option value="academic">학술 논문</option><option value="preserve">원문 보존</option></select></label>
 <label class="field">편집자 페르소나 · 개입 강도<select id="persona" aria-describedby="persona-summary">__PERSONA_OPTIONS__</select></label>
 <label class="field">문법 스타일<select id="style" aria-describedby="persona-summary">__STYLE_OPTIONS__</select></label>
-<details class="model-setting"><summary>모델 지정</summary><label class="field">모델 이름 <input id="model" maxlength="120" placeholder="비우면 CLI 기본 모델" aria-label="모델 이름"></label></details>
+<details class="model-setting"><summary>모델 지정</summary><div class="model-panel"><label class="field">모델 <select id="model-choice"><option value="">CLI 기본 모델</option><option value="__custom__">직접 입력…</option></select></label><label class="field" id="model-custom" hidden>모델 이름 <input id="model" maxlength="120" placeholder="비우면 CLI 기본 모델" aria-label="모델 이름"></label><p id="model-note" class="model-note"></p></div></details>
 <details class="model-setting"><summary>보호 용어 · 문체 예시</summary><div class="setting-popover"><label class="field">보호 용어 (한 줄에 하나씩 입력) <textarea id="terms" rows="2" maxlength="4000" placeholder="한 줄에 하나씩 입력 (예:&#10;ClearWrite&#10;Smith, J.)"></textarea></label><label class="field">문체 예시 (말투만 참고, 최대 3,000자) <textarea id="voice" rows="3" maxlength="3000" placeholder="본인 평소 글의 문체 예시를 붙여 넣으세요."></textarea></label></div></details>
 <span id="connection" class="connection" role="status">모델 연결을 확인하고 있습니다…</span>
+<button id="check-connection" class="secondary" title="설치·로그인 상태와 모델 목록을 확인합니다. 글은 보내지 않습니다">연결 점검</button>
 <button id="example" class="secondary">예시 체험</button>
 </section>
+<section id="connection-report" class="connection-report" aria-label="연결 점검 결과" aria-live="polite" hidden></section>
 <p id="persona-summary" class="persona-summary" aria-live="polite"></p>
 <div id="permission" class="permission"><label class="check"><input id="model-consent" type="checkbox"><span>선택한 모델 서비스로 분석·윤문할 원문과 수정본을 전송하는 데 동의합니다.</span></label><p>설치된 CLI의 로그인을 사용하며, 현재 채팅과 별도의 새 요청입니다. 윤문과 AI 문체 분석은 각각 실행하며, 글은 OpenAI 또는 Anthropic 서버에서 처리되고 계정 사용량이 소모됩니다.</p></div>
 <div class="workbar"><div><span class="step-label">01 / 글 다듬기</span><span id="demo-badge" class="demo-badge" hidden>예시 · 저장된 편집안 · 모델 요청 없음</span></div><div class="run-actions"><button id="analyze" class="quiet">로컬 규칙 분석</button><button id="cancel" class="secondary" hidden>요청 취소</button><button id="rewrite" class="primary" disabled>윤문하기 <span aria-hidden="true">↗</span></button></div></div>

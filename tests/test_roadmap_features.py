@@ -35,54 +35,40 @@ from clearwrite.core import (
 )
 from clearwrite.disclosure import PRESETS, build_disclosure
 from clearwrite.export import W_NS, export_docx_tracked, export_html_proof
-from clearwrite.model_cli import CLIInfo, CODEX_REQUIRED_DISABLED_FEATURES, _command, cli_info
+from clearwrite.model_cli import CLIInfo, CODEX_DISABLED_FEATURES, _command, cli_info
 from clearwrite.styles import conformance
 from clearwrite.ui import PAGE, Server, demo, reapply_selected
 
 
 class StabilityTests(unittest.TestCase):
-    def test_codex_cli_info_accepts_partial_feature_list_when_required_present(self):
+    def run_discovery(self, features_out):
         cli_info.cache_clear()
-        help_out = b"--ignore-user-config --output-schema --ephemeral"
-        features_out = b"shell_tool enabled\nunified_exec disabled\napps disabled\nfuture_feature enabled\n"
         results = [
-            subprocess.CompletedProcess([], 0, help_out, b""),
+            subprocess.CompletedProcess([], 0, b"--ignore-user-config --output-schema --ephemeral", b""),
             subprocess.CompletedProcess([], 0, b"codex 0.200.0\n", b""),
             subprocess.CompletedProcess([], 0, features_out, b""),
         ]
         try:
             with patch("clearwrite.model_cli._native_candidates", return_value=[("codex",)]), \
                  patch("clearwrite.model_cli.subprocess.run", side_effect=results):
-                info = cli_info("codex")
-            self.assertIsNotNone(info)
-            self.assertTrue(info.supported)
-            self.assertEqual(info.disabled_features, ("shell_tool", "unified_exec", "apps"))
-            cmd = _command(info, Path(tempfile.gettempdir()), None)
-            self.assertIn("shell_tool", cmd)
-            self.assertIn("unified_exec", cmd)
-            self.assertIn("apps", cmd)
-            self.assertNotIn("multi_agent", cmd)
+                return cli_info("codex")
         finally:
             cli_info.cache_clear()
 
-    def test_codex_cli_info_rejects_missing_required_feature(self):
-        cli_info.cache_clear()
-        help_out = b"--ignore-user-config --output-schema --ephemeral"
-        features_out = b"shell_tool enabled\napps disabled\nplugins disabled\n"
-        results = [
-            subprocess.CompletedProcess([], 0, help_out, b""),
-            subprocess.CompletedProcess([], 0, b"codex 0.200.0\n", b""),
-            subprocess.CompletedProcess([], 0, features_out, b""),
-        ]
-        try:
-            with patch("clearwrite.model_cli._native_candidates", return_value=[("codex",)]), \
-                 patch("clearwrite.model_cli.subprocess.run", side_effect=results):
-                info = cli_info("codex")
-            self.assertIsNotNone(info)
-            self.assertFalse(info.supported)
-            self.assertEqual(set(CODEX_REQUIRED_DISABLED_FEATURES), {"shell_tool", "unified_exec"})
-        finally:
-            cli_info.cache_clear()
+    def test_codex_discovery_fails_closed_when_any_restricted_feature_is_missing(self):
+        # A renamed feature could stay enabled under its new name, so a partial list is refused.
+        partial = "".join(f"{name} stable false\n" for name in CODEX_DISABLED_FEATURES[:-1]) + "future_feature stable true\n"
+        info = self.run_discovery(partial.encode())
+        self.assertIsNotNone(info)
+        self.assertFalse(info.supported)
+
+    def test_codex_discovery_disables_every_restricted_feature(self):
+        full = "".join(f"{name} stable true\n" for name in CODEX_DISABLED_FEATURES)
+        info = self.run_discovery(full.encode())
+        self.assertTrue(info.supported)
+        cmd = _command(info, Path(tempfile.gettempdir()), None)
+        for name in CODEX_DISABLED_FEATURES:
+            self.assertIn(name, cmd)
 
     def test_styles_conformance_does_not_split_decimals_or_abbreviations(self):
         text = "버전 3.14에서 속도가 빨라졌어요. Fig. 1을 참고하면 결과가 분명해요."

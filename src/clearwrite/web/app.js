@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const token = document.querySelector('meta[name="clearwrite-token"]').content;
   const state = {generation:0, result:null, generatedAt:-1, selected:0, busy:false, job:null,
-    backends:[], style:null, editing:true, stopped:false,
+    backends:[], style:null, editing:true, stopped:false, checking:false, checked:false, models:{}, lastBackend:'codex',
     basePlan:null, selectedIds:new Set(), initialRejected:[], disclosure:null, disclosureSeq:0};
   const label = {codex:'Codex', claude:'Claude Code', demo:'예시', preserve:'원문 보존 · 모델 요청 없음', local:'로컬 재적용'};
   const errors = {
@@ -46,12 +46,14 @@
     $('analyze').disabled=state.busy || state.stopped;
     $('example').disabled=state.busy || state.stopped;
     $('backend').disabled=state.busy || state.stopped;
+    $('check-connection').disabled=state.busy || state.stopped || state.checking;
     $('mode').disabled=state.busy || state.stopped;
     $('persona').disabled=state.busy || state.stopped || $('mode').value==='preserve';
     $('style').disabled=$('persona').disabled;
     $('model').disabled=state.busy || state.stopped;
     $('terms').disabled=state.busy || state.stopped;
     $('voice').disabled=state.busy || state.stopped;
+    $('model-choice').disabled=$('model').disabled;
     $('cancel').hidden=!state.busy;
     $('style-analyze').disabled=state.busy || state.stopped || !ready();
     const hasResult=!!current() && !state.busy;
@@ -337,7 +339,11 @@
     if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
   });
   $('edit-toggle').onclick=() => showOriginal(!state.editing);
-  $('backend').onchange=() => { $('model-consent').checked=false; connection(); };
+  $('backend').onchange=() => {
+    $('model-consent').checked=false;
+    rememberModel();
+    connection();
+  };
   $('mode').onchange=() => { personaSummary(); actions(); };
   $('persona').onchange=personaSummary;
   $('style').onchange=personaSummary;
@@ -346,8 +352,32 @@
   function connection() {
     const item=state.backends.find(item=>item.id===$('backend').value);
     $('connection').textContent=item?`${item.name}${item.version?' · '+item.version:''} · ${item.message}`:'연결할 CLI가 없습니다.';
+    modelMenu(item);
     actions();
   }
+  function rememberModel() {
+    // Each backend keeps its own model choice; a Codex model name is never sent to Claude.
+    const now=$('backend').value;
+    if (now===state.lastBackend) return;
+    state.models[state.lastBackend]=$('model').value; $('model').value=state.models[now]||''; state.lastBackend=now;
+  }
+  function modelMenu(item) {
+    // The CLI default and free-text entry always stay, so the menu survives any CLI change.
+    const options=(item && item.model_options && item.model_options.models) || [];
+    const current=$('model').value.trim(), choice=$('model-choice');
+    const entries=[['','CLI 기본 모델'], ...options.map(m=>[m.id, m.label===m.id?m.id:`${m.label} (${m.id})`]), ['__custom__','직접 입력…']];
+    choice.replaceChildren(...entries.map(([value,text])=>{ const o=document.createElement('option'); o.value=value; o.textContent=text; return o; }));
+    const listed=options.some(m=>m.id===current);
+    choice.value=!current?'':listed?current:'__custom__';
+    $('model-custom').hidden=choice.value!=='__custom__';
+    const note=item && item.model_options ? (item.model_options.note || (item.model_options.source==='cli'?`${item.name}에서 받은 목록 · ${options.length}개`:'')) : '';
+    $('model-note').textContent=note || '연결 점검을 하면 고를 수 있는 모델이 나타납니다. 이름을 직접 입력할 수도 있습니다.';
+  }
+  $('model-choice').onchange=() => {
+    const value=$('model-choice').value;
+    if (value==='__custom__') { $('model-custom').hidden=false; $('model').value=''; $('model').focus(); }
+    else { $('model').value=value; $('model-custom').hidden=true; }
+  };
   async function job(data, generation, onResult) {
     busy(true); let identifier;
     try {
@@ -515,10 +545,56 @@
     try { await api('/api/shutdown',{}); state.stopped=true; busy(false); $('shutdown').disabled=true; message('앱을 종료했습니다. 다시 사용하려면 ClearWrite 실행 파일을 여세요.'); }
     catch(error) { message(error.message,'error'); }
   };
-  api('/api/status').then(result=>{
+  function applyBackends(result, keepChoice) {
     state.backends=result.backends;
-    for (const item of result.backends) { const option=document.querySelector(`#backend option[value="${item.id}"]`); option.disabled=!item.ready; option.textContent=item.name+(item.ready?'':' · '+(item.installed?'업데이트 필요':'설치 필요')); }
-    $('backend').value=result.default_backend; connection();
+    for (const item of result.backends) {
+      const option=document.querySelector(`#backend option[value="${item.id}"]`);
+      option.disabled=!item.ready;
+      option.textContent=item.name+(!item.ready?' · '+(item.installed?'업데이트 필요':'설치 필요'):item.login==='logged_out'?' · 로그인 필요':'');
+    }
+    const chosen=result.backends.find(item=>item.id===$('backend').value);
+    if (!keepChoice || !chosen || !chosen.ready) $('backend').value=result.default_backend;
+    rememberModel();
+    connection();
+  }
+  function connectionRow(item) {
+    const row=document.createElement('div'); row.className='connection-row '+(item.action?'needs-action':'ok');
+    const head=document.createElement('p'); const name=document.createElement('strong'); name.textContent=item.name;
+    head.append(name, document.createTextNode(`${item.version?' · '+item.version:''} · ${item.message}`)); row.append(head);
+    if (item.command) {
+      const line=document.createElement('div'); line.className='command-line';
+      const code=document.createElement('code'); code.textContent=item.command;
+      const copy=document.createElement('button'); copy.className='small quiet'; copy.textContent='명령 복사';
+      copy.onclick=async() => {
+        try { await navigator.clipboard.writeText(item.command); message(`${item.name} 명령을 복사했습니다. 터미널에 붙여 넣어 실행한 뒤 다시 점검하세요.`,'success'); }
+        catch { message('복사하지 못했습니다. 명령을 직접 선택해 복사하세요.','error'); }
+      };
+      const docs=document.createElement('a'); docs.href=item.docs; docs.target='_blank'; docs.rel='noopener noreferrer'; docs.textContent='공식 안내';
+      line.append(code, copy, docs); row.append(line);
+    }
+    return row;
+  }
+  async function checkConnection(auto=false) {
+    state.checking=true; actions(); $('check-connection').textContent='점검 중…'; $('check-connection').classList.remove('attention');
+    try {
+      const result=await api('/api/connection');
+      applyBackends(result, true);
+      const report=$('connection-report'); report.replaceChildren(...result.backends.map(connectionRow));
+      const note=document.createElement('p'); note.className='connection-note';
+      note.textContent='설치된 CLI에 버전, 로그인 상태, 고를 수 있는 모델 목록만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
+      report.append(note); report.hidden=false; state.checked=true; $('check-connection').classList.remove('attention');
+      const usable=result.backends.filter(item=>item.ready && item.login==='logged_in').length;
+      if (auto) { report.hidden=usable>0; if (usable) return; }
+      message(usable?`연결 점검 완료 · 바로 쓸 수 있는 모델 ${usable}개`:'연결 점검 완료 · 아래 안내대로 설치하거나 로그인한 뒤 다시 점검하세요.', usable?'success':'error');
+    } catch(error) { $('connection-report').hidden=true; message(`연결 점검 실패 · ${error.message}`,'error'); }
+    finally { state.checking=false; $('check-connection').textContent='연결 점검'; actions(); }
+  }
+  $('check-connection').onclick=() => checkConnection(false);
+  api('/api/status').then(result=>{
+    if (state.checked) return;  // a manual check already gave fresher state
+    applyBackends(result, false);
+    if (!state.checking && !result.backends.some(item=>item.ready)) $('check-connection').classList.add('attention');
     actions();
+    if (!state.checking && !state.checked) checkConnection(true);  // fills the model menu; sends no prose
   }).catch(error=>{ $('connection').textContent='모델 연결 확인 실패'; message(error.message,'error'); actions(); });
 })();
