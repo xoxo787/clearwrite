@@ -1,4 +1,4 @@
-"""박훈 (pakhun) persona: optional Korean-expression editing that keeps every existing gate."""
+"""우리말 편집자 (woorimal) persona: optional Korean-expression editing that keeps every existing gate."""
 # ruff: noqa: E402
 from __future__ import annotations
 import contextlib
@@ -13,7 +13,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from clearwrite import cli
-from clearwrite.core import prepare, text_hash
+from clearwrite.core import InputError, prepare, text_hash
 from clearwrite.personas import BUILTIN_PERSONAS, DEFAULT_PERSONA, PERSONAS, gate_options, get_persona, resolve_style
 from clearwrite.ui import PAGE
 
@@ -33,11 +33,11 @@ class CatalogTests(unittest.TestCase):
     def test_is_optional_and_default_is_unchanged(self):
         self.assertEqual(DEFAULT_PERSONA, 'editor')
         self.assertEqual(get_persona(None).id, 'editor')
-        self.assertNotIn('pakhun', BUILTIN_PERSONAS)
+        self.assertNotIn('woorimal', BUILTIN_PERSONAS)
 
     def test_settings(self):
-        persona = get_persona('pakhun')
-        self.assertEqual(persona.label, '박훈(한국적 표현)')
+        persona = get_persona('woorimal')
+        self.assertEqual(persona.label, '우리말 편집자')
         self.assertEqual((persona.intensity, persona.max_change, persona.policy), ('strong', .5, 'safe-subset'))
         self.assertEqual(resolve_style(persona).id, 'keep')
         self.assertFalse(persona.restructure)
@@ -45,23 +45,33 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(gate_options(persona)['min_retention'], .85)
         self.assertTrue(gate_options(persona)['local_compression'])
 
+    def test_old_unreleased_id_is_gone(self):
+        # pakhun was never released; the novelist name moved to the planned revive feature.
+        self.assertNotIn('pak' + 'hun', PERSONAS)
+        with self.assertRaises(InputError):
+            get_persona('pak' + 'hun')
+
     def test_existing_personas_keep_their_order(self):
         self.assertEqual(list(PERSONAS)[:7], ['proofreader', 'editor', 'formal', 'columnist', 'plain', 'friendly', 'natural'])
 
     def test_editor_page_lists_the_persona(self):
-        self.assertIn('value="pakhun"', PAGE)
-        self.assertIn('박훈(한국적 표현)', PAGE)
+        self.assertIn('value="woorimal"', PAGE)
+        self.assertIn('우리말 편집자', PAGE)
 
 
 class PromptTests(unittest.TestCase):
     def setUp(self):
-        self.instruction = prepare(TEXT, mode='publish', persona='pakhun')['instruction']
+        self.instruction = prepare(TEXT, mode='publish', persona='woorimal')['instruction']
 
-    def test_names_a_fictional_persona_not_role_play(self):
-        self.assertIn('박훈', self.instruction)
-        self.assertIn('가상의 소설가', self.instruction)
+    def test_neutral_editor_not_a_novelist_voice(self):
+        self.assertIn('우리말 편집자', self.instruction)
         self.assertIn('인물 연기가 아니다', self.instruction)
         self.assertIn('실존 작가의 문장 흉내', self.instruction)
+        # The novelist voice belongs to the planned revive feature, not to polish personas.
+        for word in ('박훈', '소설가'):
+            self.assertNotIn(word, self.instruction)
+            for persona in PERSONAS.values():
+                self.assertNotIn(word, persona.label + persona.summary + persona.guidance)
 
     def test_lists_observable_rules(self):
         for cue in ('번역투', "'~을 통해(서)'", '이중 피동', '진행하다·실시하다·수행하다·이루어지다',
@@ -78,7 +88,7 @@ class PromptTests(unittest.TestCase):
         self.assertIn('한 편집은 한 문장을 넘지 않게', self.instruction)
 
     def test_preserve_mode_ignores_the_persona(self):
-        self.assertNotIn('박훈', prepare(TEXT, mode='preserve', persona='pakhun')['instruction'])
+        self.assertNotIn('우리말 편집자', prepare(TEXT, mode='preserve', persona='woorimal')['instruction'])
 
 
 class ApplyTests(unittest.TestCase):
@@ -91,7 +101,7 @@ class ApplyTests(unittest.TestCase):
     def tearDown(self):
         self.folder.cleanup()
 
-    def apply(self, *edits, persona='pakhun'):
+    def apply(self, *edits, persona='woorimal'):
         plan = self.root / 'proposals.json'
         plan.write_text(json.dumps({'schema_version': '1.0', 'source_sha256': text_hash(TEXT), 'edits': list(edits)},
                                    ensure_ascii=False), encoding='utf-8')
@@ -109,7 +119,7 @@ class ApplyTests(unittest.TestCase):
         self.assertEqual(reasons[HEDGE['original']], 'scope_negation_or_modality_changed')
         self.assertIn('6시간', report['text'])
         self.assertIn('늦어질 수 있습니다', report['text'])
-        self.assertEqual(report['persona']['id'], 'pakhun')
+        self.assertEqual(report['persona']['id'], 'woorimal')
         written = (self.root / 'out.txt').read_text(encoding='utf-8')
         self.assertEqual(written, report['text'])
         self.assertIn(GOOD['replacement'], written)
@@ -118,7 +128,7 @@ class ApplyTests(unittest.TestCase):
     def test_builtin_backend_rejects_the_persona(self):
         error = io.StringIO()
         with contextlib.redirect_stderr(error), contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(cli.main(['rewrite', str(self.source), '--persona', 'pakhun']), 3)
+            self.assertEqual(cli.main(['rewrite', str(self.source), '--persona', 'woorimal']), 3)
         self.assertIn('builtin 규칙은 페르소나 말투나 문법 스타일을 적용하지 못합니다', error.getvalue())
 
 

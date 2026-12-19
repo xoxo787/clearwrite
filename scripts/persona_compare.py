@@ -7,8 +7,8 @@ rhythm. The counts are heuristic writing-style signals. They are not AI-authorsh
 probabilities, not a human-likeness score and not a quality proof.
 
 Usage:
-  python scripts/persona_compare.py --examples examples/pakhun --out reports/pakhun
-  python scripts/persona_compare.py --out reports/pakhun --human-texts OUTSIDE_REPO/human_texts.jsonl
+  python scripts/persona_compare.py --examples examples/woorimal --out reports/woorimal
+  python scripts/persona_compare.py --out reports/woorimal --human-texts OUTSIDE_REPO/human_texts.jsonl
 
 --human-texts reads a JSONL kept outside the repository ({id, genre, title, author, year,
 source_url, license, text}). Outputs keep only metrics, a SHA-256 of the excerpt and the
@@ -32,7 +32,7 @@ from clearwrite.core import verify  # noqa: E402
 DISCLAIMER = ("휴리스틱 표현 지표입니다. AI 작성 확률, 사람다움 점수, 품질 증명이 아닙니다. "
               "패턴은 어휘 일치로 세므로 오탐과 누락이 있습니다.")
 
-# Each pattern is a lexical cue for a rule in the 박훈 persona guidance.
+# Each pattern is a lexical cue for a rule in the woorimal persona guidance.
 SIGNALS = {
     "translationese": r"에\s?대(?:해|한|하여)|(?:을|를)\s?통(?:해|하여|한)|에\s?있어(?:서|(?=[\s,]))|(?:으)?로\s?인(?:해|한|하여)"
                       r"|에\s?의(?:해|한|하여)|(?:을|를)\s?(?:가지|갖)|것이\s?필요|중에\s?있|로서의",
@@ -246,7 +246,7 @@ def markdown(rows: list[dict[str, Any]], corpus: list[dict[str, Any]], variants:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n")[0])
-    parser.add_argument("--examples", type=Path, default=ROOT / "examples/pakhun")
+    parser.add_argument("--examples", type=Path, default=ROOT / "examples/woorimal")
     parser.add_argument("--corpus", type=Path, default=ROOT / "data/corpus.jsonl")
     parser.add_argument("--variants", default="off,offss,onv1,on", help="쉼표로 구분한 변형 접미사")
     parser.add_argument("--human-texts", type=Path, default=None,
