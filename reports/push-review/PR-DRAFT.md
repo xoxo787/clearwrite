@@ -1,6 +1,6 @@
 # push 검토 결과와 PR 설명 초안
 
-> 작성일 2026-12-19 · 기준 `origin/main`(08766fa) 대비 커밋 13개 + 이 검토의 수정 커밋 1개
+> 작성일 2026-12-19 · 기준 `origin/main`(08766fa) 대비 커밋 15개(기능 13 + 검토 수정 2), 이력 재작성 뒤 해시 기준
 > 이 파일은 초안입니다. push·PR은 하지 않았고, 오너 승인 뒤에 따로 합니다.
 > **[확인]**은 실행·파일로 본 사실, **[추정]**은 판단입니다.
 
@@ -14,32 +14,39 @@
 | 커밋 작성자 | **[확인]** 13개 모두 GitHub noreply 주소. 꼬리말은 AI 공동 작성 표준 줄 |
 | 이메일·전화·주민번호 | **[확인] 없음** |
 | 개인 경로·계정명 | **[확인] 없음.** 작업 폴더는 `%LOCALAPPDATA%` 변수로만 적힘 |
-| 실명 | **[확인]** 오너 이름이 `reports/woorimal/REPORT.md` 제목 한 곳에 있어 "오너"로 바꿨습니다(수정 커밋). 지난 커밋(`c3deb3a`~`5894b56`의 `reports/pakhun/REPORT.md`)에는 남아 있습니다. 같은 이름의 로마자 표기는 이미 `main`의 커밋 작성자 이름으로 공개돼 있습니다 |
+| 실명 | **[확인]** 오너 이름이 `reports/woorimal/REPORT.md` 제목 한 곳에 있어 "오너"로 바꿨습니다(수정 커밋). 지난 커밋 판에 남아 있던 것(보고서 두 개, 커밋 13개)은 이력 재작성으로 모두 바꿨습니다(§2). 같은 이름의 로마자 표기는 커밋 작성자 이름으로 남아 있고, 이는 이미 `main`의 커밋 46개에도 공개돼 있습니다 |
 | 실존 작가 이름·원문 문장(금지 대상) | **[확인] 0건**(모든 판) |
 | 사람 비교 글 원문 | **[확인] 없음.** 9편 모두 지표·SHA-256·출처·라이선스만 있음. 공공누리 글의 기자 이름은 출처 표시 의무라 남김 |
 | 회사·고객 자료 | **[확인] 없음** |
 | PNG 스크린샷 5개 | **[확인]** IHDR·IDAT·IEND 청크만 있음(EXIF·텍스트 청크 없음). 화면에는 로컬 앱만 보임. CLI 버전과 "(구독 계정)" 표시는 있으나 계정명은 없음 |
 | 큰 파일 | **[확인]** 200KB 넘는 것은 PNG 4개(205~430KB, 합계 약 1.5MB). 1MB 넘는 파일 없음 |
 
-## 2. 커밋 정리 방안(제안만, 이력 재작성 안 함)
+## 2. 커밋 정리 결과
 
-현재 커밋 13개(+ 검토 수정 1개):
+오너가 오너 이름 제거를 위한 로컬 이력 재작성을 정했습니다(2026-12-19). 커밋을 묶지는 않았고, 커밋 15개의 내용·메시지·작성자·날짜는 그대로 둔 채 지난 판 보고서 두 개(`reports/pakhun/REPORT.md`, `reports/woorimal/REPORT.md`)의 오너 이름만 "오너"로 바꿨습니다.
 
-```
-0c100f5 c3deb3a 5894b56   다듬기 우리말 편집자(처음 이름 pakhun) + 사람 글 비교
-f39555f 1f29459           다듬기/살리기 분리 설계, no-op 원칙 범위
-f133524                   pakhun → woorimal 이름 변경
-2fdb3bf e6e8644 667f1a5 8d477f5 60fe503   살리기 엔진·목소리·리듬
-9d04a02 899c036           화면·스킬 연결, 결과 보존·강도·포트
-```
+- 방법: `git filter-branch --index-filter`, 범위는 `08766fa..HEAD`(원격 `main` 이전 이력과 원격은 건드리지 않음)
+- 재작성 전 상태: 로컬 브랜치 `backup/pre-rewrite-20261219`(지우지 않음, push 대상 아님)
+- 검증: 재작성 전후 최종 트리 해시가 같음, 커밋마다 바뀐 파일은 보고서 두 개뿐, 나갈 blob·커밋 메시지에서 오너 이름 0건
+- 다듬기·살리기 보고서와 스크립트 라벨에 적힌 옛 해시(`2fdb3bf`, `667f1a5`, `8d477f5`, `60fe503`)는 그대로입니다. 아래 표로 새 해시를 찾을 수 있습니다.
 
-| 안 | 방법 | 장점 | 단점 |
-| --- | --- | --- | --- |
-| **A. 그대로 push, PR은 일반 병합 (권장)** | 이력 그대로 | 작업 순서와 실행 기록이 남음. 이력 재작성 위험 없음 | 지난 판에 오너 이름(한글) 1곳, 임시 이름 `pakhun` 파일이 남음 |
-| B. 그대로 push, PR은 GitHub 스쿼시 병합 | `main`에는 커밋 1개 | `main` 이력이 깔끔함 | 브랜치를 push하는 순간 13개 커밋이 원격(브랜치·PR)에 그대로 올라감. 지난 판의 이름은 B로도 안 지워짐 |
-| C. push 전에 로컬에서 4개로 다시 묶기 | 위 묶음대로 새 브랜치에 정리 | 지난 판의 오너 이름까지 원격에 안 올라감 | 이력 재작성이라 오너 승인 필요. 보고서가 가리키는 커밋 해시(`667f1a5` 등)가 바뀌어 문서 수정도 필요 |
-
-**[추정]** 오너 이름 로마자 표기는 이미 공개돼 있어 A의 추가 노출은 작습니다. 이름을 원격 이력에서도 빼고 싶다면 C만 그 목적을 이룹니다.
+| 옛 해시 | 새 해시 | 커밋 |
+| --- | --- | --- |
+| `0c100f5` | `9d468e9` | feat: add optional pakhun (박훈) Korean-expression persona |
+| `c3deb3a` | `a2adc66` | feat: compare pakhun output with external human texts (metrics only) |
+| `5894b56` | `6492539` | fix: apply cross-review findings and add external human-text comparison |
+| `f39555f` | `7f9e921` | docs: design for splitting polish (다듬기) and revive (살리기) |
+| `1f29459` | `b5f7f80` | docs: scope the no-op principle to polish and add the revive exception |
+| `f133524` | `e623a3a` | refactor: rename polish persona pakhun to woorimal (우리말 편집자) |
+| `2fdb3bf` | `82bae14` | feat: revive (살리기) first stage — CLI, engine and local API |
+| `e6e8644` | `2b31980` | feat(revive): name the voice 동동, add the rhythm rule, lower blog/essay floor |
+| `667f1a5` | `75112af` | feat(revive): long writer commentary for blogs and essays; repeated-run check |
+| `8d477f5` | `90b3bf4` | feat(revive): long and very short sentences inside the rewritten body |
+| `60fe503` | `388f601` | docs(revive): record owner decision to keep body rhythm rule for all three genres |
+| `9d04a02` | `f8aadf8` | feat(revive): screen and skill for polish/revive with per-addition selection |
+| `899c036` | `bf6d941` | feat(ui): keep each feature's result, choose revive strength, refuse busy ports |
+| `64067e3` | `fdfe5d4` | fix: pre-push review findings; drop owner name from a report |
+| `8b9f1d4` | `55e898e` | fix(revive): undo half-written reports; harden engine after cross-review |
 
 ## 3. PR 설명 초안
 
