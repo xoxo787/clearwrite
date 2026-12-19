@@ -126,6 +126,20 @@ RHYTHM_RULE = ("리듬 규칙: 서술과 묘사는 짧게 끊는다(대개 15자
                "연결어미(~는데, ~고, ~지만, ~니까)로 길게 이어 쓴다(대개 40자 넘게, 쉼표 없이 숨이 이어지게). "
                "짧은 서술 두세 문장 뒤에 길게 이어지는 문장 하나가 오도록 번갈아 쓴다. 모든 문장을 짧게 자르지 않는다. "
                "긴 문장도 길이만 늘린 번역투가 되면 안 된다. 말높이(합니다체·해요체·해라체)는 원문 그대로 둔다.")
+# Body rhythm (owner choice 2026-12-19): long and very short sentences inside the rewritten body
+# too, so the rhythm does not depend on additions. Weak keeps paragraph order; strong may
+# re-split. Long sentences may only join content that is already in the source.
+BODY_RHYTHM_RULE = {
+    "weak": ("본문 리듬(위 리듬 규칙의 예외): 덧붙임이 아닌 본문(kept·rewritten 조각)에도 문단마다 쉼표나 연결어미"
+             "(~는데, ~고, ~지만, ~니까, ~면서)로 길게 이어지는 문장을 최소 1개(대개 50자 넘게), 15자 이하 짧은 문장을 "
+             "최소 1개 둔다. 약하게 모드이므로 긴 문장은 원문의 이웃한 두 문장을 잇는 정도로 만들고 문단 순서는 그대로 둔다."),
+    "strong": ("본문 리듬(위 리듬 규칙의 예외): 덧붙임이 아닌 본문(kept·rewritten 조각)에도 문단마다 쉼표나 연결어미"
+               "(~는데, ~고, ~지만, ~니까, ~면서)로 길게 이어지는 문장을 최소 1개(대개 50자 넘게), 15자 이하 짧은 문장을 "
+               "최소 1개 둔다. 강하게 모드이므로 이웃한 서술·이유·결과를 한 호흡으로 이어 붙이거나 긴 문장을 쪼개 짧은 문장을 만들 수 있다."),
+}
+BODY_RHYTHM_LIMITS = ("긴 문장은 원문에 있는 내용만 잇고 새 사실·이유·감정을 지어내지 않는다. 모든 문장을 중간 길이(25~40자)로 "
+                      "맞추지 않는다. 말높이와 확신 강도는 원문 그대로 둔다.")
+
 # Long writer commentary (owner decision 2026-12-19): blogs and essays have little inner speech,
 # so the long side of the rhythm rule comes from commentary additions. They stay marked and
 # unselected by default; first-person experience follows FIRST_PERSON_POLICY.
@@ -567,6 +581,7 @@ def rewrite_task(text: str, core: dict[str, Any], settings: dict[str, Any], *, v
                  "실존 작가가 아니며 누구의 문체도 흉내 내지 않는다. "
                  "두 축으로 쓴다. " + VOICE_AXES["skeleton"] + " " + VOICE_AXES["breath"] + " "
                  "섞는 규칙: " + settings["axes"] + " " + RHYTHM_RULE + " "
+                 + BODY_RHYTHM_RULE[settings["strength"]] + " " + BODY_RHYTHM_LIMITS + " "
                  + (COMMENTARY_RULE + " " if settings["genre"] in COMMENTARY_GENRES else "") + VOICE_DONTS)
     else:
         voice = HUMAN_RULES

@@ -315,6 +315,28 @@ class PromptTests(unittest.TestCase):
         _, fake = run('essay', source='human')
         self.assertNotIn(rv.RHYTHM_RULE, fake.calls[1]['instruction'])
 
+    def test_body_rhythm_rule_follows_strength_and_skips_human_text(self):
+        _, fake = run('blog')
+        prompt = fake.calls[1]['instruction']
+        self.assertIn(rv.BODY_RHYTHM_RULE['weak'], prompt)
+        self.assertNotIn(rv.BODY_RHYTHM_RULE['strong'], prompt)
+        self.assertIn(rv.BODY_RHYTHM_LIMITS, prompt)
+        for genre in ('essay', 'fiction'):
+            _, fake = run(genre)
+            self.assertIn(rv.BODY_RHYTHM_RULE['strong'], fake.calls[1]['instruction'])
+        for rule in rv.BODY_RHYTHM_RULE.values():
+            for phrase in ('kept·rewritten 조각', '길게 이어지는 문장을 최소 1개', '15자 이하 짧은 문장을 최소 1개'):
+                self.assertIn(phrase, rule)
+        self.assertIn('새 사실·이유·감정을 지어내지 않는다', rv.BODY_RHYTHM_LIMITS)
+        _, fake = run('essay', source='human')
+        self.assertNotIn(rv.BODY_RHYTHM_LIMITS, fake.calls[1]['instruction'])
+        # Notice, technical and academic stay blocked before any model call.
+        for genre in ('notice', 'technical', 'academic'):
+            fake = FakeModel()
+            with self.assertRaises(rv.ReviveBlocked):
+                run(genre, fake=fake)
+            self.assertEqual(fake.calls, [])
+
     def test_long_commentary_is_allowed_for_blog_and_essay_only(self):
         for genre in ('blog', 'essay'):
             _, fake = run(genre)

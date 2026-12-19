@@ -35,6 +35,13 @@ METRICS = ("sentence_len_cv", "short_share", "translationese", "core_missing", "
 LABELS = {"sentence_len_cv": "문장 길이 CV", "short_share": "15자 이하 비율", "translationese": "번역투/1000자",
           "core_missing": "핵심 빠짐(개)", "core_changed": "핵심 바뀜(개)", "numbers_kept": "숫자 보존 비율",
           "length_ratio": "분량 배율", "speech_level_match": "말높이 일치 비율"}
+# Known run folders: short name and the prompt they were generated with.
+CONDITION_NAMES = {
+    "before": ("보강 전", "리듬 규칙 넣기 전 지시(커밋 2fdb3bf)"),
+    "current": ("현재", "리듬 규칙 + 긴 필자 논평 허용(커밋 667f1a5)"),
+    "prev667": ("직전", "리듬 규칙 + 긴 필자 논평 허용(커밋 667f1a5)"),
+    "body": ("본문 긴 문장", "직전 + 본문에도 긴 문장·짧은 문장 섞기(BODY_RHYTHM_RULE)"),
+}
 DISCLAIMER = ("휴리스틱 표현 지표입니다. AI 작성 확률, 사람다움 점수, 품질 증명이 아닙니다. "
               "목표 범위는 사람 글 9편에서 잰 참고값이며 미검증 초기값입니다. 순열 검정은 실행 횟수가 적어 검정력이 낮습니다.")
 
@@ -169,11 +176,12 @@ def target_text(bounds: list[float | None], pct: bool) -> str:
 
 def markdown(data: dict[str, Any]) -> str:
     conds = data["conditions"]
-    names = {"before": "보강 전", "current": "현재"}
+    names = {c: CONDITION_NAMES.get(c, (c, ""))[0] for c in conds}
+    notes = ", ".join(f"{names[c]} = {CONDITION_NAMES[c][1]}" for c in conds if c in CONDITION_NAMES)
     lines = ["# 살리기 반복 실행 비교", "", f"> {data['disclaimer']}", "",
              "값은 평균 ± 표준편차 [최소~최대]입니다. 덧붙임 기준: 없음=모두 미선택, 모두=모두 선택. "
              "판정은 순열 검정 p<0.05이면서 평균 차이가 두 조건 중 큰 표준편차보다 클 때만 \"흔들림보다 큼\"입니다. "
-             "조건: 보강 전 = 리듬 규칙 넣기 전 지시(커밋 2fdb3bf), 현재 = 리듬 규칙 + 긴 필자 논평 허용.", ""]
+             f"조건: {notes}.", ""]
     for rid, e in data["examples"].items():
         t = e["target"]
         lines += [f"## {rid} ({e['genre']}, 원문 말높이 {e['speech_level']})", "",
@@ -216,6 +224,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--examples", default=str(ROOT / "examples/revive"))
     p.add_argument("--conditions", nargs="+", default=["before", "current"])
     p.add_argument("--out", required=True)
+    p.add_argument("--name", default="revive_repeat", help="output file stem")
     args = p.parse_args(argv)
     data = analyse(Path(args.runs), Path(args.examples), args.conditions)
     if not data["examples"]:
@@ -223,10 +232,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "revive_repeat.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+    (out / f"{args.name}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                                             encoding="utf-8", newline="\n")
-    (out / "revive_repeat.md").write_text(markdown(data), encoding="utf-8", newline="\n")
-    print(f"wrote {out / 'revive_repeat.md'}")
+    (out / f"{args.name}.md").write_text(markdown(data), encoding="utf-8", newline="\n")
+    print(f"wrote {out / (args.name + '.md')}")
     return 0
 
 
