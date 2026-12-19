@@ -1,0 +1,1089 @@
+{
+  "disclaimer": "휴리스틱 표현 지표입니다. AI 작성 확률, 사람다움 점수, 품질 증명이 아닙니다. 패턴은 어휘 일치로 세므로 오탐과 누락이 있습니다.",
+  "signals": {
+    "translationese": "에\\s?대(?:해|한|하여)|(?:을|를)\\s?통(?:해|하여|한)|에\\s?있어|(?:으)?로\\s?인(?:해|한|하여)|에\\s?의(?:해|한|하여)|(?:을|를)\\s?(?:가지|갖)|것이\\s?필요|중에\\s?있|로서의",
+    "nominal_predicate": "(?:진행|실시|수행|시행)(?:하|했|합|되|됩|된|할|해)|이루어(?:지|졌|집|진)",
+    "jeok_suffix": "[가-힣]{2,}적(?:인|으로|이고|이며|이다|입니다)",
+    "double_passive": "되어지|되어진|지게\\s?되|게\\s?되었|게\\s?됩니|게\\s?된다",
+    "pronoun": "그녀",
+    "abstract_filler": "다양한|중요한 의미|측면|이러한|이와 같은"
+  },
+  "examples": [
+    {
+      "id": "app_update",
+      "original": {
+        "chars_no_space": 331,
+        "counts": {
+          "translationese": 6,
+          "nominal_predicate": 4,
+          "jeok_suffix": 3,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 18.13,
+          "nominal_predicate": 12.08,
+          "jeok_suffix": 9.06,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 39.27,
+        "sentences": 8,
+        "sentence_len_mean": 41.4,
+        "sentence_len_cv": 0.284,
+        "top_ending_share": 0.625
+      },
+      "variants": {
+        "off": {
+          "signals": {
+            "chars_no_space": 331,
+            "counts": {
+              "translationese": 6,
+              "nominal_predicate": 4,
+              "jeok_suffix": 3,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 18.13,
+              "nominal_predicate": 12.08,
+              "jeok_suffix": 9.06,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 39.27,
+            "sentences": 8,
+            "sentence_len_mean": 41.4,
+            "sentence_len_cv": 0.284,
+            "top_ending_share": 0.625
+          },
+          "failures": [],
+          "length_ratio": 1.0,
+          "status": "blocked",
+          "applied": 0,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "offss": {
+          "signals": {
+            "chars_no_space": 295,
+            "counts": {
+              "translationese": 1,
+              "nominal_predicate": 0,
+              "jeok_suffix": 2,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 3.39,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 6.78,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 10.17,
+            "sentences": 8,
+            "sentence_len_mean": 36.9,
+            "sentence_len_cv": 0.257,
+            "top_ending_share": 0.625
+          },
+          "failures": [],
+          "length_ratio": 0.894,
+          "status": "edited",
+          "applied": 6,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        },
+        "onv1": {
+          "signals": {
+            "chars_no_space": 299,
+            "counts": {
+              "translationese": 2,
+              "nominal_predicate": 2,
+              "jeok_suffix": 1,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 6.69,
+              "nominal_predicate": 6.69,
+              "jeok_suffix": 3.34,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 16.72,
+            "sentences": 8,
+            "sentence_len_mean": 37.4,
+            "sentence_len_cv": 0.328,
+            "top_ending_share": 0.625
+          },
+          "failures": [],
+          "length_ratio": 0.906,
+          "status": "edited",
+          "applied": 6,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "on": {
+          "signals": {
+            "chars_no_space": 298,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 1,
+              "jeok_suffix": 1,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 3.36,
+              "jeok_suffix": 3.36,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.71,
+            "sentences": 8,
+            "sentence_len_mean": 37.2,
+            "sentence_len_cv": 0.301,
+            "top_ending_share": 0.625
+          },
+          "failures": [],
+          "length_ratio": 0.906,
+          "status": "edited",
+          "applied": 10,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        }
+      }
+    },
+    {
+      "id": "blog_garden",
+      "original": {
+        "chars_no_space": 355,
+        "counts": {
+          "translationese": 5,
+          "nominal_predicate": 2,
+          "jeok_suffix": 1,
+          "double_passive": 3,
+          "pronoun": 0,
+          "abstract_filler": 4
+        },
+        "per_1000_chars": {
+          "translationese": 14.08,
+          "nominal_predicate": 5.63,
+          "jeok_suffix": 2.82,
+          "double_passive": 8.45,
+          "pronoun": 0.0,
+          "abstract_filler": 11.27
+        },
+        "expression_total_per_1000": 42.25,
+        "sentences": 10,
+        "sentence_len_mean": 35.5,
+        "sentence_len_cv": 0.238,
+        "top_ending_share": 0.8
+      },
+      "variants": {
+        "off": {
+          "signals": {
+            "chars_no_space": 309,
+            "counts": {
+              "translationese": 1,
+              "nominal_predicate": 0,
+              "jeok_suffix": 1,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 3.24,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 3.24,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.47,
+            "sentences": 10,
+            "sentence_len_mean": 30.9,
+            "sentence_len_cv": 0.223,
+            "top_ending_share": 0.8
+          },
+          "failures": [],
+          "length_ratio": 0.872,
+          "status": "edited",
+          "applied": 8,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 1
+        },
+        "offss": {
+          "signals": {
+            "chars_no_space": 311,
+            "counts": {
+              "translationese": 2,
+              "nominal_predicate": 0,
+              "jeok_suffix": 1,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 6.43,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 3.22,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 9.65,
+            "sentences": 10,
+            "sentence_len_mean": 31.1,
+            "sentence_len_cv": 0.212,
+            "top_ending_share": 0.8
+          },
+          "failures": [],
+          "length_ratio": 0.878,
+          "status": "edited",
+          "applied": 7,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        },
+        "onv1": {
+          "signals": {
+            "chars_no_space": 313,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 0,
+              "jeok_suffix": 1,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 3.19,
+              "double_passive": 3.19,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.39,
+            "sentences": 10,
+            "sentence_len_mean": 31.3,
+            "sentence_len_cv": 0.237,
+            "top_ending_share": 0.8
+          },
+          "failures": [],
+          "length_ratio": 0.882,
+          "status": "edited",
+          "applied": 7,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 2
+        },
+        "on": {
+          "signals": {
+            "chars_no_space": 321,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 0,
+              "jeok_suffix": 1,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 2
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 3.12,
+              "double_passive": 3.12,
+              "pronoun": 0.0,
+              "abstract_filler": 6.23
+            },
+            "expression_total_per_1000": 12.46,
+            "sentences": 10,
+            "sentence_len_mean": 32.1,
+            "sentence_len_cv": 0.258,
+            "top_ending_share": 0.8
+          },
+          "failures": [],
+          "length_ratio": 0.9,
+          "status": "edited",
+          "applied": 10,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 1
+        }
+      }
+    },
+    {
+      "id": "notice_water",
+      "original": {
+        "chars_no_space": 297,
+        "counts": {
+          "translationese": 3,
+          "nominal_predicate": 2,
+          "jeok_suffix": 0,
+          "double_passive": 1,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 10.1,
+          "nominal_predicate": 6.73,
+          "jeok_suffix": 0.0,
+          "double_passive": 3.37,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 20.2,
+        "sentences": 8,
+        "sentence_len_mean": 37.1,
+        "sentence_len_cv": 0.285,
+        "top_ending_share": 0.25
+      },
+      "variants": {
+        "off": {
+          "signals": {
+            "chars_no_space": 297,
+            "counts": {
+              "translationese": 3,
+              "nominal_predicate": 2,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 10.1,
+              "nominal_predicate": 6.73,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.37,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 20.2,
+            "sentences": 8,
+            "sentence_len_mean": 37.1,
+            "sentence_len_cv": 0.285,
+            "top_ending_share": 0.25
+          },
+          "failures": [],
+          "length_ratio": 1.0,
+          "status": "blocked",
+          "applied": 0,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "offss": {
+          "signals": {
+            "chars_no_space": 278,
+            "counts": {
+              "translationese": 1,
+              "nominal_predicate": 1,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 3.6,
+              "nominal_predicate": 3.6,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.6,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 10.79,
+            "sentences": 8,
+            "sentence_len_mean": 34.8,
+            "sentence_len_cv": 0.292,
+            "top_ending_share": 0.375
+          },
+          "failures": [],
+          "length_ratio": 0.936,
+          "status": "edited",
+          "applied": 3,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "onv1": {
+          "signals": {
+            "chars_no_space": 289,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 1,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 3.46,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.46,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.92,
+            "sentences": 8,
+            "sentence_len_mean": 36.1,
+            "sentence_len_cv": 0.278,
+            "top_ending_share": 0.25
+          },
+          "failures": [],
+          "length_ratio": 0.969,
+          "status": "edited",
+          "applied": 6,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "on": {
+          "signals": {
+            "chars_no_space": 287,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 1,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 3.48,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.48,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.97,
+            "sentences": 8,
+            "sentence_len_mean": 35.9,
+            "sentence_len_cv": 0.274,
+            "top_ending_share": 0.25
+          },
+          "failures": [],
+          "length_ratio": 0.964,
+          "status": "edited",
+          "applied": 6,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        }
+      }
+    },
+    {
+      "id": "story_bus",
+      "original": {
+        "chars_no_space": 286,
+        "counts": {
+          "translationese": 2,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 2,
+          "pronoun": 6,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 6.99,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 6.99,
+          "pronoun": 20.98,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 34.97,
+        "sentences": 9,
+        "sentence_len_mean": 31.8,
+        "sentence_len_cv": 0.341,
+        "top_ending_share": 0.222
+      },
+      "variants": {
+        "off": {
+          "signals": {
+            "chars_no_space": 286,
+            "counts": {
+              "translationese": 2,
+              "nominal_predicate": 0,
+              "jeok_suffix": 0,
+              "double_passive": 2,
+              "pronoun": 6,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 6.99,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 0.0,
+              "double_passive": 6.99,
+              "pronoun": 20.98,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 34.97,
+            "sentences": 9,
+            "sentence_len_mean": 31.8,
+            "sentence_len_cv": 0.341,
+            "top_ending_share": 0.222
+          },
+          "failures": [],
+          "length_ratio": 1.0,
+          "status": "blocked",
+          "applied": 0,
+          "rejected": 2,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed",
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "offss": {
+          "signals": {
+            "chars_no_space": 258,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 0,
+              "jeok_suffix": 0,
+              "double_passive": 0,
+              "pronoun": 6,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 0.0,
+              "double_passive": 0.0,
+              "pronoun": 23.26,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 23.26,
+            "sentences": 9,
+            "sentence_len_mean": 28.7,
+            "sentence_len_cv": 0.315,
+            "top_ending_share": 0.222
+          },
+          "failures": [],
+          "length_ratio": 0.903,
+          "status": "edited",
+          "applied": 4,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        },
+        "onv1": {
+          "signals": {
+            "chars_no_space": 265,
+            "counts": {
+              "translationese": 2,
+              "nominal_predicate": 0,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 6,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 7.55,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.77,
+              "pronoun": 22.64,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 33.96,
+            "sentences": 9,
+            "sentence_len_mean": 29.4,
+            "sentence_len_cv": 0.357,
+            "top_ending_share": 0.222
+          },
+          "failures": [],
+          "length_ratio": 0.926,
+          "status": "edited",
+          "applied": 3,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        },
+        "on": {
+          "signals": {
+            "chars_no_space": 265,
+            "counts": {
+              "translationese": 2,
+              "nominal_predicate": 0,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 6,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 7.55,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.77,
+              "pronoun": 22.64,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 33.96,
+            "sentences": 9,
+            "sentence_len_mean": 29.4,
+            "sentence_len_cv": 0.357,
+            "top_ending_share": 0.222
+          },
+          "failures": [],
+          "length_ratio": 0.926,
+          "status": "edited",
+          "applied": 3,
+          "rejected": 1,
+          "rejected_reasons": [
+            "scope_negation_or_modality_changed"
+          ],
+          "notes": 0
+        }
+      }
+    },
+    {
+      "id": "tech_venv",
+      "original": {
+        "chars_no_space": 320,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 1,
+          "jeok_suffix": 0,
+          "double_passive": 1,
+          "pronoun": 0,
+          "abstract_filler": 3
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 3.12,
+          "jeok_suffix": 0.0,
+          "double_passive": 3.12,
+          "pronoun": 0.0,
+          "abstract_filler": 9.38
+        },
+        "expression_total_per_1000": 15.62,
+        "sentences": 9,
+        "sentence_len_mean": 35.6,
+        "sentence_len_cv": 0.157,
+        "top_ending_share": 0.333
+      },
+      "variants": {
+        "off": {
+          "signals": {
+            "chars_no_space": 301,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 1,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 3.32,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.32,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.64,
+            "sentences": 9,
+            "sentence_len_mean": 33.4,
+            "sentence_len_cv": 0.175,
+            "top_ending_share": 0.444
+          },
+          "failures": [],
+          "length_ratio": 0.94,
+          "status": "edited",
+          "applied": 3,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        },
+        "offss": {
+          "signals": {
+            "chars_no_space": 302,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 1,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 3.31,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.31,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 6.62,
+            "sentences": 9,
+            "sentence_len_mean": 33.6,
+            "sentence_len_cv": 0.173,
+            "top_ending_share": 0.444
+          },
+          "failures": [],
+          "length_ratio": 0.943,
+          "status": "edited",
+          "applied": 3,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        },
+        "onv1": {
+          "signals": {
+            "chars_no_space": 300,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 0,
+              "jeok_suffix": 0,
+              "double_passive": 1,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 0.0,
+              "double_passive": 3.33,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 3.33,
+            "sentences": 9,
+            "sentence_len_mean": 33.3,
+            "sentence_len_cv": 0.17,
+            "top_ending_share": 0.333
+          },
+          "failures": [],
+          "length_ratio": 0.943,
+          "status": "edited",
+          "applied": 4,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        },
+        "on": {
+          "signals": {
+            "chars_no_space": 299,
+            "counts": {
+              "translationese": 0,
+              "nominal_predicate": 0,
+              "jeok_suffix": 0,
+              "double_passive": 0,
+              "pronoun": 0,
+              "abstract_filler": 0
+            },
+            "per_1000_chars": {
+              "translationese": 0.0,
+              "nominal_predicate": 0.0,
+              "jeok_suffix": 0.0,
+              "double_passive": 0.0,
+              "pronoun": 0.0,
+              "abstract_filler": 0.0
+            },
+            "expression_total_per_1000": 0.0,
+            "sentences": 9,
+            "sentence_len_mean": 33.2,
+            "sentence_len_cv": 0.164,
+            "top_ending_share": 0.444
+          },
+          "failures": [],
+          "length_ratio": 0.935,
+          "status": "edited",
+          "applied": 4,
+          "rejected": 0,
+          "rejected_reasons": [],
+          "notes": 0
+        }
+      }
+    }
+  ],
+  "corpus": [
+    {
+      "id": "human_ko_venv",
+      "group": "human_reference",
+      "genre": "technical",
+      "source_url": "https://docs.python.org/ko/3.9/tutorial/venv.html",
+      "license": "PSF-2.0",
+      "signals": {
+        "chars_no_space": 329,
+        "counts": {
+          "translationese": 1,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 1,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 3.04,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 3.04,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 6.08,
+        "sentences": 6,
+        "sentence_len_mean": 54.8,
+        "sentence_len_cv": 0.47,
+        "top_ending_share": 0.5
+      }
+    },
+    {
+      "id": "human_ko_automation",
+      "group": "human_reference",
+      "genre": "technical",
+      "source_url": "https://docs.python.org/ko/3.9/tutorial/appetite.html",
+      "license": "PSF-2.0",
+      "signals": {
+        "chars_no_space": 349,
+        "counts": {
+          "translationese": 1,
+          "nominal_predicate": 0,
+          "jeok_suffix": 1,
+          "double_passive": 3,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 2.87,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 2.87,
+          "double_passive": 8.6,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 14.33,
+        "sentences": 7,
+        "sentence_len_mean": 49.9,
+        "sentence_len_cv": 0.408,
+        "top_ending_share": 0.429
+      }
+    },
+    {
+      "id": "human_ko_rain",
+      "group": "human_historical",
+      "genre": "fiction",
+      "source_url": "https://ko.wikisource.org/wiki/운수_좋은_날",
+      "license": "Public-domain underlying work; see data/NOTICE.md",
+      "signals": {
+        "chars_no_space": 380,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 7,
+        "sentence_len_mean": 54.3,
+        "sentence_len_cv": 0.58,
+        "top_ending_share": 0.286
+      }
+    },
+    {
+      "id": "human_ko_spring",
+      "group": "human_historical",
+      "genre": "fiction",
+      "source_url": "https://ko.wikisource.org/wiki/배따라기",
+      "license": "Public-domain underlying work; see data/NOTICE.md",
+      "signals": {
+        "chars_no_space": 293,
+        "counts": {
+          "translationese": 1,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 3.41,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 3.41,
+        "sentences": 6,
+        "sentence_len_mean": 48.8,
+        "sentence_len_cv": 0.875,
+        "top_ending_share": 0.333
+      }
+    },
+    {
+      "id": "ai_ko_venv",
+      "group": "ai_generated",
+      "genre": "technical",
+      "source_url": null,
+      "license": "MIT",
+      "signals": {
+        "chars_no_space": 320,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 1,
+          "jeok_suffix": 0,
+          "double_passive": 1,
+          "pronoun": 0,
+          "abstract_filler": 3
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 3.12,
+          "jeok_suffix": 0.0,
+          "double_passive": 3.12,
+          "pronoun": 0.0,
+          "abstract_filler": 9.38
+        },
+        "expression_total_per_1000": 15.62,
+        "sentences": 9,
+        "sentence_len_mean": 35.6,
+        "sentence_len_cv": 0.157,
+        "top_ending_share": 0.333
+      }
+    },
+    {
+      "id": "ai_ko_automation",
+      "group": "ai_generated",
+      "genre": "technical",
+      "source_url": null,
+      "license": "MIT",
+      "signals": {
+        "chars_no_space": 261,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 10,
+        "sentence_len_mean": 26.1,
+        "sentence_len_cv": 0.311,
+        "top_ending_share": 0.2
+      }
+    },
+    {
+      "id": "ai_ko_rain",
+      "group": "ai_generated",
+      "genre": "fiction",
+      "source_url": null,
+      "license": "MIT",
+      "signals": {
+        "chars_no_space": 256,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 13,
+        "sentence_len_mean": 19.7,
+        "sentence_len_cv": 0.311,
+        "top_ending_share": 0.077
+      }
+    },
+    {
+      "id": "ai_ko_spring",
+      "group": "ai_generated",
+      "genre": "fiction",
+      "source_url": null,
+      "license": "MIT",
+      "signals": {
+        "chars_no_space": 248,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 1
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 4.03
+        },
+        "expression_total_per_1000": 4.03,
+        "sentences": 12,
+        "sentence_len_mean": 20.7,
+        "sentence_len_cv": 0.248,
+        "top_ending_share": 0.25
+      }
+    }
+  ]
+}

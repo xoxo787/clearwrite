@@ -1,0 +1,215 @@
+{
+  "schema_version": "1.0",
+  "status": "blocked",
+  "text": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다. 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.\n\n또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다. 이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다. 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다. 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, 지속적인 개선을 진행해 나갈 예정입니다.\n",
+  "proposed_plan": {
+    "schema_version": "1.0",
+    "source_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "edits": [
+      {
+        "start": 0,
+        "end": 46,
+        "original": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다.",
+        "replacement": "이번 업데이트에서 가계부 앱의 검색 기능이 대대적으로 개선되었습니다.",
+        "reason": "명사화된 표현('개선이 이루어졌습니다')을 풀어 주어와 서술어를 가깝게 함",
+        "rule": "명사 나열·늘어진 표현 정리"
+      },
+      {
+        "start": 91,
+        "end": 132,
+        "original": "소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.",
+        "replacement": "소요되었으나, 이번 버전에서는 약 1초로 단축되었습니다.",
+        "reason": "반복되는 '이 시간이'와 '수준으로'를 덜어냄. 수치와 '약'은 유지",
+        "rule": "반복 제거"
+      },
+      {
+        "start": 134,
+        "end": 179,
+        "original": "또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다.",
+        "replacement": "또한 사용자들의 요청에 따라 카테고리별 지출 그래프 기능이 추가되었습니다.",
+        "reason": "'요청에 의해'를 자연스러운 표현으로, 중복되는 '새롭게'를 삭제",
+        "rule": "어색한 연결 표현 정리"
+      },
+      {
+        "start": 180,
+        "end": 236,
+        "original": "이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다.",
+        "replacement": "이 기능은 월별 지출 패턴을 직관적으로 이해하도록 돕는 시각적 도구입니다.",
+        "reason": "'역할을 수행합니다' 등 명사 나열을 풀어 읽기 부담을 줄임",
+        "rule": "명사 나열·늘어진 표현 정리"
+      },
+      {
+        "start": 298,
+        "end": 324,
+        "original": "데이터 백업 방식에 있어서도 변화가 있었습니다.",
+        "replacement": "데이터 백업 방식도 바뀌었습니다.",
+        "reason": "'~에 있어서'와 명사화 표현 정리",
+        "rule": "늘어진 연결 표현 정리"
+      },
+      {
+        "start": 330,
+        "end": 376,
+        "original": "자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다.",
+        "replacement": "자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장됩니다.",
+        "reason": "이중 피동 '저장되어집니다'를 바로잡음",
+        "rule": "이중 피동 정리"
+      },
+      {
+        "start": 412,
+        "end": 434,
+        "original": "지속적인 개선을 진행해 나갈 예정입니다.",
+        "replacement": "계속 개선해 나갈 예정입니다.",
+        "reason": "'개선을 진행' 형태의 명사화 표현을 풀어 씀",
+        "rule": "명사 나열·늘어진 표현 정리"
+      }
+    ],
+    "notes": []
+  },
+  "applied_edits": [],
+  "rejected_edits": [
+    {
+      "edit": {
+        "start": 180,
+        "end": 236,
+        "original": "이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다.",
+        "replacement": "이 기능은 월별 지출 패턴을 직관적으로 이해하도록 돕는 시각적 도구입니다.",
+        "reason": "'역할을 수행합니다' 등 명사 나열을 풀어 읽기 부담을 줄임",
+        "rule": "명사 나열·늘어진 표현 정리"
+      },
+      "reason": "scope_negation_or_modality_changed"
+    }
+  ],
+  "notes": [],
+  "verification": {
+    "passed": false,
+    "failures": [
+      "atomic_plan_rejected"
+    ],
+    "warnings": [],
+    "character_change_rate": 0.0,
+    "change_rate_method": "SequenceMatcher; autojunk for >4000 chars",
+    "visible_characters_before": 331,
+    "visible_characters_after": 331,
+    "visible_length_ratio": 1.0,
+    "required_length_ratio": 0.85,
+    "filler_adjusted_length_ratio": 1.0,
+    "length_policy": "Whitespace-excluded characters, heuristic; not semantic validation",
+    "numbers_before": [
+      "1,000건",
+      "4초",
+      "1초",
+      "12개월"
+    ],
+    "numbers_after": [
+      "1,000건",
+      "4초",
+      "1초",
+      "12개월"
+    ],
+    "semantic_equivalence": "not_established",
+    "original_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "candidate_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1"
+  },
+  "before": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 435,
+      "prose_tokens": 107,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 13.38,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "after": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 435,
+      "prose_tokens": 107,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 13.38,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다.",
+  "source_text": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다. 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.\n\n또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다. 이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다. 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다. 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, 지속적인 개선을 진행해 나갈 예정입니다.\n",
+  "backend": "claude",
+  "mode": "personal",
+  "persona": {
+    "id": "editor",
+    "label": "담백한 편집자",
+    "intensity": "medium",
+    "intensity_label": "보통",
+    "changes_voice": false,
+    "max_change": 0.35,
+    "policy": "atomic",
+    "summary": "필자의 말투를 지키며 반복·늘어진 연결·상투적 예고를 다듬습니다.",
+    "default_style": "keep",
+    "restructure": false,
+    "min_retention": null
+  },
+  "edit_budget": {
+    "max_change": 0.35,
+    "policy": "atomic"
+  },
+  "gates": {
+    "min_retention": 0.85,
+    "local_compression": true
+  },
+  "style": {
+    "id": "keep",
+    "label": "원문 종결어미 유지",
+    "example": ""
+  },
+  "before_segments": [
+    {
+      "text": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다. 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.\n\n또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다. 이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다. 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다. 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, 지속적인 개선을 진행해 나갈 예정입니다.\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "after_segments": [
+    {
+      "text": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다. 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.\n\n또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다. 이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다. 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다. 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, 지속적인 개선을 진행해 나갈 예정입니다.\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "changes": [],
+  "change_statistics": {
+    "removed_characters": 0,
+    "added_characters": 0,
+    "original_characters": 435,
+    "result_characters": 435,
+    "rate_percent": 0.0,
+    "method": "(removed + added) / (original + result) * 100; applied edit character diffs",
+    "includes_whitespace": true,
+    "unit": "unicode_codepoints"
+  },
+  "offset_unit": "unicode_codepoints"
+}

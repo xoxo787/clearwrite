@@ -1,0 +1,1019 @@
+{
+  "schema_version": "1.0",
+  "status": "edited",
+  "text": "주말 텃밭 가꾸기 경험을 공유하고자 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 운영하고 있습니다. 처음에는 단순한 취미 활동으로 시작했지만, 텃밭을 가꾸면서 일상의 다양한 측면에서 변화를 경험하게 되었습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 주었으며, 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추의 경우 심은 지 약 4주 후부터 수확이 가능해졌습니다. 다만 방울토마토는 장마 때문에 일부 열매가 갈라졌습니다.\n\n텃밭 활동은 식비를 줄이는 데에도 의미 있는 효과를 가져왔다고 할 수 있습니다. 하지만 들인 시간을 고려한다면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 이런 경험에서 저는 작은 수확이 주는 기쁨이 중요하다는 사실을 깨달았습니다.\n",
+  "proposed_plan": {
+    "schema_version": "1.0",
+    "source_sha256": "f682d9944b5c3036d854bc44e73a264774a44844f0b374a1421174d25da2d9a9",
+    "edits": [
+      {
+        "start": 6,
+        "end": 17,
+        "original": "가꾸기에 대한 경험을",
+        "replacement": "가꾸기 경험을",
+        "reason": "'~에 대한' 번역투를 풀어 관형어로 바로 이었습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 67,
+        "end": 80,
+        "original": "운영을 진행하고 있습니다",
+        "replacement": "운영하고 있습니다",
+        "reason": "뜻 없이 붙은 '진행하다'를 걷고 본동사로 썼습니다.",
+        "rule": "한자어 명사화"
+      },
+      {
+        "start": 106,
+        "end": 120,
+        "original": "텃밭 가꾸기를 통해 일상의",
+        "replacement": "텃밭을 가꾸면서 일상의",
+        "reason": "'~을 통해'를 연결어미로 풀었습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 180,
+        "end": 200,
+        "original": "물 주기는 일주일에 2번 이루어졌으며",
+        "replacement": "물은 일주일에 2번 주었으며",
+        "reason": "'이루어지다'를 본동사 '주다'로 풀었습니다. 주체는 글쓴이로 문맥에서 분명합니다.",
+        "rule": "한자어 명사화"
+      },
+      {
+        "start": 220,
+        "end": 235,
+        "original": "늘려야 할 필요가 있었습니다",
+        "replacement": "늘려야 했습니다",
+        "reason": "'~할 필요가 있다'를 '~해야 한다' 꼴로 풀었습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 258,
+        "end": 272,
+        "original": "수확이 가능하게 되었습니다",
+        "replacement": "수확이 가능해졌습니다",
+        "reason": "'~하게 되다'를 줄여 자연스럽게 했습니다. '가능'은 그대로 둡니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 284,
+        "end": 313,
+        "original": "장마로 인해 일부 열매가 갈라지는 현상이 발생했습니다",
+        "replacement": "장마 때문에 일부 열매가 갈라졌습니다",
+        "reason": "'~로 인해'와 '현상이 발생하다'를 풀어 서술어를 가깝게 두었습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 323,
+        "end": 350,
+        "original": "식비 절감에 있어서도 의미 있는 효과를 가져왔다고",
+        "replacement": "식비를 줄이는 데에도 의미 있는 효과를 가져왔다고",
+        "reason": "'~에 있어서'와 한자어 명사화를 풀었습니다. '할 수 있습니다'는 그대로 둡니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 412,
+        "end": 425,
+        "original": "이러한 경험을 통해 저는",
+        "replacement": "이런 경험에서 저는",
+        "reason": "'~을 통해'를 조사로 풀고 '이러한'을 가볍게 했습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 440,
+        "end": 466,
+        "original": "중요한 의미를 가진다는 사실을 깨닫게 되었습니다",
+        "replacement": "중요하다는 사실을 깨달았습니다",
+        "reason": "'의미를 가지다'와 '~게 되다'를 풀었습니다. 가리키는 대상은 '기쁨'으로 분명합니다.",
+        "rule": "번역투"
+      }
+    ],
+    "notes": [
+      {
+        "quote": "일상의 다양한 측면에서 변화를 경험하게 되었습니다",
+        "category": "specificity",
+        "note": "'다양한 측면'과 '변화'가 구체적으로 무엇인지 원문에 없습니다. 필자가 어떤 변화였는지 한두 가지 적어 주면 글이 더 분명해집니다."
+      }
+    ]
+  },
+  "applied_edits": [
+    {
+      "start": 6,
+      "end": 17,
+      "original": "가꾸기에 대한 경험을",
+      "replacement": "가꾸기 경험을",
+      "reason": "'~에 대한' 번역투를 풀어 관형어로 바로 이었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 67,
+      "end": 80,
+      "original": "운영을 진행하고 있습니다",
+      "replacement": "운영하고 있습니다",
+      "reason": "뜻 없이 붙은 '진행하다'를 걷고 본동사로 썼습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "start": 106,
+      "end": 120,
+      "original": "텃밭 가꾸기를 통해 일상의",
+      "replacement": "텃밭을 가꾸면서 일상의",
+      "reason": "'~을 통해'를 연결어미로 풀었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 180,
+      "end": 200,
+      "original": "물 주기는 일주일에 2번 이루어졌으며",
+      "replacement": "물은 일주일에 2번 주었으며",
+      "reason": "'이루어지다'를 본동사 '주다'로 풀었습니다. 주체는 글쓴이로 문맥에서 분명합니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "start": 220,
+      "end": 235,
+      "original": "늘려야 할 필요가 있었습니다",
+      "replacement": "늘려야 했습니다",
+      "reason": "'~할 필요가 있다'를 '~해야 한다' 꼴로 풀었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 258,
+      "end": 272,
+      "original": "수확이 가능하게 되었습니다",
+      "replacement": "수확이 가능해졌습니다",
+      "reason": "'~하게 되다'를 줄여 자연스럽게 했습니다. '가능'은 그대로 둡니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 284,
+      "end": 313,
+      "original": "장마로 인해 일부 열매가 갈라지는 현상이 발생했습니다",
+      "replacement": "장마 때문에 일부 열매가 갈라졌습니다",
+      "reason": "'~로 인해'와 '현상이 발생하다'를 풀어 서술어를 가깝게 두었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 323,
+      "end": 350,
+      "original": "식비 절감에 있어서도 의미 있는 효과를 가져왔다고",
+      "replacement": "식비를 줄이는 데에도 의미 있는 효과를 가져왔다고",
+      "reason": "'~에 있어서'와 한자어 명사화를 풀었습니다. '할 수 있습니다'는 그대로 둡니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 412,
+      "end": 425,
+      "original": "이러한 경험을 통해 저는",
+      "replacement": "이런 경험에서 저는",
+      "reason": "'~을 통해'를 조사로 풀고 '이러한'을 가볍게 했습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 440,
+      "end": 466,
+      "original": "중요한 의미를 가진다는 사실을 깨닫게 되었습니다",
+      "replacement": "중요하다는 사실을 깨달았습니다",
+      "reason": "'의미를 가지다'와 '~게 되다'를 풀었습니다. 가리키는 대상은 '기쁨'으로 분명합니다.",
+      "rule": "번역투"
+    }
+  ],
+  "rejected_edits": [],
+  "notes": [
+    {
+      "quote": "일상의 다양한 측면에서 변화를 경험하게 되었습니다",
+      "category": "specificity",
+      "note": "'다양한 측면'과 '변화'가 구체적으로 무엇인지 원문에 없습니다. 필자가 어떤 변화였는지 한두 가지 적어 주면 글이 더 분명해집니다."
+    }
+  ],
+  "verification": {
+    "passed": true,
+    "failures": [],
+    "warnings": [
+      "검사 통과는 의미·사실 보존의 증명이 아닙니다. 주체, 인과, 예외를 최종 대조하세요."
+    ],
+    "character_change_rate": 0.109111,
+    "change_rate_method": "SequenceMatcher; autojunk for >4000 chars",
+    "visible_characters_before": 355,
+    "visible_characters_after": 321,
+    "visible_length_ratio": 0.904225,
+    "required_length_ratio": 0.85,
+    "filler_adjusted_length_ratio": 0.904225,
+    "length_policy": "Whitespace-excluded characters, heuristic; not semantic validation",
+    "numbers_before": [
+      "3",
+      "12",
+      "4",
+      "2",
+      "3",
+      "4"
+    ],
+    "numbers_after": [
+      "3",
+      "12",
+      "4",
+      "2",
+      "3",
+      "4"
+    ],
+    "semantic_equivalence": "not_established",
+    "original_sha256": "f682d9944b5c3036d854bc44e73a264774a44844f0b374a1421174d25da2d9a9",
+    "candidate_sha256": "88f1903b2eb4cffcfef72b40a66bf4820c9291100b610f066f60607524afa168"
+  },
+  "before": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "f682d9944b5c3036d854bc44e73a264774a44844f0b374a1421174d25da2d9a9",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 6.84,
+    "reading_burden_proxy": 3.08,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 468,
+      "prose_tokens": 117,
+      "sentence_segments": 10,
+      "mean_tokens_per_segment": 11.7,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.855,
+      "protected_spans": 0
+    },
+    "findings": [
+      {
+        "rule": "KO08",
+        "category": "staging",
+        "start": 121,
+        "end": 129,
+        "text": "다양한 측면에서",
+        "message": "맥락에 필요한 도입인지 검토하세요. 자동 삭제하지 않습니다.",
+        "auto_editable": false,
+        "weight": 1,
+        "source": "im-not-ai:F"
+      }
+    ],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "after": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "88f1903b2eb4cffcfef72b40a66bf4820c9291100b610f066f60607524afa168",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 7.69,
+    "reading_burden_proxy": 3.46,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 421,
+      "prose_tokens": 104,
+      "sentence_segments": 10,
+      "mean_tokens_per_segment": 10.4,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.962,
+      "protected_spans": 0
+    },
+    "findings": [
+      {
+        "rule": "KO08",
+        "category": "staging",
+        "start": 111,
+        "end": 119,
+        "text": "다양한 측면에서",
+        "message": "맥락에 필요한 도입인지 검토하세요. 자동 삭제하지 않습니다.",
+        "auto_editable": false,
+        "weight": 1,
+        "source": "im-not-ai:F"
+      }
+    ],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다.",
+  "source_text": "주말 텃밭 가꾸기에 대한 경험을 공유하고자 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 운영을 진행하고 있습니다. 처음에는 단순한 취미 활동으로 시작했지만, 텃밭 가꾸기를 통해 일상의 다양한 측면에서 변화를 경험하게 되었습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물 주기는 일주일에 2번 이루어졌으며, 비가 오지 않는 주에는 3번으로 늘려야 할 필요가 있었습니다. 상추의 경우 심은 지 약 4주 후부터 수확이 가능하게 되었습니다. 다만 방울토마토는 장마로 인해 일부 열매가 갈라지는 현상이 발생했습니다.\n\n텃밭 활동은 식비 절감에 있어서도 의미 있는 효과를 가져왔다고 할 수 있습니다. 하지만 들인 시간을 고려한다면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 이러한 경험을 통해 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 사실을 깨닫게 되었습니다.\n",
+  "backend": "claude",
+  "mode": "personal",
+  "persona": {
+    "id": "pakhun",
+    "label": "박훈(한국적 표현)",
+    "intensity": "strong",
+    "intensity_label": "적극적으로",
+    "changes_voice": true,
+    "max_change": 0.5,
+    "policy": "safe-subset",
+    "summary": "가상의 한국 소설가 박훈의 눈으로 번역투와 한자어 명사화를 우리말 어순·동사로 풉니다. 정보·종결어미·분량은 그대로 둡니다.",
+    "default_style": "keep",
+    "restructure": false,
+    "min_retention": null
+  },
+  "edit_budget": {
+    "max_change": 0.5,
+    "policy": "safe-subset"
+  },
+  "gates": {
+    "min_retention": 0.85,
+    "local_compression": true
+  },
+  "style": {
+    "id": "keep",
+    "label": "원문 종결어미 유지",
+    "example": ""
+  },
+  "before_segments": [
+    {
+      "text": "주말 텃밭 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "가꾸기",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에 대한",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 경험을",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 공유하고자 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "운영",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "을 진행",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "하고 있습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 처음에는 단순한 취미 활동으로 시작했지만, ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "텃밭",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 3,
+      "kind": "insertion_marker"
+    },
+    {
+      "text": " 가꾸",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "기를 통해",
+      "change_id": 3,
+      "kind": "removed"
+    },
+    {
+      "text": " 일상의",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 다양한 측면에서 변화를 경험하게 되었습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "물",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 주기는",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": " 일주일에 2번 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이루어졌",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": "으며",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ", 비가 오지 않는 주에는 3번으로 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "늘려야 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "할 필요가 있었",
+      "change_id": 5,
+      "kind": "removed"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 상추의 경우 심은 지 약 4주 후부터 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "수확이 가능",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "하게 되었",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 다만 방울토마토는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "장마",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "로",
+      "change_id": 7,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "인해",
+      "change_id": 7,
+      "kind": "removed"
+    },
+    {
+      "text": " 일부 열매가 갈라",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "지는 현상이 발생했",
+      "change_id": 7,
+      "kind": "removed"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n\n텃밭 활동은 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "식비",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 8,
+      "kind": "insertion_marker"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "절감",
+      "change_id": 8,
+      "kind": "removed"
+    },
+    {
+      "text": "에",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 있어서",
+      "change_id": 8,
+      "kind": "removed"
+    },
+    {
+      "text": "도 의미 있는 효과를 가져왔다고",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 할 수 있습니다. 하지만 들인 시간을 고려한다면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "러한",
+      "change_id": 9,
+      "kind": "removed"
+    },
+    {
+      "text": " 경험",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "을 통해",
+      "change_id": 9,
+      "kind": "removed"
+    },
+    {
+      "text": " 저는",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 작은 수확이 주는 기쁨이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "중요",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "한 의미를 가진",
+      "change_id": 10,
+      "kind": "removed"
+    },
+    {
+      "text": "다는 사실을 깨",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "닫게 되었",
+      "change_id": 10,
+      "kind": "removed"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "after_segments": [
+    {
+      "text": "주말 텃밭 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "가꾸기",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 1,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": " 경험을",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 공유하고자 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "운영",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 2,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "하고 있습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 처음에는 단순한 취미 활동으로 시작했지만, ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "텃밭",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "을",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " 가꾸",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "면서",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " 일상의",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 다양한 측면에서 변화를 경험하게 되었습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "물",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "은",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": " 일주일에 2번 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "주었",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": "으며",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ", 비가 오지 않는 주에는 3번으로 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "늘려야 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "했",
+      "change_id": 5,
+      "kind": "added"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 상추의 경우 심은 지 약 4주 후부터 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "수확이 가능",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "해졌",
+      "change_id": 6,
+      "kind": "added"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 다만 방울토마토는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "장마",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 7,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "때문에",
+      "change_id": 7,
+      "kind": "added"
+    },
+    {
+      "text": " 일부 열매가 갈라",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "졌",
+      "change_id": 7,
+      "kind": "added"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n\n텃밭 활동은 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "식비",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "를",
+      "change_id": 8,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "줄이는 데",
+      "change_id": 8,
+      "kind": "added"
+    },
+    {
+      "text": "에",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 8,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "도 의미 있는 효과를 가져왔다고",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 할 수 있습니다. 하지만 들인 시간을 고려한다면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "런",
+      "change_id": 9,
+      "kind": "added"
+    },
+    {
+      "text": " 경험",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에서",
+      "change_id": 9,
+      "kind": "added"
+    },
+    {
+      "text": " 저는",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 작은 수확이 주는 기쁨이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "중요",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "하",
+      "change_id": 10,
+      "kind": "added"
+    },
+    {
+      "text": "다는 사실을 깨",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "달았",
+      "change_id": 10,
+      "kind": "added"
+    },
+    {
+      "text": "습니다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "changes": [
+    {
+      "id": 1,
+      "start": 6,
+      "end": 17,
+      "output_start": 6,
+      "output_end": 13,
+      "original": "가꾸기에 대한 경험을",
+      "replacement": "가꾸기 경험을",
+      "reason": "'~에 대한' 번역투를 풀어 관형어로 바로 이었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 2,
+      "start": 67,
+      "end": 80,
+      "output_start": 63,
+      "output_end": 72,
+      "original": "운영을 진행하고 있습니다",
+      "replacement": "운영하고 있습니다",
+      "reason": "뜻 없이 붙은 '진행하다'를 걷고 본동사로 썼습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "id": 3,
+      "start": 106,
+      "end": 120,
+      "output_start": 98,
+      "output_end": 110,
+      "original": "텃밭 가꾸기를 통해 일상의",
+      "replacement": "텃밭을 가꾸면서 일상의",
+      "reason": "'~을 통해'를 연결어미로 풀었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 4,
+      "start": 180,
+      "end": 200,
+      "output_start": 170,
+      "output_end": 185,
+      "original": "물 주기는 일주일에 2번 이루어졌으며",
+      "replacement": "물은 일주일에 2번 주었으며",
+      "reason": "'이루어지다'를 본동사 '주다'로 풀었습니다. 주체는 글쓴이로 문맥에서 분명합니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "id": 5,
+      "start": 220,
+      "end": 235,
+      "output_start": 205,
+      "output_end": 213,
+      "original": "늘려야 할 필요가 있었습니다",
+      "replacement": "늘려야 했습니다",
+      "reason": "'~할 필요가 있다'를 '~해야 한다' 꼴로 풀었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 6,
+      "start": 258,
+      "end": 272,
+      "output_start": 236,
+      "output_end": 247,
+      "original": "수확이 가능하게 되었습니다",
+      "replacement": "수확이 가능해졌습니다",
+      "reason": "'~하게 되다'를 줄여 자연스럽게 했습니다. '가능'은 그대로 둡니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 7,
+      "start": 284,
+      "end": 313,
+      "output_start": 259,
+      "output_end": 279,
+      "original": "장마로 인해 일부 열매가 갈라지는 현상이 발생했습니다",
+      "replacement": "장마 때문에 일부 열매가 갈라졌습니다",
+      "reason": "'~로 인해'와 '현상이 발생하다'를 풀어 서술어를 가깝게 두었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 8,
+      "start": 323,
+      "end": 350,
+      "output_start": 289,
+      "output_end": 316,
+      "original": "식비 절감에 있어서도 의미 있는 효과를 가져왔다고",
+      "replacement": "식비를 줄이는 데에도 의미 있는 효과를 가져왔다고",
+      "reason": "'~에 있어서'와 한자어 명사화를 풀었습니다. '할 수 있습니다'는 그대로 둡니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 9,
+      "start": 412,
+      "end": 425,
+      "output_start": 378,
+      "output_end": 388,
+      "original": "이러한 경험을 통해 저는",
+      "replacement": "이런 경험에서 저는",
+      "reason": "'~을 통해'를 조사로 풀고 '이러한'을 가볍게 했습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 10,
+      "start": 440,
+      "end": 466,
+      "output_start": 403,
+      "output_end": 419,
+      "original": "중요한 의미를 가진다는 사실을 깨닫게 되었습니다",
+      "replacement": "중요하다는 사실을 깨달았습니다",
+      "reason": "'의미를 가지다'와 '~게 되다'를 풀었습니다. 가리키는 대상은 '기쁨'으로 분명합니다.",
+      "rule": "번역투"
+    }
+  ],
+  "change_statistics": {
+    "removed_characters": 72,
+    "added_characters": 25,
+    "original_characters": 468,
+    "result_characters": 421,
+    "rate_percent": 10.9111,
+    "method": "(removed + added) / (original + result) * 100; applied edit character diffs",
+    "includes_whitespace": true,
+    "unit": "unicode_codepoints"
+  },
+  "offset_unit": "unicode_codepoints"
+}

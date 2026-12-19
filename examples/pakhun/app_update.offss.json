@@ -1,0 +1,831 @@
+{
+  "schema_version": "1.0",
+  "status": "edited",
+  "text": "이번 업데이트에서 가계부 앱의 검색 기능이 대대적으로 개선되었습니다. 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 찾는 데 평균 4초가 걸렸으나, 이번 버전에서는 약 1초로 줄었습니다.\n\n또한 사용자들의 요청으로 카테고리별 지출 그래프 기능이 추가되었습니다. 이 기능은 월별 지출 패턴을 직관적으로 이해할 수 있게 해 주는 시각적 도구입니다. 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실행되며, 백업 파일은 사용자의 기기에만 저장됩니다. 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, 계속 개선해 나갈 예정입니다.\n",
+  "proposed_plan": {
+    "schema_version": "1.0",
+    "source_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "edits": [
+      {
+        "start": 0,
+        "end": 46,
+        "original": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다.",
+        "replacement": "이번 업데이트에서 가계부 앱의 검색 기능이 대대적으로 개선되었습니다.",
+        "reason": "명사화된 표현('개선이 이루어졌습니다')을 풀어 읽기 부담을 줄임",
+        "rule": "명사 나열·늘어진 표현 정리"
+      },
+      {
+        "start": 79,
+        "end": 132,
+        "original": "찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.",
+        "replacement": "찾는 데 평균 4초가 걸렸으나, 이번 버전에서는 약 1초로 줄었습니다.",
+        "reason": "'소요', '수준으로 단축' 같은 무거운 표현을 간결하게 정리. 수치는 그대로 유지",
+        "rule": "늘어진 표현 정리"
+      },
+      {
+        "start": 134,
+        "end": 179,
+        "original": "또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다.",
+        "replacement": "또한 사용자들의 요청으로 카테고리별 지출 그래프 기능이 추가되었습니다.",
+        "reason": "'에 의해'와 중복되는 '새롭게'를 정리",
+        "rule": "군더더기·피동 연결 정리"
+      },
+      {
+        "start": 180,
+        "end": 236,
+        "original": "이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다.",
+        "replacement": "이 기능은 월별 지출 패턴을 직관적으로 이해할 수 있게 해 주는 시각적 도구입니다.",
+        "reason": "'역할을 수행합니다', '이해를 가능하게 하는' 명사 나열을 풀어 씀",
+        "rule": "명사 나열 정리"
+      },
+      {
+        "start": 314,
+        "end": 376,
+        "original": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다.",
+        "replacement": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실행되며, 백업 파일은 사용자의 기기에만 저장됩니다.",
+        "reason": "이중 피동 '저장되어집니다'를 바로잡고 '실시'를 자연스러운 표현으로 바꿈",
+        "rule": "이중 피동 정리"
+      },
+      {
+        "start": 412,
+        "end": 434,
+        "original": "지속적인 개선을 진행해 나갈 예정입니다.",
+        "replacement": "계속 개선해 나갈 예정입니다.",
+        "reason": "'개선을 진행해'를 동사로 풀어 간결하게 함",
+        "rule": "명사 나열 정리"
+      }
+    ],
+    "notes": []
+  },
+  "applied_edits": [
+    {
+      "start": 0,
+      "end": 46,
+      "original": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다.",
+      "replacement": "이번 업데이트에서 가계부 앱의 검색 기능이 대대적으로 개선되었습니다.",
+      "reason": "명사화된 표현('개선이 이루어졌습니다')을 풀어 읽기 부담을 줄임",
+      "rule": "명사 나열·늘어진 표현 정리"
+    },
+    {
+      "start": 79,
+      "end": 132,
+      "original": "찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.",
+      "replacement": "찾는 데 평균 4초가 걸렸으나, 이번 버전에서는 약 1초로 줄었습니다.",
+      "reason": "'소요', '수준으로 단축' 같은 무거운 표현을 간결하게 정리. 수치는 그대로 유지",
+      "rule": "늘어진 표현 정리"
+    },
+    {
+      "start": 134,
+      "end": 179,
+      "original": "또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다.",
+      "replacement": "또한 사용자들의 요청으로 카테고리별 지출 그래프 기능이 추가되었습니다.",
+      "reason": "'에 의해'와 중복되는 '새롭게'를 정리",
+      "rule": "군더더기·피동 연결 정리"
+    },
+    {
+      "start": 180,
+      "end": 236,
+      "original": "이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다.",
+      "replacement": "이 기능은 월별 지출 패턴을 직관적으로 이해할 수 있게 해 주는 시각적 도구입니다.",
+      "reason": "'역할을 수행합니다', '이해를 가능하게 하는' 명사 나열을 풀어 씀",
+      "rule": "명사 나열 정리"
+    },
+    {
+      "start": 314,
+      "end": 376,
+      "original": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다.",
+      "replacement": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실행되며, 백업 파일은 사용자의 기기에만 저장됩니다.",
+      "reason": "이중 피동 '저장되어집니다'를 바로잡고 '실시'를 자연스러운 표현으로 바꿈",
+      "rule": "이중 피동 정리"
+    },
+    {
+      "start": 412,
+      "end": 434,
+      "original": "지속적인 개선을 진행해 나갈 예정입니다.",
+      "replacement": "계속 개선해 나갈 예정입니다.",
+      "reason": "'개선을 진행해'를 동사로 풀어 간결하게 함",
+      "rule": "명사 나열 정리"
+    }
+  ],
+  "rejected_edits": [],
+  "notes": [],
+  "verification": {
+    "passed": true,
+    "failures": [],
+    "warnings": [
+      "검사 통과는 의미·사실 보존의 증명이 아닙니다. 주체, 인과, 예외를 최종 대조하세요."
+    ],
+    "character_change_rate": 0.118932,
+    "change_rate_method": "SequenceMatcher; autojunk for >4000 chars",
+    "visible_characters_before": 331,
+    "visible_characters_after": 295,
+    "visible_length_ratio": 0.891239,
+    "required_length_ratio": 0.85,
+    "filler_adjusted_length_ratio": 0.891239,
+    "length_policy": "Whitespace-excluded characters, heuristic; not semantic validation",
+    "numbers_before": [
+      "1,000건",
+      "4초",
+      "1초",
+      "12개월"
+    ],
+    "numbers_after": [
+      "1,000건",
+      "4초",
+      "1초",
+      "12개월"
+    ],
+    "semantic_equivalence": "not_established",
+    "original_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "candidate_sha256": "63f17f2b5d7b44be15321623b98083949dd5e54cc128c080480dd68eb3ef9328"
+  },
+  "before": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "2464c155fd1edb3dc32fc467d50b1085fc6056409281389a5b7a647dd4b50fc1",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 435,
+      "prose_tokens": 107,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 13.38,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "after": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "63f17f2b5d7b44be15321623b98083949dd5e54cc128c080480dd68eb3ef9328",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 389,
+      "prose_tokens": 97,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 12.12,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다.",
+  "source_text": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다. 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.\n\n또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다. 이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다. 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다. 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, 지속적인 개선을 진행해 나갈 예정입니다.\n",
+  "backend": "claude",
+  "mode": "personal",
+  "persona": {
+    "id": "editor",
+    "label": "담백한 편집자",
+    "intensity": "medium",
+    "intensity_label": "보통",
+    "changes_voice": false,
+    "max_change": 0.35,
+    "policy": "atomic",
+    "summary": "필자의 말투를 지키며 반복·늘어진 연결·상투적 예고를 다듬습니다.",
+    "default_style": "keep",
+    "restructure": false,
+    "min_retention": null
+  },
+  "edit_budget": {
+    "max_change": 0.35,
+    "policy": "safe-subset"
+  },
+  "gates": {
+    "min_retention": 0.85,
+    "local_compression": true
+  },
+  "style": {
+    "id": "keep",
+    "label": "원문 종결어미 유지",
+    "example": ""
+  },
+  "before_segments": [
+    {
+      "text": "이번 업데이트",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "를 통해",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 가계부 앱의 검색 기능",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에 대한",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 대대적",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "인",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 개선",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이 이루어졌",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": "습니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "찾는 데 평균 4초가 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "소요되었",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "으나, 이번 버전에서는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이 시간이 ",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "약 1초",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 수준으",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "로 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "단축되",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "었습니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "\n\n",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "또한 사용자들의 요청",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에 의해",
+      "change_id": 3,
+      "kind": "removed"
+    },
+    {
+      "text": " 카테고리별 지출 그래프 기능이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "새롭게 ",
+      "change_id": 3,
+      "kind": "removed"
+    },
+    {
+      "text": "추가되었습니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이 기능은 월별 지출 패턴",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에 대한",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": " 직관적",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "인",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": " 이해",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "를",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "가능하",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": "게 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "하",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": "는 시각적 도구",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "로서의 역할을 수행합",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": "니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "시",
+      "change_id": 5,
+      "kind": "removed"
+    },
+    {
+      "text": "되며, 백업 파일은 사용자의 기기에만 저장",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "되어집",
+      "change_id": 5,
+      "kind": "removed"
+    },
+    {
+      "text": "니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "지",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": "속",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "적인",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": " 개선",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "을 진행",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": "해 나갈 예정입니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "after_segments": [
+    {
+      "text": "이번 업데이트",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에서",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 가계부 앱의 검색 기능",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 대대적",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "으로",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 개선",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "되었",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": "습니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 기존에는 1,000건이 넘는 거래 내역에서 원하는 항목을 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "찾는 데 평균 4초가 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "걸렸",
+      "change_id": 2,
+      "kind": "added"
+    },
+    {
+      "text": "으나, 이번 버전에서는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 2,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "약 1초",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 2,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "로 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "줄",
+      "change_id": 2,
+      "kind": "added"
+    },
+    {
+      "text": "었습니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "\n\n",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "또한 사용자들의 요청",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "으로",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " 카테고리별 지출 그래프 기능이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 3,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "추가되었습니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이 기능은 월별 지출 패턴",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "을",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": " 직관적",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "으로",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": " 이해",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "할",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "수 있",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": "게 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "해 주",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": "는 시각적 도구",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "입",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": "니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 다만 그래프는 최근 12개월의 데이터만 표시하며, 그 이전 기록은 기존 목록 화면에서 확인할 수 있습니다.\n\n데이터 백업 방식에 있어서도 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "행",
+      "change_id": 5,
+      "kind": "added"
+    },
+    {
+      "text": "되며, 백업 파일은 사용자의 기기에만 저장",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "됩",
+      "change_id": 5,
+      "kind": "added"
+    },
+    {
+      "text": "니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 이번 개선이 모든 사용자의 불편을 해소하지는 못할 수 있지만, ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "계",
+      "change_id": 6,
+      "kind": "added"
+    },
+    {
+      "text": "속",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 6,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": " 개선",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 6,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "해 나갈 예정입니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "changes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 46,
+      "output_start": 0,
+      "output_end": 38,
+      "original": "이번 업데이트를 통해 가계부 앱의 검색 기능에 대한 대대적인 개선이 이루어졌습니다.",
+      "replacement": "이번 업데이트에서 가계부 앱의 검색 기능이 대대적으로 개선되었습니다.",
+      "reason": "명사화된 표현('개선이 이루어졌습니다')을 풀어 읽기 부담을 줄임",
+      "rule": "명사 나열·늘어진 표현 정리"
+    },
+    {
+      "id": 2,
+      "start": 79,
+      "end": 132,
+      "output_start": 71,
+      "output_end": 110,
+      "original": "찾는 데 평균 4초가 소요되었으나, 이번 버전에서는 이 시간이 약 1초 수준으로 단축되었습니다.",
+      "replacement": "찾는 데 평균 4초가 걸렸으나, 이번 버전에서는 약 1초로 줄었습니다.",
+      "reason": "'소요', '수준으로 단축' 같은 무거운 표현을 간결하게 정리. 수치는 그대로 유지",
+      "rule": "늘어진 표현 정리"
+    },
+    {
+      "id": 3,
+      "start": 134,
+      "end": 179,
+      "output_start": 112,
+      "output_end": 151,
+      "original": "또한 사용자들의 요청에 의해 카테고리별 지출 그래프 기능이 새롭게 추가되었습니다.",
+      "replacement": "또한 사용자들의 요청으로 카테고리별 지출 그래프 기능이 추가되었습니다.",
+      "reason": "'에 의해'와 중복되는 '새롭게'를 정리",
+      "rule": "군더더기·피동 연결 정리"
+    },
+    {
+      "id": 4,
+      "start": 180,
+      "end": 236,
+      "output_start": 152,
+      "output_end": 198,
+      "original": "이 기능은 월별 지출 패턴에 대한 직관적인 이해를 가능하게 하는 시각적 도구로서의 역할을 수행합니다.",
+      "replacement": "이 기능은 월별 지출 패턴을 직관적으로 이해할 수 있게 해 주는 시각적 도구입니다.",
+      "reason": "'역할을 수행합니다', '이해를 가능하게 하는' 명사 나열을 풀어 씀",
+      "rule": "명사 나열 정리"
+    },
+    {
+      "id": 5,
+      "start": 314,
+      "end": 376,
+      "output_start": 276,
+      "output_end": 336,
+      "original": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실시되며, 백업 파일은 사용자의 기기에만 저장되어집니다.",
+      "replacement": "변화가 있었습니다. 앞으로는 자동 백업이 하루에 한 번 실행되며, 백업 파일은 사용자의 기기에만 저장됩니다.",
+      "reason": "이중 피동 '저장되어집니다'를 바로잡고 '실시'를 자연스러운 표현으로 바꿈",
+      "rule": "이중 피동 정리"
+    },
+    {
+      "id": 6,
+      "start": 412,
+      "end": 434,
+      "output_start": 372,
+      "output_end": 388,
+      "original": "지속적인 개선을 진행해 나갈 예정입니다.",
+      "replacement": "계속 개선해 나갈 예정입니다.",
+      "reason": "'개선을 진행해'를 동사로 풀어 간결하게 함",
+      "rule": "명사 나열 정리"
+    }
+  ],
+  "change_statistics": {
+    "removed_characters": 72,
+    "added_characters": 26,
+    "original_characters": 435,
+    "result_characters": 389,
+    "rate_percent": 11.8932,
+    "method": "(removed + added) / (original + result) * 100; applied edit character diffs",
+    "includes_whitespace": true,
+    "unit": "unicode_codepoints"
+  },
+  "offset_unit": "unicode_codepoints"
+}
