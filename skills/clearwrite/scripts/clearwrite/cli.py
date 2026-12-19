@@ -17,6 +17,7 @@ from .io import dumps, ensure_destination, read_json, read_text, write_bytes, wr
 from .personas import BUILTIN_PERSONAS, PERSONAS, edit_budget, gate_options, get_persona, resolve_style
 from .styles import KEEP, STYLES, conformance
 from .providers import ProviderError, ollama_plan
+from .revive import GENRES as REVIVE_GENRES, SOURCES as REVIVE_SOURCES, STRENGTHS as REVIVE_STRENGTHS, VOICE as REVIVE_VOICE
 
 
 def parser() -> argparse.ArgumentParser:
@@ -86,6 +87,39 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--reviewed", action="store_true", help="HTML 교정지 공개문에 저자 검토 완료 표시(HTML 형식 전용)")
     c.add_argument("--author", default="ClearWrite", help="DOCX 변경 내용 추적 작성자 표시(DOCX 형식 전용)")
     c.add_argument("-o", "--output", required=True, help="출력 파일 경로")
+    c.add_argument("--force", action="store_true", help="기존 출력만 교체")
+
+    c = sub.add_parser("revive", help="살리기: 글을 다시 쓰고 원문에 없는 덧붙임을 표시. 덧붙임은 revive-select로 골라 확정")
+    c.add_argument("input", help="UTF-8 텍스트/Markdown 파일. - 는 표준입력")
+    c.add_argument("--source", choices=list(REVIVE_SOURCES), required=True,
+                   help=f"원문 종류(필수, 자동 판별 안 함): ai는 {REVIVE_VOICE['label']} 목소리, human은 필자 문체 증폭")
+    c.add_argument("--genre", choices=list(REVIVE_GENRES), required=True,
+                   help="글 종류. notice·technical·academic은 살리기를 하지 않고 다듬기를 안내")
+    c.add_argument("--strength", choices=list(REVIVE_STRENGTHS), default="auto",
+                   help="auto는 글 종류별 기본값(블로그 weak, 에세이·소설 strong). 수치는 미검증 초기값")
+    c.add_argument("--backend", choices=["codex", "claude"], required=True, help="설치된 CLI 로그인을 쓰는 모델")
+    c.add_argument("--check-backend", choices=["codex", "claude"], default=None,
+                   help="핵심 대조 모델. 비우면 --backend와 같음(같은 계열 자기 검사 경고)")
+    c.add_argument("--allow-model", action="store_true", help="선택한 모델 서비스로 원문 전송 동의")
+    c.add_argument("--model", help="다시 쓰기 모델 이름. 비우면 CLI 기본값")
+    c.add_argument("--check-model", help="핵심 대조 모델 이름. 비우면 CLI 기본값")
+    c.add_argument("--timeout", type=float, default=240, help="모델 호출 한 번의 제한 시간(초, 1~300)")
+    c.add_argument("--voice", help="사람 글일 때 필자의 다른 글 샘플 UTF-8 파일, 최대 3,000자")
+    c.add_argument("--term", action="append", default=[], help="보호할 고유명사/용어, 여러 번 지정 가능")
+    c.add_argument("--stage", choices=["decompose", "all"], default="all",
+                   help="decompose는 핵심 목록 JSON만 만들고 멈춤")
+    c.add_argument("--core", help="사람이 확인·수정한 핵심 목록 JSON(revive-core-1.0). 주면 분해를 건너뜀")
+    c.add_argument("-o", "--output", help="검토본(덧붙임을 ⟦+N⟧…⟦/+N⟧로 표시) 또는 decompose의 핵심 목록 JSON")
+    c.add_argument("--report", help="살리기 검수 JSON(revive-1.0). 원문 포함. revive-select의 입력")
+    c.add_argument("--force", action="store_true", help="기존 출력만 교체. 입력 파일은 교체 불가")
+
+    c = sub.add_parser("revive-select", help="살리기 덧붙임을 골라 최종 글 만들기. 모델 호출 없음")
+    c.add_argument("report", help="revive --report로 만든 검수 JSON")
+    c.add_argument("--keep-additions", required=True,
+                   help="남길 덧붙임 번호(예: 1,3), none(모두 빼기), default(글 종류 기본값), all(고를 수 있는 것 전부)")
+    c.add_argument("--acknowledge-missing", action="store_true", help="결말·주장이 빠진 결과임을 확인하고 확정")
+    c.add_argument("-o", "--output", help="최종 글 출력 파일")
+    c.add_argument("--final-report", help="선택 내역을 더한 검수 JSON 출력 파일")
     c.add_argument("--force", action="store_true", help="기존 출력만 교체")
 
     c = sub.add_parser("serve", help="127.0.0.1에서 글 붙여넣기 화면 실행")
@@ -168,6 +202,60 @@ def doctor() -> dict[str, Any]:
             "live_inference_tested_by_doctor": False, "network_requests": 0}
 
 
+def run_revive(args: argparse.Namespace) -> int:
+    from . import revive as rv
+    if args.command == "revive-select":
+        inputs = (args.report,)
+        outputs = [x for x in (args.output, args.final_report) if x]
+        if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+            raise InputError("최종 글과 검수 파일에는 서로 다른 경로를 사용하세요.")
+        for path in outputs:
+            ensure_destination(path, force=args.force, inputs=inputs)
+        report = read_json(args.report)
+        selection = rv.select_additions(report, args.keep_additions, acknowledge_missing=args.acknowledge_missing)
+        if args.final_report:
+            write_text(args.final_report, dumps(rv.finalized_report(report, selection)), force=args.force, inputs=inputs)
+        emit(selection["text"], args.output, args.force, inputs)
+        for notice in selection["notices"]:
+            print(f"경고: {notice}", file=sys.stderr)
+        print(f'덧붙임 {len(selection["selected_additions"])}곳을 남겼습니다. 의미 보존 증명이 아닙니다.', file=sys.stderr)
+        return 0
+    inputs = (args.input,) + tuple(x for x in (args.voice, args.core) if x)
+    outputs = [x for x in (args.output, args.report) if x]
+    if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+        raise InputError("결과 파일과 검수 파일에는 서로 다른 경로를 사용하세요.")
+    for path in outputs:
+        ensure_destination(path, force=args.force, inputs=inputs)
+    terms = tuple(args.term)
+    if len(terms) > 100 or any(not t or len(t) > 500 for t in terms):
+        raise InputError("보호 용어는 각 1~500자, 최대 100개여야 합니다.")
+    try:
+        # Blocked genres and strength 'off' stop before reading model options or calling a model.
+        rv.resolve_settings(args.source, args.genre, args.strength)
+    except rv.ReviveBlocked as exc:
+        print(f"clearwrite: {exc}", file=sys.stderr)
+        return 2
+    text = read_text(args.input)
+    voice = read_text(args.voice, max_chars=3000) if args.voice else ""
+    common = dict(source=args.source, genre=args.genre, strength=args.strength, backend=args.backend,
+                  allow_model=args.allow_model, model=args.model, terms=terms, timeout=args.timeout)
+    if args.stage == "decompose":
+        if args.core:
+            raise InputError("--stage decompose와 --core는 함께 쓸 수 없습니다.")
+        core = rv.decompose(text, **common)
+        emit(core, args.output, args.force, inputs)
+        print(f'핵심 {len(core["items"])}개를 뽑았습니다. 확인·수정한 뒤 --core로 넘기세요.', file=sys.stderr)
+        return 0
+    core = read_json(args.core) if args.core else None
+    report = rv.revive(text, check_backend=args.check_backend, check_model=args.check_model, voice=voice,
+                       core=core, **common)
+    if args.report:
+        write_text(args.report, dumps(report), force=args.force, inputs=inputs)
+    emit(report["review_text"], args.output, args.force, inputs)
+    print("\n".join(rv.summary_lines(report)), file=sys.stderr)
+    return 2 if report["status"] == "unconfirmable" else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     # Windows pipes use a legacy encoding unless stdin is configured too.
     for stream in (sys.stdin, sys.stdout, sys.stderr):
@@ -206,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
                 write_bytes(args.output, export_docx_tracked(report_data, author=args.author),
                             force=args.force, inputs=inputs)
             return 0
+        if args.command in {"revive", "revive-select"}:
+            return run_revive(args)
         inputs = (args.input,)
         if args.command == "verify":
             inputs += (args.candidate,)

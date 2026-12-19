@@ -1,0 +1,486 @@
+"""Revive (살리기): marked additions, user selection and core check, with a fake model only."""
+# ruff: noqa: E402
+from __future__ import annotations
+import contextlib
+import copy
+import http.client
+import importlib.util
+import io
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'src'))
+from clearwrite import cli, revive as rv, rhythm
+from clearwrite.core import InputError, text_hash
+from clearwrite.personas import PERSONAS, persona_instruction
+from clearwrite.ui import Server
+
+SOURCE = ('나는 밤 11시 40분에 정류장에 도착했다. 버스는 약 7분 후에 온다고 표시되어 있었다. '
+          '버스는 2분 늦게 왔다. 결국 오늘 하루가 생각보다 나쁘지 않았다고 생각했다.')
+DECOMPOSED = {'items': [
+    {'type': 'event', 'summary': '밤에 정류장에 도착함', 'quote': '밤 11시 40분에 정류장에 도착했다', 'modality': 'none'},
+    {'type': 'ending', 'summary': '하루가 나쁘지 않았다고 판단함', 'quote': '오늘 하루가 생각보다 나쁘지 않았다고',
+     'modality': 'negation'},
+    {'type': 'claim', 'summary': '원문에 없는 인용', 'quote': '원문에 없는 문장', 'modality': 'none'},
+]}
+
+
+def seg(text, origin='rewritten', covers=(), kind='none', para=False, fp=False, reason=''):
+    return {'text': text, 'origin': origin, 'covers': list(covers), 'starts_paragraph': para,
+            'addition_kind': kind, 'reason': reason, 'first_person_experience': fp}
+
+
+GOOD_DRAFT = {'segments': [
+    seg('밤 11시 40분. 나는 정류장에 도착했다.', covers=['K1']),
+    seg('주머니 속 손끝이 시렸다.', 'added', kind='detail', reason='추위를 감각으로'),
+    seg('버스는 약 7분 후에 온다고 떠 있었다. 버스는 2분 늦게 왔다.', para=True),
+    seg('나는 그날 밤 편의점에 들러 우유를 샀다.', 'added', kind='scene', reason='장면'),
+    seg('오늘 하루가 생각보다 나쁘지 않았다고 생각했다.', covers=['K2']),
+], 'voice_features': []}
+GOOD_CHECK = {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': [1], 'note': ''},
+                        {'id': 'K2', 'verdict': 'kept', 'segments': [5], 'note': ''}]}
+
+
+class FakeModel:
+    def __init__(self, draft=None, check=None, core=None):
+        self.draft, self.check, self.core = draft or GOOD_DRAFT, check or GOOD_CHECK, core or DECOMPOSED
+        self.calls = []
+
+    def __call__(self, info, prompt, folder, model, timeout, cancel, schema):
+        task = json.loads(prompt)
+        self.calls.append(task)
+        return copy.deepcopy({'revive_decompose': self.core, 'revive_rewrite': self.draft,
+                              'revive_core_check': self.check}[task['task']])
+
+
+def run(genre='essay', source='ai', **kw):
+    fake = kw.pop('fake', None) or FakeModel()
+    report = rv.revive(kw.pop('text', SOURCE), source=source, genre=genre, backend='claude', allow_model=True,
+                       runner=fake, **kw)
+    return report, fake
+
+
+class SettingsTests(unittest.TestCase):
+    def test_genre_defaults_are_marked_uncalibrated(self):
+        blog, essay, fiction = (rv.resolve_settings('ai', g) for g in ('blog', 'essay', 'fiction'))
+        self.assertEqual([s['strength'] for s in (blog, essay, fiction)], ['weak', 'strong', 'strong'])
+        self.assertEqual([s['addition_limit'] for s in (blog, essay, fiction)], [.10, .25, .40])
+        self.assertEqual([s['additions_default_selected'] for s in (blog, essay, fiction)], [False, False, True])
+        self.assertEqual(essay['rhythm_target'], {'sentence_len_cv': [.5, .65], 'short_share': [.15, .25]})
+        for s in (blog, essay, fiction):
+            self.assertFalse(s['calibrated'])
+            self.assertIn('미검증', s['note'])
+
+    def test_notice_technical_academic_and_off_are_blocked_whatever_the_strength(self):
+        for genre in ('notice', 'technical', 'academic'):
+            for strength in ('auto', 'weak', 'strong'):
+                with self.assertRaises(rv.ReviveBlocked):
+                    rv.resolve_settings('ai', genre, strength)
+        with self.assertRaises(rv.ReviveBlocked):
+            rv.resolve_settings('human', 'fiction', 'off')
+
+    def test_blocked_genre_calls_no_model(self):
+        fake = FakeModel()
+        with self.assertRaises(rv.ReviveBlocked):
+            run('notice', fake=fake)
+        self.assertEqual(fake.calls, [])
+
+    def test_weak_caps_additions_and_length(self):
+        weak = rv.resolve_settings('ai', 'fiction', 'weak')
+        self.assertEqual((weak['addition_limit'], weak['length_range']), (.10, [.9, 1.2]))
+
+    def test_source_kind_is_required_and_not_guessed(self):
+        for source in (None, '', 'auto'):
+            with self.assertRaises(InputError):
+                rv.resolve_settings(source, 'essay')
+
+    def test_consent_and_backend_are_required_before_any_call(self):
+        fake = FakeModel()
+        with self.assertRaises(InputError):
+            rv.revive(SOURCE, source='ai', genre='essay', backend='claude', allow_model=False, runner=fake)
+        with self.assertRaises(InputError):
+            rv.revive(SOURCE, source='ai', genre='essay', backend='builtin', allow_model=True, runner=fake)
+        self.assertEqual(fake.calls, [])
+
+    def test_voice_sample_is_for_human_text_only(self):
+        with self.assertRaises(InputError):
+            run(voice='다른 글 샘플입니다.')
+
+
+class FirstPersonPolicyTests(unittest.TestCase):
+    def test_policy_lives_in_one_place_and_follows_the_owner_decision(self):
+        # 2026-12-19: first-person experience additions are allowed as opt-in candidates.
+        self.assertIn('2026-12-19', rv.FIRST_PERSON_POLICY['decision'])
+        self.assertEqual(rv.FIRST_PERSON_POLICY['action'], 'opt_in')
+        self.assertEqual(rv.first_person_policy()['genres'], ['blog', 'essay'])
+
+    def test_opt_in_marks_and_never_selects_by_default(self):
+        report, _ = run('essay')
+        scene = report['additions'][1]
+        self.assertTrue(scene['first_person_experience'])
+        self.assertEqual(scene['first_person_detected_by'], ['engine'])
+        self.assertFalse(scene['default_selected'])
+        self.assertTrue(scene['selectable'])
+        self.assertIn('고를 때만 들어갑니다', scene['warnings'][0])
+        self.assertFalse(report['additions'][0]['first_person_experience'])
+        chosen = rv.select_additions(report, '2')
+        self.assertEqual(chosen['kept_first_person'], [2])
+        self.assertTrue(chosen['notices'])
+
+    def test_model_flag_alone_also_classifies(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][1] = seg('바람이 찼다.', 'added', kind='detail', fp=True)
+        report, _ = run('blog', fake=FakeModel(draft=draft))
+        self.assertEqual(report['additions'][0]['first_person_detected_by'], ['model'])
+
+    def test_fiction_narrator_is_not_the_writer(self):
+        report, _ = run('fiction')
+        self.assertFalse(any(a['first_person_experience'] or a['first_person_detected_by'] for a in report['additions']))
+        self.assertEqual(report['default_selected_additions'], [1, 2])
+
+    def test_block_and_allow_switch_from_the_single_setting(self):
+        with mock.patch.dict(rv.FIRST_PERSON_POLICY, {'action': 'block'}):
+            report, _ = run('essay')
+            self.assertFalse(report['additions'][1]['selectable'])
+            with self.assertRaises(InputError):
+                rv.select_additions(report, '2')
+        with mock.patch.dict(rv.FIRST_PERSON_POLICY, {'action': 'allow', 'genres': ('fiction',)}):
+            report, _ = run('fiction')
+            self.assertTrue(report['additions'][1]['first_person_experience'])
+            self.assertTrue(report['additions'][1]['default_selected'])
+
+
+class CoreTests(unittest.TestCase):
+    def test_core_quotes_must_exist_and_engine_items_are_always_added(self):
+        warnings = []
+        core = rv.validate_core(SOURCE, DECOMPOSED, terms=('정류장',), warnings=warnings)
+        types = [i['type'] for i in core['items']]
+        self.assertEqual(types[:2], ['event', 'ending'])
+        self.assertTrue(any('원문에 없어' in w for w in warnings))
+        numbers = {i['token']: i['count'] for i in core['items'] if i['type'] == 'number'}
+        self.assertEqual(numbers, {'11시': 1, '40분': 1, '7분': 1, '2분': 1})
+        self.assertIn('term', types)
+        self.assertEqual([i['id'] for i in core['items']], [f'K{n}' for n in range(1, len(types) + 1)])
+
+    def test_supplied_core_cannot_drop_engine_items_or_belong_to_another_text(self):
+        core = rv.validate_core(SOURCE, DECOMPOSED)
+        edited = {**core, 'items': [i for i in core['items'] if i['origin'] != 'engine']}
+        again = rv.validate_core(SOURCE, edited)
+        self.assertEqual(sum(i['origin'] == 'engine' for i in again['items']), 4)
+        with self.assertRaises(InputError):
+            rv.validate_core(SOURCE + ' ', core)
+
+    def test_supplied_core_skips_decompose(self):
+        core = rv.validate_core(SOURCE, DECOMPOSED)
+        report, fake = run(core=core)
+        self.assertEqual([c['task'] for c in fake.calls], ['revive_rewrite', 'revive_core_check'])
+        self.assertEqual((report['model_requests'], report['core_origin']), (2, 'supplied'))
+
+
+class DraftTests(unittest.TestCase):
+    def test_bad_segments_are_rejected(self):
+        core = rv.validate_core(SOURCE, DECOMPOSED)
+        for bad in ({'segments': []}, {'segments': [{'text': '가', 'origin': 'invented'}]},
+                    {'segments': [{'text': '가', 'origin': 'added'}]}, {'segments': [{'text': '', 'origin': 'kept'}]}):
+            with self.assertRaises(InputError):
+                rv.validate_draft(SOURCE, bad, core)
+
+    def test_unknown_cover_ids_and_unquoted_voice_features_are_dropped(self):
+        core = rv.validate_core(SOURCE, DECOMPOSED)
+        warnings = []
+        draft = rv.validate_draft(SOURCE, {'segments': [seg('가나다.', covers=['K1', 'K99'])],
+                                           'voice_features': [{'feature': '짧은 단정문', 'quote': '버스는 2분 늦게 왔다'},
+                                                              {'feature': '지어낸 인용', 'quote': '없는 문장'}]},
+                                  core, warnings=warnings)
+        self.assertEqual(draft['segments'][0]['covers'], ['K1'])
+        self.assertEqual(len(draft['voice_features']), 1)
+        self.assertEqual(len(warnings), 2)
+
+    def test_assembly_moves_a_paragraph_break_from_a_removed_addition(self):
+        segments = [{'n': 1, 'text': 'A.', 'origin': 'kept'},
+                    {'n': 2, 'text': 'B.', 'origin': 'added', 'starts_paragraph': True},
+                    {'n': 3, 'text': 'C.', 'origin': 'rewritten'}]
+        self.assertEqual(rv.assemble(segments), 'A.\n\nB. C.')
+        self.assertEqual(rv.assemble(segments, keep=set()), 'A.\n\nC.')
+        self.assertEqual(rv.review_text(segments, {2: 1}), 'A.\n\n⟦+1⟧B.⟦/+1⟧ C.')
+
+
+class CheckTests(unittest.TestCase):
+    def test_report_shape(self):
+        report, fake = run('essay')
+        self.assertEqual(report['schema_version'], 'revive-1.0')
+        self.assertEqual(report['status'], 'draft')
+        self.assertFalse(report['finalized'])
+        self.assertIsNone(report['selected_additions'])
+        self.assertEqual(report['semantic_equivalence'], 'not_established')
+        self.assertIsNone(report['ai_probability'])
+        self.assertEqual(report['model_requests'], 3)
+        self.assertEqual(report['core_check']['summary'], {'kept': 6, 'changed': 0, 'missing': 0, 'needs_review': 0})
+        self.assertIn('⟦+1⟧주머니 속 손끝이 시렸다.⟦/+1⟧', report['review_text'])
+        self.assertNotIn('우유', report['base_text'])
+        self.assertIn('우유', report['result_text'])
+        self.assertEqual(report['default_selected_additions'], [])
+        self.assertEqual(report['default_selection_text'], report['base_text'])
+        for key in ('source', 'base', 'all_additions', 'default_selection'):
+            self.assertIn('sentence_len_cv', report['metrics'][key])
+
+    def test_number_only_inside_an_addition_counts_as_missing(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][2] = seg('버스는 약 7분 후에 온다고 했다. 버스는 늦게 왔다.')
+        draft['segments'][1] = seg('2분이 길었다.', 'added', kind='detail')
+        report, _ = run(fake=FakeModel(draft=draft))
+        rows = {r['summary']: r['verdict'] for r in report['core_check']['items'] if r['type'] == 'number'}
+        self.assertEqual(rows['2분'], 'missing')
+
+    def test_missing_ending_makes_the_result_unconfirmable(self):
+        check = {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': [1], 'note': ''},
+                           {'id': 'K2', 'verdict': 'missing', 'segments': [], 'note': '결말 없음'}]}
+        report, _ = run(fake=FakeModel(check=check))
+        self.assertEqual(report['status'], 'unconfirmable')
+        self.assertEqual(report['core_check']['critical_missing'], ['K2'])
+        with self.assertRaises(InputError):
+            rv.select_additions(report, 'none')
+        self.assertEqual(rv.select_additions(report, 'none', acknowledge_missing=True)['selected_additions'], [])
+
+    def test_ending_found_only_in_an_addition_is_missing(self):
+        check = {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': [1], 'note': ''},
+                           {'id': 'K2', 'verdict': 'kept', 'segments': [4], 'note': ''}]}
+        report, _ = run(fake=FakeModel(check=check))
+        self.assertEqual(report['status'], 'unconfirmable')
+
+    def test_kept_without_any_key_word_needs_review(self):
+        check = {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': [3], 'note': ''},
+                           {'id': 'K2', 'verdict': 'kept', 'segments': [5], 'note': ''}]}
+        report, _ = run(fake=FakeModel(check=check))
+        self.assertEqual(report['core_check']['items'][0]['verdict'], 'needs_review')
+
+    def test_lost_negation_is_changed(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][4] = seg('오늘 하루가 생각보다 좋았다고 생각했다.', covers=['K2'])
+        report, _ = run(fake=FakeModel(draft=draft))
+        self.assertEqual(report['core_check']['items'][1]['verdict'], 'changed')
+
+    def test_unmarked_new_content_is_suspected(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'].append(seg('편의점 형광등 아래 고양이 한 마리가 졸고 있었다.'))
+        report, _ = run(fake=FakeModel(draft=draft))
+        self.assertEqual(report['core_check']['suspected_additions'], [6])
+        self.assertTrue(any('덧붙임인지 확인' in w for w in report['warnings']))
+
+    def test_new_facts_in_additions_are_flagged_and_never_preselected(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][1] = seg('김민수 씨가 3분 뒤 "춥죠"라고 했다.', 'added', kind='detail')
+        report, _ = run('fiction', fake=FakeModel(draft=draft))
+        first = report['additions'][0]
+        self.assertTrue(any(f.startswith('new_number:3분') for f in first['new_fact_flags']))
+        self.assertTrue(any(f.startswith('title_or_name') for f in first['new_fact_flags']))
+        self.assertTrue(any(f.startswith('quotation') for f in first['new_fact_flags']))
+        self.assertFalse(first['default_selected'])
+        self.assertTrue(report['additions'][1]['default_selected'])
+
+    def test_quote_marks_in_invented_dialogue_are_not_a_citation(self):
+        flags = rv.new_fact_flags('"춥지?" 학생이 물었다.', SOURCE, 'dialogue')
+        self.assertEqual(flags, [])
+
+    def test_same_backend_check_is_warned(self):
+        report, _ = run()
+        self.assertTrue(any('같은 백엔드' in w for w in report['warnings']))
+        other, _ = run(check_backend='codex')
+        self.assertFalse(any('같은 백엔드' in w for w in other['warnings']))
+
+
+class PromptTests(unittest.TestCase):
+    def test_ai_draft_uses_the_voice_axes_without_naming_real_authors(self):
+        _, fake = run('essay')
+        prompt = fake.calls[1]['instruction']
+        for phrase in (rv.VOICE['label'], rv.VOICE['description'], '서술 뼈대', '입말 숨결', '실존 작가', '흉내'):
+            self.assertIn(phrase, prompt)
+        self.assertIn('0.50~0.65', prompt)
+        self.assertIn('25%', prompt)
+
+    def test_speech_level_and_hedges_are_kept(self):
+        _, fake = run('blog')
+        prompt = fake.calls[1]['instruction']
+        self.assertIn('높임 등급(합니다체·해요체·해라체)을 그대로 둔다', prompt)
+        self.assertIn('추측(~ㄹ 것이다, ~로 보인다)', prompt)
+
+    def test_first_person_rule_does_not_steer_generation(self):
+        # The owner has not decided the policy, so the prompt only asks for a flag, not for fewer such additions.
+        _, fake = run('essay')
+        prompt = fake.calls[1]['instruction']
+        self.assertIn('first_person_experience를 true로 한다', prompt)
+        self.assertNotIn('되도록 하지 않는다', prompt)
+
+    def test_ai_draft_ignores_voice_features_without_noise(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['voice_features'] = [{'feature': '지어낸 특징', 'quote': '없는 문장'}]
+        report, _ = run(fake=FakeModel(draft=draft))
+        self.assertEqual(report['voice_features'], [])
+        self.assertFalse(any('문체 특징' in w for w in report['warnings']))
+
+    def test_human_text_amplifies_the_writer_instead(self):
+        _, fake = run('essay', source='human', voice='다른 글입니다. 짧게 씁니다.')
+        task = fake.calls[1]
+        self.assertNotIn('목소리: ' + rv.VOICE['label'], task['instruction'])
+        self.assertNotIn(rv.VOICE_AXES['skeleton'], task['instruction'])
+        self.assertIn('필자 문체 증폭', task['instruction'])
+        self.assertIn('sentence_len_cv', task['writer_style_stats'])
+        self.assertEqual(task['voice_sample'], '다른 글입니다. 짧게 씁니다.')
+
+    def test_checker_does_not_see_the_rewriters_reasons(self):
+        _, fake = run('essay')
+        check = json.dumps(fake.calls[2], ensure_ascii=False)
+        self.assertNotIn('추위를 감각으로', check)
+        self.assertNotIn('origin', json.dumps(fake.calls[2]['result_segments']))
+
+    def test_voice_name_is_configured_in_one_place(self):
+        # The display name is provisional; renaming VOICE must rename it everywhere in prompts and reports.
+        with mock.patch.dict(rv.VOICE, {'id': 'other', 'label': '다른이름'}):
+            report, fake = run('essay')
+            self.assertIn('목소리: 다른이름', fake.calls[1]['instruction'])
+            self.assertNotIn('박훈', fake.calls[1]['instruction'])
+            self.assertEqual((report['settings']['voice'], report['settings']['voice_label']), ('other', '다른이름'))
+
+    def test_revive_voice_stays_out_of_polish(self):
+        for persona in PERSONAS.values():
+            self.assertNotIn(rv.VOICE['label'], persona_instruction(persona))
+
+
+class SelectTests(unittest.TestCase):
+    def test_keep_values(self):
+        report, _ = run('fiction')
+        self.assertEqual(rv.select_additions(report, 'none')['text'], report['base_text'])
+        self.assertEqual(rv.select_additions(report, 'default')['text'], report['result_text'])
+        self.assertEqual(rv.select_additions(report, '2')['selected_additions'], [2])
+        for bad in ('0', '3', '1,1', 'x', None):
+            with self.assertRaises(InputError):
+                rv.select_additions(report, bad)
+
+    def test_tampered_report_is_rejected(self):
+        report, _ = run()
+        with self.assertRaises(InputError):
+            rv.select_additions({**report, 'source_text': report['source_text'] + '!'}, 'none')
+        with self.assertRaises(InputError):
+            rv.select_additions({**report, 'schema_version': '1.0'}, 'none')
+
+
+def fake_call(task, schema, **_):
+    return FakeModel()(None, json.dumps(task, ensure_ascii=False), None, None, None, None, schema)
+
+
+class CLITests(unittest.TestCase):
+    def call(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(argv)
+        return code, out.getvalue(), err.getvalue()
+
+    def test_blocked_genre_exits_2_without_outputs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            src = Path(folder, 'in.txt')
+            src.write_text(SOURCE, encoding='utf-8')
+            code, _, err = self.call(['revive', str(src), '--source', 'ai', '--genre', 'notice', '--backend', 'claude',
+                                      '--allow-model', '-o', str(Path(folder, 'out.txt'))])
+            self.assertEqual(code, 2)
+            self.assertIn('다듬기', err)
+            self.assertFalse(Path(folder, 'out.txt').exists())
+
+    def test_revive_then_select(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rv, '_call', side_effect=fake_call):
+            root = Path(folder)
+            (root / 'in.txt').write_text(SOURCE, encoding='utf-8')
+            code, _, err = self.call(['revive', str(root / 'in.txt'), '--source', 'ai', '--genre', 'essay',
+                                      '--backend', 'claude', '--allow-model', '-o', str(root / 'review.txt'),
+                                      '--report', str(root / 'revive.json')])
+            self.assertEqual(code, 0, err)
+            self.assertIn('⟦+2⟧', (root / 'review.txt').read_text(encoding='utf-8'))
+            self.assertIn('1인칭 경험', err)
+            code, _, err = self.call(['revive-select', str(root / 'revive.json'), '--keep-additions', '1',
+                                      '-o', str(root / 'final.txt'), '--final-report', str(root / 'final.json')])
+            self.assertEqual(code, 0, err)
+            final = (root / 'final.txt').read_text(encoding='utf-8')
+            self.assertIn('손끝', final)
+            self.assertNotIn('우유', final)
+            data = json.loads((root / 'final.json').read_text(encoding='utf-8'))
+            self.assertTrue(data['finalized'])
+            self.assertEqual(data['selected_additions'], [1])
+
+    def test_decompose_stage_writes_core_only(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rv, '_call', side_effect=fake_call) as called:
+            root = Path(folder)
+            (root / 'in.txt').write_text(SOURCE, encoding='utf-8')
+            code, _, err = self.call(['revive', str(root / 'in.txt'), '--source', 'ai', '--genre', 'blog',
+                                      '--backend', 'claude', '--allow-model', '--stage', 'decompose',
+                                      '-o', str(root / 'core.json')])
+            self.assertEqual(code, 0, err)
+            self.assertEqual(called.call_count, 1)
+            core = json.loads((root / 'core.json').read_text(encoding='utf-8'))
+            self.assertEqual((core['schema_version'], core['source_sha256']), ('revive-core-1.0', text_hash(SOURCE)))
+
+    def test_existing_commands_are_unchanged(self):
+        commands = cli.parser()._subparsers._group_actions[0].choices
+        for name in ('analyze', 'rewrite', 'prepare', 'plan', 'apply', 'verify', 'detect', 'disclose', 'export',
+                     'serve', 'doctor'):
+            self.assertIn(name, commands)
+        rewrite_options = {o for a in commands['rewrite']._actions for o in a.option_strings}
+        self.assertNotIn('--genre', rewrite_options)
+        self.assertNotIn('--source', rewrite_options)
+
+
+class APITests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.server = Server(0)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(3)
+
+    def post(self, path, body):
+        c = http.client.HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)
+        c.request('POST', path, body=json.dumps(body).encode(),
+                  headers={'Origin': self.server.origin, 'Content-Type': 'application/json',
+                           'X-ClearWrite-Token': self.server.token})
+        r = c.getresponse()
+        result = r.status, json.loads(r.read().decode('utf-8'))
+        c.close()
+        return result
+
+    def test_blocked_genre_and_missing_consent_fail_before_a_job_starts(self):
+        base = {'action': 'revive', 'text': SOURCE, 'source': 'ai', 'backend': 'claude', 'allow_model': True}
+        status, body = self.post('/api/jobs', {**base, 'genre': 'notice'})
+        self.assertEqual(status, 400)
+        self.assertIn('다듬기', body['error'])
+        status, _ = self.post('/api/jobs', {**base, 'genre': 'essay', 'allow_model': False})
+        self.assertEqual(status, 400)
+        status, _ = self.post('/api/jobs', {**base, 'genre': 'essay', 'unknown': 1})
+        self.assertEqual(status, 400)
+
+    def test_select_reassembles_without_a_model(self):
+        report, _ = run('fiction')
+        status, body = self.post('/api/revive/select', {'report': report, 'keep': [2]})
+        self.assertEqual(status, 200, body)
+        self.assertEqual((body['selected_additions'], body['model_requests']), ([2], 0))
+        self.assertNotIn('손끝', body['text'])
+
+
+class SharedSignalTests(unittest.TestCase):
+    def test_persona_compare_uses_the_shared_signals(self):
+        spec = importlib.util.spec_from_file_location('persona_compare_shared', ROOT / 'scripts/persona_compare.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertIs(module.signals, rhythm.signals)
+
+
+if __name__ == '__main__':
+    unittest.main()

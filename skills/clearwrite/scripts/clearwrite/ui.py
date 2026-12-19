@@ -22,6 +22,7 @@ from .model_cli import backend_status, connection_check, model_plan, model_style
 from .personas import DEFAULT_PERSONA, INTENSITIES, PERSONAS, edit_budget, gate_options, get_persona, resolve_style
 from .styles import KEEP, STYLES, conformance
 from .providers import ProviderError
+from . import revive as rv
 
 WEB = Path(__file__).with_name('web')
 
@@ -182,6 +183,48 @@ def style_job(data: dict, cancel: threading.Event) -> dict:
                          cancel=cancel)
     return {**result, 'source_text': data['text'], 'candidate_text': candidate}
 
+REVIVE_KEYS = {'action', 'text', 'source', 'genre', 'strength', 'backend', 'check_backend', 'model', 'check_model',
+               'allow_model', 'terms', 'voice', 'core'}
+
+def validate_revive_request(data: dict) -> None:
+    """Checks that need no model; blocked genres and strength 'off' fail here, before any job starts."""
+    if set(data) - REVIVE_KEYS or not isinstance(data.get('text'), str):
+        raise InputError('요청 형식이 올바르지 않습니다.')
+    checked_text(data['text'])
+    rv.resolve_settings(data.get('source'), data.get('genre'), data.get('strength') or 'auto')
+    if data.get('backend') not in {'codex', 'claude'} or data.get('allow_model') is not True:
+        raise InputError('모델을 선택하고 원문 전송에 동의하세요.')
+    if data.get('check_backend') not in (None, 'codex', 'claude'):
+        raise InputError('대조 모델은 codex 또는 claude여야 합니다.')
+    _optional_str(data.get('model'), '모델 이름', None)
+    _optional_str(data.get('check_model'), '대조 모델 이름', None)
+    _parse_terms(data.get('terms'))
+    _parse_voice(data.get('voice'))
+    if data.get('core') is not None and not isinstance(data['core'], dict):
+        raise InputError('핵심 목록은 JSON 객체여야 합니다.')
+
+def revive_job(data: dict, cancel: threading.Event) -> dict:
+    return rv.revive(checked_text(data['text']), source=data['source'], genre=data['genre'],
+                     strength=data.get('strength') or 'auto', backend=data['backend'],
+                     check_backend=data.get('check_backend'), allow_model=True,
+                     model=_optional_str(data.get('model'), '모델 이름', None),
+                     check_model=_optional_str(data.get('check_model'), '대조 모델 이름', None),
+                     terms=_parse_terms(data.get('terms')), voice=_parse_voice(data.get('voice')),
+                     core=data.get('core'), cancel=cancel)
+
+def revive_select(data: dict) -> dict:
+    """Re-assemble a revive result with the chosen additions locally, without any model call."""
+    if set(data) - {'report', 'keep', 'acknowledge_missing'} or not isinstance(data.get('report'), dict):
+        raise InputError('덧붙임 선택 요청 형식이 올바르지 않습니다.')
+    keep = data.get('keep')
+    if not isinstance(keep, (str, list)):
+        raise InputError('남길 덧붙임은 번호 목록이나 none, default, all이어야 합니다.')
+    acknowledged = data.get('acknowledge_missing', False)
+    if type(acknowledged) is not bool:
+        raise InputError('확인 값이 올바르지 않습니다.')
+    selection = rv.select_additions(data['report'], keep, acknowledge_missing=acknowledged)
+    return {**selection, 'model_requests': 0}
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     def __init__(self, port: int = 0):
@@ -276,7 +319,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         try:
             length = int(self.headers.get('Content-Length', '0'))
-            max_body = 1_000_000 if self.path in {'/api/reapply', '/api/disclose', '/api/export'} else 100_000
+            max_body = 1_000_000 if self.path in {'/api/reapply', '/api/disclose', '/api/export', '/api/revive/select'} else 100_000
             if not 0 < length <= max_body or self.headers.get('Transfer-Encoding'):
                 self.send(413, {'error': '요청이 너무 크거나 길이가 없습니다.'})
                 return
@@ -294,11 +337,13 @@ class Handler(BaseHTTPRequestHandler):
                 result = self.server.jobs.cancel(self.path.split('/')[3])
                 self.send(200 if result else 404, result or {'error': '작업이 없습니다.'})
                 return
-            if self.path in {'/api/reapply', '/api/disclose', '/api/export'}:
+            if self.path in {'/api/reapply', '/api/disclose', '/api/export', '/api/revive/select'}:
                 if not self.server.processing.acquire(blocking=False):
                     raise BusyError('다른 작업이 진행 중입니다.')
                 try:
-                    if self.path == '/api/reapply':
+                    if self.path == '/api/revive/select':
+                        self.send(200, revive_select(data))
+                    elif self.path == '/api/reapply':
                         allowed = {'text', 'plan', 'selected', 'mode', 'persona', 'style', 'terms', 'backend', 'model'}
                         if set(data) - allowed or not isinstance(data.get('text'), str):
                             raise InputError('요청 형식이 올바르지 않습니다.')
@@ -367,6 +412,9 @@ class Handler(BaseHTTPRequestHandler):
                     if data.get('candidate'):
                         checked_text(data['candidate'])
                     task = partial(style_job, data)
+                elif action == 'revive':
+                    validate_revive_request(data)
+                    task = partial(revive_job, data)
                 else:
                     raise InputError('허용하지 않는 작업입니다.')
                 self.send(202, self.server.jobs.start(task))

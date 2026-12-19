@@ -59,6 +59,30 @@ python rewrite.py apply input.txt --proposals proposals.json --persona proofread
 python rewrite.py apply input.txt --proposals proposals.json --persona proofreader --select 1,3 --summary -o edited.txt
 ```
 
+## 살리기(revive) — 첫 단계
+
+다듬기와 다른 기능입니다. 글 전체를 다시 쓰고, 원문에 없는 내용(덧붙임)을 따로 표시합니다. 덧붙임은 `revive-select`로 고르기 전에는 확정되지 않습니다. 다듬기 명령(`rewrite`·`apply` 등)과 그 옵션·스키마는 바뀌지 않았습니다. [설계](REVIVE-DESIGN.md)
+
+```sh
+# 분해 → 다시 쓰기 → 핵심 대조 (모델 호출 3회). -o는 덧붙임을 ⟦+N⟧…⟦/+N⟧로 표시한 검토본
+python rewrite.py revive draft.txt --source ai --genre essay --backend claude --allow-model -o review.txt --report revive.json
+# 핵심 목록을 먼저 보고 고치기
+python rewrite.py revive draft.txt --source ai --genre essay --backend claude --allow-model --stage decompose -o core.json
+python rewrite.py revive draft.txt --source ai --genre essay --backend claude --allow-model --core core.json -o review.txt --report revive.json
+# 덧붙임 고르기(모델 호출 없음): 번호, none, default(글 종류 기본값), all
+python rewrite.py revive-select revive.json --keep-additions 2 -o final.txt --final-report final.json
+```
+
+- `--source ai|human`은 필수입니다. 자동 판별은 하지 않습니다. `ai`는 소설가 목소리(임시 이름 박훈, `revive.VOICE`에서 바꿈)를 쓰고, `human`은 필자 문체를 살립니다(`--voice`로 다른 글 샘플 추가 가능).
+- `--genre`: `blog`(자동 약하게), `essay`·`fiction`(자동 강하게). `notice`·`technical`·`academic`은 살리기를 하지 않고 모델도 부르지 않습니다(종료 코드 2, 다듬기 안내). `--strength off`도 같습니다.
+- 덧붙임 한도·분량 범위·리듬 목표는 설계 문서 §7의 미검증 초기값입니다. 결과에 `calibrated: false`로 남습니다.
+- 기본 선택: 소설만 덧붙임을 기본 선택합니다. 블로그·에세이는 기본 미선택입니다. 새 숫자·이름·인용·출처가 의심되는 덧붙임은 어느 글 종류에서도 기본 선택하지 않습니다.
+- 1인칭 경험 덧붙임(원문에 없는 필자 경험, 블로그·에세이): 후보로 낼 수 있지만 따로 표시하고 기본 선택하지 않습니다. 고를 때만 들어갑니다(2026-12-19 결정). 정책은 `revive.FIRST_PERSON_POLICY` 한 곳에 있습니다.
+- 핵심 대조: 숫자·인용·보호 용어는 엔진이 덧붙임을 뺀 결과에서 글자 그대로 확인합니다. 사건·인물·결말·주장은 별도 모델 호출로 대조하고, 엔진이 가리킨 조각의 핵심 낱말을 다시 봅니다. 결말·주장이 빠지면 상태가 `unconfirmable`(종료 코드 2)이고, `revive-select`에 `--acknowledge-missing`이 있어야 확정됩니다. `--check-backend`로 대조 모델을 다른 계열로 고를 수 있습니다.
+- 검수 JSON은 `revive-1.0`이며 다듬기 보고서와 섞이지 않습니다. `semantic_equivalence`는 항상 `not_established`입니다. `disclose`·`export`는 아직 살리기 보고서를 읽지 않습니다.
+- 화면(UI)은 아직 없습니다. 로컬 서버에는 `POST /api/jobs`의 `action=revive`와 모델 호출 없는 `POST /api/revive/select`만 있습니다.
+- `scripts/revive_compare.py`는 살리기 켬·끔·다듬기 결과의 리듬·번역투 지표와 핵심 보존 표를 만듭니다. 지표는 휴리스틱이며 AI 작성 확률이 아닙니다.
+
 ## Codex 스킬 설치
 
 ```sh
