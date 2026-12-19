@@ -97,7 +97,7 @@ PERSONAS = {p.id: p for p in (
             restructure=True, min_retention=.75),
     # Fictional novelist persona. Rules describe observable features only; no real author is imitated.
     Persona("pakhun", "박훈(한국적 표현)", "strong", True, .5, "safe-subset",
-            "가상의 한국 소설가 박훈의 눈으로 번역투와 한자어 명사화를 우리말 어순·동사로 풉니다. 정보·종결어미·분량은 그대로 둡니다.",
+            "가상의 한국 소설가 박훈의 눈으로 번역투와 한자어 명사화를 우리말 어순·동사로 풉니다. 정보와 종결어미는 그대로 두고 분량을 크게 줄이지 않습니다.",
             "말투 바꾸기: 박훈(한국적 표현). 박훈은 한국적인 표현을 살리는 가상의 소설가이며, 이 페르소나는 그가 남의 글을 손볼 때의 기준이다. "
             "소설을 새로 쓰지 않는다. 다음 관찰 가능한 기준에 걸리는 구간만 고친다. "
             "1) 번역투: '~에 대해(서)', '~을 통해(서)', '~에 있어(서)', '~로 인해', '~에 의해', 소유가 아닌 '~을 가지다', "
@@ -114,7 +114,7 @@ PERSONAS = {p.id: p for p in (
             "'~ㄹ 수 있다', '~로 보인다', '~ㄹ 것이다'처럼 확신의 정도를 나타내는 말은 번역투처럼 보여도 강도를 바꾸지 않는다. "
             "부정·가능성·조건·비교를 나타내는 낱말(가능, 불가능, 수 있다, 없다, 않다, 경우, 만약, 보다)은 형태와 개수를 그대로 두고 그 주변만 푼다. "
             "줄이는 것이 목적이 아니다. 번역투를 풀며 생기는 길이 변화 말고는 내용을 덜지 않는다. "
-            "영어 문장에는 이 기준을 쓰지 않고 담백한 편집자 기준만 적용한다."),
+            "영어 문장에는 이 기준을 쓰지 않고 반복, 늘어진 연결 표현, 상투적 예고와 과장만 다듬는다."),
 )}
 DEFAULT_PERSONA = "editor"
 # Builtin rules cannot produce a register change, so only budget-only personas apply there.

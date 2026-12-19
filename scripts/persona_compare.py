@@ -34,21 +34,24 @@ DISCLAIMER = ("휴리스틱 표현 지표입니다. AI 작성 확률, 사람다�
 
 # Each pattern is a lexical cue for a rule in the 박훈 persona guidance.
 SIGNALS = {
-    "translationese": r"에\s?대(?:해|한|하여)|(?:을|를)\s?통(?:해|하여|한)|에\s?있어|(?:으)?로\s?인(?:해|한|하여)"
+    "translationese": r"에\s?대(?:해|한|하여)|(?:을|를)\s?통(?:해|하여|한)|에\s?있어(?:서|(?=[\s,]))|(?:으)?로\s?인(?:해|한|하여)"
                       r"|에\s?의(?:해|한|하여)|(?:을|를)\s?(?:가지|갖)|것이\s?필요|중에\s?있|로서의",
     "nominal_predicate": r"(?:진행|실시|수행|시행)(?:하|했|합|되|됩|된|할|해)|이루어(?:지|졌|집|진)",
-    "jeok_suffix": r"[가-힣]{2,}적(?:인|으로|이고|이며|이다|입니다)",
-    "double_passive": r"되어지|되어진|지게\s?되|게\s?되었|게\s?됩니|게\s?된다",
+    "jeok_suffix": r"[가-힣]{2,}적(?=\s|인|으로|이고|이며|이다|입니다)",
+    "double_passive": r"되어지|되어진|지게\s?되",
+    # '~게 되다' (became to): often translationese, but also natural Korean, so it is counted apart.
+    "ge_doeda": r"(?<!지)게\s?(?:되었|되어|되고|됐|됩니|된다)",
     "pronoun": r"그녀",
     "abstract_filler": r"다양한|중요한 의미|측면|이러한|이와 같은",
 }
 SIGNAL_RE = {k: re.compile(v) for k, v in SIGNALS.items()}
-SENTENCE_RE = re.compile(r"[^.!?\n]+[.!?]+")
+SENTENCE_RE = re.compile(r"[^.!?\n]+(?:[.!?]+[\"'”’)\]」』]*|(?=\n)|$)")
 
 
 def sentences(text: str) -> list[str]:
-    # A dot directly followed by a letter or digit (3.14, hipass.co.kr) does not end a sentence.
-    joined = re.sub(r"\.(?=[0-9A-Za-z가-힣])", "\u2024", text)
+    # A dot between ASCII letters or digits (3.14, hipass.co.kr) does not end a sentence; a line
+    # without final punctuation still counts as one sentence.
+    joined = re.sub(r"(?<=[0-9A-Za-z])\.(?=[0-9A-Za-z])", "\u2024", text)
     return [s.strip() for s in SENTENCE_RE.findall(joined) if s.strip()]
 
 
@@ -97,13 +100,14 @@ def preservation(original: str, candidate: str) -> dict[str, Any]:
     return {"failures": failures, "length_ratio": round(len(candidate) / len(original), 3) if original else 0.0}
 
 
-def example_rows(folder: Path, variants: tuple[str, ...]) -> list[dict[str, Any]]:
+def example_rows(folder: Path, variants: tuple[str, ...], limit: int = 330) -> list[dict[str, Any]]:
     rows = []
     for source in sorted(folder.glob("*.txt")):
         if source.stem.count(".") or not source.stem:
             continue
         original = source.read_text(encoding="utf-8")
-        row: dict[str, Any] = {"id": source.stem, "original": signals(original), "variants": {}}
+        row: dict[str, Any] = {"id": source.stem, "original": signals(original),
+                               "original_window": signals(window(original, limit)), "variants": {}}
         for variant in variants:
             text_path = folder / f"{source.stem}.{variant}.txt"
             report_path = folder / f"{source.stem}.{variant}.json"
@@ -112,7 +116,8 @@ def example_rows(folder: Path, variants: tuple[str, ...]) -> list[dict[str, Any]
             text = text_path.read_text(encoding="utf-8")
             report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else {}
             row["variants"][variant] = {
-                "signals": signals(text), **preservation(original, text),
+                "signals": signals(text), "signals_window": signals(window(text, limit)),
+                **preservation(original, text),
                 "status": report.get("status"), "applied": len(report.get("applied_edits", [])),
                 "rejected": len(report.get("rejected_edits", [])),
                 "rejected_reasons": [e.get("reason") for e in report.get("rejected_edits", [])],
@@ -150,6 +155,11 @@ def human_rows(path: Path, limit: int) -> list[dict[str, Any]]:
     return rows
 
 
+def cell(value: Any) -> str:
+    """Markdown table cell: a '|' in a title or genre must not split the column."""
+    return str(value).replace("|", "\\|").replace("\n", " ")
+
+
 def mean_of(values: list[float]) -> float:
     return round(statistics.mean(values), 2) if values else 0.0
 
@@ -162,7 +172,7 @@ def rhythm_table(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
     out = ["| 집단 | 글 수 | 번역투/1000자 | 명사화 서술/1000자 | " + " | ".join(label for _, label in RHYTHM) + " |",
            "| --- " * (4 + len(RHYTHM)) + "|"]
     for name, items in groups.items():
-        out.append(f"| {name} | {len(items)} | {mean_of([s['per_1000_chars']['translationese'] for s in items])} | "
+        out.append(f"| {cell(name)} | {len(items)} | {mean_of([s['per_1000_chars']['translationese'] for s in items])} | "
                    f"{mean_of([s['per_1000_chars']['nominal_predicate'] for s in items])} | "
                    + " | ".join(str(mean_of([s[key] for s in items])) for key, _ in RHYTHM) + " |")
     return out
@@ -172,25 +182,25 @@ def human_markdown(rows: list[dict[str, Any]], human: list[dict[str, Any]], vari
     out = ["", "## 외부 사람 글과 비교", "",
            "원문은 저장소 밖에만 두었습니다. 아래에는 지표, 발췌문 SHA-256, 출처만 남깁니다.", "",
            "### 전체 발췌(약 1,000자)", ""]
-    groups: dict[str, list[dict[str, Any]]] = {"예시 원문(AI)": [r["original"] for r in rows]}
-    for variant in variants:
-        groups[f"예시 {variant}"] = [r["variants"][variant]["signals"] for r in rows if variant in r["variants"]]
-    by_genre: dict[str, list[dict[str, Any]]] = {}
-    for item in human:
-        by_genre.setdefault(f"사람 {item['genre']}", []).append(item)
-    full = dict(groups, **{k: [i["signals"] for i in v] for k, v in by_genre.items()},
-                **{"사람 전체": [i["signals"] for i in human]})
-    out += rhythm_table(full)
-    out += ["", f"### 길이를 맞춘 비교(앞쪽 문장을 공백 제외 {limit}자 이상까지)", ""]
-    windowed = dict(groups, **{k: [i["signals_window"] for i in v] for k, v in by_genre.items()},
-                    **{"사람 전체": [i["signals_window"] for i in human]})
-    out += rhythm_table(windowed)
+    def grouped(key: str, original_key: str) -> dict[str, list[dict[str, Any]]]:
+        # Genre groups are written as "사람(genre)" so no genre value can collide with "사람 합계".
+        groups: dict[str, list[dict[str, Any]]] = {"예시 원문(AI)": [r[original_key] for r in rows]}
+        for variant in variants:
+            groups[f"예시 {variant}"] = [r["variants"][variant][key] for r in rows if variant in r["variants"]]
+        for item in human:
+            groups.setdefault(f"사람({item['genre']})", []).append(item[key])
+        groups["사람 합계"] = [item[key] for item in human]
+        return groups
+
+    out += rhythm_table(grouped("signals", "original"))
+    out += ["", f"### 길이를 맞춘 비교(모든 글을 앞쪽 문장부터 공백 제외 {limit}자 이상까지)", ""]
+    out += rhythm_table(grouped("signals_window", "original_window"))
     out += ["", "### 글별 지표(전체 발췌)", "",
             "| id | 갈래 | 공백 제외 글자 | 문장 수 | 번역투/1000자 | 문장 길이 평균 | 문장 길이 CV | 이웃 변화 | SHA-256(앞 12자) |",
             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for item in human:
         s = item["signals"]
-        out.append(f"| {item['id']} | {item['genre']} | {s['chars_no_space']} | {s['sentences']} | "
+        out.append(f"| {cell(item['id'])} | {cell(item['genre'])} | {s['chars_no_space']} | {s['sentences']} | "
                    f"{s['per_1000_chars']['translationese']} | {s['sentence_len_mean']} | {s['sentence_len_cv']} | "
                    f"{s['adjacent_change']} | {item['sha256'][:12]} |")
     out += ["", "### 출처", ""]
@@ -220,7 +230,7 @@ def markdown(rows: list[dict[str, Any]], corpus: list[dict[str, Any]], variants:
     for item in corpus:
         groups.setdefault(f"코퍼스 {item['group']}", []).append(item["signals"])
     for name, items in groups.items():
-        out.append(f"| {name} | {len(items)} | {mean_of([s['expression_total_per_1000'] for s in items])} | "
+        out.append(f"| {cell(name)} | {len(items)} | {mean_of([s['expression_total_per_1000'] for s in items])} | "
                    f"{mean_of([s['per_1000_chars']['translationese'] for s in items])} | "
                    f"{mean_of([s['per_1000_chars']['nominal_predicate'] for s in items])} | "
                    f"{mean_of([s['sentence_len_mean'] for s in items])} | {mean_of([s['sentence_len_cv'] for s in items])} | "
@@ -235,7 +245,7 @@ def markdown(rows: list[dict[str, Any]], corpus: list[dict[str, Any]], variants:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").strip().split("\n")[0])
     parser.add_argument("--examples", type=Path, default=ROOT / "examples/pakhun")
     parser.add_argument("--corpus", type=Path, default=ROOT / "data/corpus.jsonl")
     parser.add_argument("--variants", default="off,offss,onv1,on", help="쉼표로 구분한 변형 접미사")
@@ -244,8 +254,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--window", type=int, default=330, help="길이를 맞춘 비교의 공백 제외 글자 수")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
-    variants = tuple(v for v in args.variants.split(",") if v)
-    rows = example_rows(args.examples, variants)
+    variants = tuple(v.strip() for v in args.variants.split(",") if v.strip())
+    rows = example_rows(args.examples, variants, args.window)
     corpus = corpus_rows(args.corpus)
     human = human_rows(args.human_texts, args.window) if args.human_texts else []
     args.out.mkdir(parents=True, exist_ok=True)

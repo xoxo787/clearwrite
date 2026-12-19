@@ -41,7 +41,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual((persona.intensity, persona.max_change, persona.policy), ('strong', .5, 'safe-subset'))
         self.assertEqual(resolve_style(persona).id, 'keep')
         self.assertFalse(persona.restructure)
-        # The default 0.85 length floor applies: this persona must not shorten text.
+        # The default 0.85 length floor applies: the document may not shrink below 85% of its length.
         self.assertEqual(gate_options(persona)['min_retention'], .85)
         self.assertTrue(gate_options(persona)['local_compression'])
 
@@ -110,10 +110,16 @@ class ApplyTests(unittest.TestCase):
         self.assertIn('6시간', report['text'])
         self.assertIn('늦어질 수 있습니다', report['text'])
         self.assertEqual(report['persona']['id'], 'pakhun')
+        written = (self.root / 'out.txt').read_text(encoding='utf-8')
+        self.assertEqual(written, report['text'])
+        self.assertIn(GOOD['replacement'], written)
+        self.assertNotIn(GOOD['original'], written)
 
     def test_builtin_backend_rejects_the_persona(self):
-        with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+        error = io.StringIO()
+        with contextlib.redirect_stderr(error), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(['rewrite', str(self.source), '--persona', 'pakhun']), 3)
+        self.assertIn('builtin 규칙은 페르소나 말투나 문법 스타일을 적용하지 못합니다', error.getvalue())
 
 
 class SignalTests(unittest.TestCase):
@@ -127,6 +133,22 @@ class SignalTests(unittest.TestCase):
 
     def test_sentence_split_keeps_decimals(self):
         self.assertEqual(PC.signals('값은 3.14입니다. 다음 값은 2.5입니다.')['sentences'], 2)
+
+    def test_location_and_plain_suffix_cases(self):
+        self.assertEqual(PC.signals('열쇠는 책상에 있어요.')['counts']['translationese'], 0)
+        self.assertEqual(PC.signals('이 업무에 있어서 기준이 있다. 이 업무에 있어 중요하다.')['counts']['translationese'], 2)
+        self.assertEqual(PC.signals('정치적 판단과 정치적인 판단.')['counts']['jeok_suffix'], 2)
+
+    def test_ge_doeda_is_counted_apart_from_double_passive(self):
+        counts = PC.signals('친구를 만나게 되었다. 문이 열리게 됩니다. 글이 쓰여지게 되었다. 일이 되어진다.')['counts']
+        self.assertEqual(counts['ge_doeda'], 2)
+        self.assertEqual(counts['double_passive'], 2)
+
+    def test_unterminated_and_unspaced_sentences(self):
+        self.assertEqual(PC.signals('오늘은 맑다')['sentences'], 1)
+        self.assertEqual(PC.window('오늘은 맑다', 3), '오늘은 맑다')
+        self.assertEqual(PC.signals('완료했다.다시 시작했다.')['sentences'], 2)
+        self.assertEqual(PC.signals('"뭐 어디 빈자리가 있어야지."\n그는 웃었다.')['sentences'], 2)
 
     def test_sentence_split_keeps_urls(self):
         self.assertEqual(PC.signals('누리집(hipass.co.kr)에서 신청한다. 그다음 기다린다.')['sentences'], 2)
@@ -159,8 +181,10 @@ class SignalTests(unittest.TestCase):
                 written = (root / 'out' / name).read_text(encoding='utf-8')
                 self.assertNotIn(secret, written)
                 self.assertIn('https://example.org/h1', written)
+                self.assertNotIn('저장소에 남으면', written)
             data = json.loads((root / 'out/persona_compare.json').read_text(encoding='utf-8'))
-            self.assertNotIn('text', data['human_external'][0])
+            self.assertEqual(set(data['human_external'][0]), {'id', 'genre', 'title', 'author', 'year', 'source_url',
+                                                              'license', 'group', 'sha256', 'signals', 'signals_window'})
             self.assertEqual(len(data['human_external'][0]['sha256']), 64)
 
     def test_preservation_reports_number_changes_without_budget_noise(self):
@@ -171,6 +195,29 @@ class SignalTests(unittest.TestCase):
     def test_disclaimer_rejects_probability_reading(self):
         self.assertIn('AI 작성 확률', PC.DISCLAIMER)
         self.assertIn('아닙니다', PC.DISCLAIMER)
+
+    def test_tables_survive_pipes_and_reserved_genre_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'ex').mkdir()
+            (root / 'ex/a.txt').write_text('긴 문장 하나다. ' * 60, encoding='utf-8')
+            (root / 'ex/a.on.txt').write_text('긴 문장 하나다. ' * 60, encoding='utf-8')
+            source = root / 'human.jsonl'
+            rows = [{'id': f'h{n}', 'genre': genre, 'title': 't', 'author': 'a', 'year': 1930,
+                     'source_url': 'https://example.org', 'license': 'PD', 'text': '짧다. 조금 더 긴 문장이다.'}
+                    for n, genre in enumerate(('전체', '합계', '소설|수필'))]
+            source.write_text(''.join(json.dumps(r, ensure_ascii=False) + '\n' for r in rows), encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(PC.main(['--examples', str(root / 'ex'), '--human-texts', str(source),
+                                          '--variants', ' on, ', '--window', '20', '--out', str(root / 'out')]), 0)
+            text = (root / 'out/persona_compare.md').read_text(encoding='utf-8')
+            self.assertIn('사람(소설\\|수필)', text)
+            self.assertIn('| 예시 on |', text)
+            data = json.loads((root / 'out/persona_compare.json').read_text(encoding='utf-8'))
+            example = data['examples'][0]
+            # The length-matched table windows the examples too, not only the human texts.
+            self.assertLess(example['original_window']['chars_no_space'], example['original']['chars_no_space'])
+            self.assertLess(example['variants']['on']['signals_window']['sentences'], example['variants']['on']['signals']['sentences'])
 
     def test_compare_writes_tables_from_example_folder(self):
         with tempfile.TemporaryDirectory() as folder:

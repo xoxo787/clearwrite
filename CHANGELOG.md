@@ -4,6 +4,7 @@
 
 - Added the optional `pakhun` persona (박훈, 한국적 표현): a fictional Korean novelist whose editing rules turn translationese (`~에 대해`, `~을 통해`, `~로 인해`, double passives) and nominalised Sino-Korean predicates (`진행하다`, `이루어지다`) into native Korean word order and verbs. It keeps sentence endings, the default 85% length floor and every preservation gate, and is told to keep negation, possibility, condition and comparison words in the same form. Rules describe observable features only; no real author is named or quoted. Existing personas, defaults, CLI options and the proposal schema are unchanged.
 - Added `scripts/persona_compare.py`, which compares persona-off and persona-on rewrites with the human reference texts in `data/corpus.jsonl` using lexical expression counts and sentence-length rhythm. The counts are heuristics, not AI-authorship probabilities. Example inputs and one live Claude (sonnet) run per condition are in `examples/pakhun/`.
+- `scripts/persona_compare.py --human-texts` reads public-domain or openly licensed human texts kept outside the repository and records only rhythm and expression metrics, a SHA-256 of each excerpt and its source. A comparison with nine such texts (essays, fiction, an editorial and news) is in `reports/pakhun/`.
 
 ## 0.5.0 — 2026-12-18
 
