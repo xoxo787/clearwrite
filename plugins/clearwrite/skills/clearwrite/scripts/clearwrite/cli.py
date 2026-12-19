@@ -122,6 +122,32 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--final-report", help="선택 내역을 더한 검수 JSON 출력 파일")
     c.add_argument("--force", action="store_true", help="기존 출력만 교체")
 
+    def host_common(c: argparse.ArgumentParser) -> None:
+        c.add_argument("input", help="UTF-8 텍스트/Markdown 파일. - 는 표준입력")
+        c.add_argument("--source", choices=list(REVIVE_SOURCES), required=True,
+                       help=f"원문 종류(필수, 자동 판별 안 함): ai는 {REVIVE_VOICE['title']} 목소리, human은 필자 문체 증폭")
+        c.add_argument("--genre", choices=list(REVIVE_GENRES), required=True,
+                       help="글 종류. notice·technical·academic은 살리기를 하지 않고 다듬기를 안내")
+        c.add_argument("--strength", choices=list(REVIVE_STRENGTHS), default="auto",
+                       help="auto는 글 종류별 기본값(블로그 weak, 에세이·소설 strong)")
+        c.add_argument("--voice", help="사람 글일 때 필자의 다른 글 샘플 UTF-8 파일, 최대 3,000자")
+        c.add_argument("--term", action="append", default=[], help="보호할 고유명사/용어, 여러 번 지정 가능")
+        c.add_argument("--core", help="현재 모델이 쓴 핵심 목록 JSON")
+        c.add_argument("--draft", help="현재 모델이 쓴 다시 쓰기 JSON(조각 목록)")
+        c.add_argument("--force", action="store_true", help="기존 출력만 교체")
+
+    c = sub.add_parser("revive-prepare",
+                       help="스킬용 살리기: 현재 모델이 할 다음 단계 작업 JSON을 출력. 모델 호출 없음")
+    host_common(c)
+    c.add_argument("-o", "--output", help="작업 JSON 출력 파일. 비우면 표준출력")
+
+    c = sub.add_parser("revive-check",
+                       help="스킬용 살리기: 현재 모델이 쓴 단계 결과를 검사해 검수 JSON(revive-1.0)을 만듦. 모델 호출 없음")
+    host_common(c)
+    c.add_argument("--check", help="현재 모델이 쓴 핵심 대조 JSON. 없으면 사건·주장은 확인 필요로 남음")
+    c.add_argument("-o", "--output", help="검토본(덧붙임을 ⟦+N⟧…⟦/+N⟧로 표시) 출력 파일")
+    c.add_argument("--report", help="살리기 검수 JSON(revive-1.0) 출력 파일. revive-select의 입력")
+
     c = sub.add_parser("serve", help="127.0.0.1에서 글 붙여넣기 화면 실행")
     c.add_argument("--port", type=int, default=0, help="0은 사용 가능한 포트 자동 선택")
     c.add_argument("--open", action="store_true", dest="open_browser")
@@ -200,6 +226,44 @@ def doctor() -> dict[str, Any]:
             "codex_on_path": bool(shutil.which("codex")), "ollama_on_path": bool(shutil.which("ollama")),
             "claude_on_path": bool(shutil.which("claude")),
             "live_inference_tested_by_doctor": False, "network_requests": 0}
+
+
+def run_revive_host(args: argparse.Namespace) -> int:
+    """Skill path: build the next task or check the session model's stages. Never calls a model."""
+    from . import revive as rv
+    inputs = (args.input,) + tuple(x for x in (args.voice, args.core, args.draft, getattr(args, "check", None)) if x)
+    outputs = [x for x in (args.output, getattr(args, "report", None)) if x]
+    if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+        raise InputError("결과 파일과 검수 파일에는 서로 다른 경로를 사용하세요.")
+    for path in outputs:
+        ensure_destination(path, force=args.force, inputs=inputs)
+    terms = tuple(args.term)
+    if len(terms) > 100 or any(not t or len(t) > 500 for t in terms):
+        raise InputError("보호 용어는 각 1~500자, 최대 100개여야 합니다.")
+    try:
+        rv.resolve_settings(args.source, args.genre, args.strength)
+    except rv.ReviveBlocked as exc:
+        print(f"clearwrite: {exc}", file=sys.stderr)
+        return 2
+    text = read_text(args.input)
+    voice = read_text(args.voice, max_chars=3000) if args.voice else ""
+    core = read_json(args.core) if args.core else None
+    draft = read_json(args.draft) if args.draft else None
+    common = dict(source=args.source, genre=args.genre, strength=args.strength, terms=terms, voice=voice)
+    if args.command == "revive-prepare":
+        task = rv.host_task(text, core=core, draft=draft, **common)
+        emit(task, args.output, args.force, inputs)
+        print(f'살리기 {task["stage"]} 단계 작업입니다. {task["next"]} 모델 호출 0회.', file=sys.stderr)
+        return 0
+    if core is None or draft is None:
+        raise InputError("revive-check에는 --core와 --draft가 필요합니다.")
+    check = read_json(args.check) if args.check else None
+    report = rv.host_report(text, core=core, draft=draft, check=check, **common)
+    if args.report:
+        write_text(args.report, dumps(report), force=args.force, inputs=inputs)
+    emit(report["review_text"], args.output, args.force, inputs)
+    print("\n".join(rv.summary_lines(report)), file=sys.stderr)
+    return 2 if report["status"] == "unconfirmable" else 0
 
 
 def run_revive(args: argparse.Namespace) -> int:
@@ -296,6 +360,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command in {"revive", "revive-select"}:
             return run_revive(args)
+        if args.command in {"revive-prepare", "revive-check"}:
+            return run_revive_host(args)
         inputs = (args.input,)
         if args.command == "verify":
             inputs += (args.candidate,)

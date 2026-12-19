@@ -71,6 +71,11 @@ python rewrite.py revive draft.txt --source ai --genre essay --backend claude --
 python rewrite.py revive draft.txt --source ai --genre essay --backend claude --allow-model --core core.json -o review.txt --report revive.json
 # 덧붙임 고르기(모델 호출 없음): 번호, none, default(글 종류 기본값), all
 python rewrite.py revive-select revive.json --keep-additions 2 -o final.txt --final-report final.json
+# 스킬 경로: 현재 세션 모델이 단계별 JSON을 쓰고 엔진은 작업 생성과 검사만 (모델 호출 없음)
+python rewrite.py revive-prepare draft.txt --source ai --genre essay                      # → core.json 작성
+python rewrite.py revive-prepare draft.txt --source ai --genre essay --core core.json     # → draft.json 작성
+python rewrite.py revive-prepare draft.txt --source ai --genre essay --core core.json --draft draft.json  # → check.json 작성
+python rewrite.py revive-check draft.txt --source ai --genre essay --core core.json --draft draft.json --check check.json --report revive.json -o review.txt
 ```
 
 - `--source ai|human`은 필수입니다. 자동 판별은 하지 않습니다. `ai`는 소설가 동동의 목소리(`revive.VOICE`, 서술은 짧게·속말과 논평은 길게 번갈아 쓰는 리듬 규칙 포함)를 쓰고, `human`은 필자 문체를 살립니다(`--voice`로 다른 글 샘플 추가 가능).
@@ -81,7 +86,8 @@ python rewrite.py revive-select revive.json --keep-additions 2 -o final.txt --fi
 - 1인칭 경험 덧붙임(원문에 없는 필자 경험, 블로그·에세이): 후보로 낼 수 있지만 따로 표시하고 기본 선택하지 않습니다. 고를 때만 들어갑니다(2026-12-19 결정). 정책은 `revive.FIRST_PERSON_POLICY` 한 곳에 있습니다.
 - 핵심 대조: 숫자·인용·보호 용어는 엔진이 덧붙임을 뺀 결과에서 글자 그대로 확인합니다. 사건·인물·결말·주장은 별도 모델 호출로 대조하고, 엔진이 가리킨 조각의 핵심 낱말을 다시 봅니다. 결말·주장이 빠지면 상태가 `unconfirmable`(종료 코드 2)이고, `revive-select`에 `--acknowledge-missing`이 있어야 확정됩니다. `--check-backend`로 대조 모델을 다른 계열로 고를 수 있습니다.
 - 검수 JSON은 `revive-1.0`이며 다듬기 보고서와 섞이지 않습니다. `semantic_equivalence`는 항상 `not_established`입니다. `disclose`·`export`는 아직 살리기 보고서를 읽지 않습니다.
-- 화면(UI)은 아직 없습니다. 로컬 서버에는 `POST /api/jobs`의 `action=revive`와 모델 호출 없는 `POST /api/revive/select`만 있습니다.
+- 화면(`serve`): 위쪽 [기능]에서 [다듬기]와 [살리기]를 고릅니다. 살리기에서는 글 종류(공지·블로그·에세이·소설·기술·학술)와 원문 종류를 고르고, 공지·기술·학술은 이유를 보여 주며 [살리기] 버튼을 막습니다. 결과에서는 덧붙임을 하나씩 넣거나 빼고(모델 호출 없음), 핵심 보존·분량·문장 길이 CV를 함께 봅니다. [예시 체험]은 저장된 살리기 결과 한 편을 보여 주며 모델 요청이 없습니다. API: `POST /api/jobs`의 `action=revive`(결과에 글 종류 기본 선택 `selection`을 붙임), `POST /api/revive/select`(모델 호출 없음, 고른 글의 `length_ratio`·`metrics` 포함), `GET /api/revive/example`.
+- 스킬용 단계 명령(모델 호출 없음): `revive-prepare`는 현재 세션 모델이 할 다음 작업(핵심 뽑기 → 다시 쓰기 → 핵심 대조) JSON을 내고, `revive-check`는 모델이 쓴 단계 결과를 검사해 같은 `revive-1.0` 검수 JSON을 만듭니다. 같은 모델 출력이면 `revive`와 결과가 같습니다. 대조도 같은 세션 모델이 하므로 결과에 자기 검사 경고가 붙습니다.
 - `scripts/revive_compare.py`는 살리기 켬·끔·다듬기 결과의 리듬·번역투 지표와 핵심 보존 표를 만듭니다. 지표는 휴리스틱이며 AI 작성 확률이 아닙니다.
 
 ## Codex 스킬 설치

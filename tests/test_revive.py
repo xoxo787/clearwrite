@@ -543,6 +543,143 @@ class APITests(unittest.TestCase):
         self.assertNotIn('손끝', body['text'])
 
 
+class HostPathTests(unittest.TestCase):
+    """Skill path: the session model writes each stage; the engine never calls a model."""
+
+    def setUp(self):
+        patcher = mock.patch.object(rv, '_call', side_effect=AssertionError('no model call on the host path'))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_stages_follow_the_inputs(self):
+        first = rv.host_task(SOURCE, source='ai', genre='essay')
+        self.assertEqual((first['stage'], first['task']['task'], first['model_requests']), ('decompose', 'revive_decompose', 0))
+        second = rv.host_task(SOURCE, source='ai', genre='essay', core=DECOMPOSED)
+        self.assertEqual(second['task']['task'], 'revive_rewrite')
+        self.assertIn(rv.BODY_RHYTHM_RULE['strong'], second['task']['instruction'])
+        self.assertTrue(any('근거 인용' in w for w in second['warnings']))
+        third = rv.host_task(SOURCE, source='ai', genre='essay', core=DECOMPOSED, draft=GOOD_DRAFT)
+        self.assertEqual(third['task']['task'], 'revive_core_check')
+        self.assertNotIn('reason', json.dumps(third['task']['result_segments'], ensure_ascii=False))
+        with self.assertRaises(InputError):
+            rv.host_task(SOURCE, source='ai', genre='essay', draft=GOOD_DRAFT)
+        with self.assertRaises(rv.ReviveBlocked):
+            rv.host_task(SOURCE, source='ai', genre='academic')
+
+    def test_report_matches_the_cli_model_path(self):
+        host = rv.host_report(SOURCE, source='ai', genre='fiction', core=DECOMPOSED, draft=GOOD_DRAFT, check=GOOD_CHECK)
+        with mock.patch.object(rv, '_call', side_effect=fake_call):
+            cli_report = rv.revive(SOURCE, source='ai', genre='fiction', backend='claude', allow_model=True)
+        for key in ('base_text', 'result_text', 'core_check', 'additions', 'default_selected_additions', 'metrics'):
+            self.assertEqual(host[key], cli_report[key], key)
+        self.assertEqual((host['backend'], host['model_requests']), ('host', 0))
+        self.assertIn(rv.HOST_SELF_CHECK, host['warnings'])
+        self.assertEqual(rv.select_additions(host, 'none')['text'], host['base_text'])
+
+    def test_report_without_check_leaves_events_for_review(self):
+        report = rv.host_report(SOURCE, source='ai', genre='essay', core=DECOMPOSED, draft=GOOD_DRAFT)
+        self.assertGreater(report['core_check']['summary']['needs_review'], 0)
+        self.assertNotIn(rv.HOST_SELF_CHECK, report['warnings'])
+        with self.assertRaises(InputError):
+            rv.host_report(SOURCE, source='ai', genre='essay', core=DECOMPOSED, draft=GOOD_DRAFT, check=[1])
+
+    def test_cli_prepare_check_select(self):
+        out_err = io.StringIO
+        def call(argv):
+            out, err = out_err(), out_err()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = cli.main(argv)
+            return code, out.getvalue(), err.getvalue()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'in.txt').write_text(SOURCE, encoding='utf-8')
+            for name, value in (('core.json', DECOMPOSED), ('draft.json', GOOD_DRAFT), ('check.json', GOOD_CHECK)):
+                (root / name).write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
+            base = [str(root / 'in.txt'), '--source', 'ai', '--genre', 'fiction']
+            code, out, err = call(['revive-prepare', *base])
+            self.assertEqual((code, json.loads(out)['stage']), (0, 'decompose'), err)
+            self.assertIn('모델 호출 0회', err)
+            code, out, _ = call(['revive-prepare', *base, '--core', str(root / 'core.json'),
+                                 '--draft', str(root / 'draft.json')])
+            self.assertEqual(json.loads(out)['stage'], 'check')
+            code, _, err = call(['revive-check', *base, '--core', str(root / 'core.json'), '--draft',
+                                 str(root / 'draft.json'), '--check', str(root / 'check.json'),
+                                 '--report', str(root / 'revive.json'), '-o', str(root / 'review.txt')])
+            self.assertEqual(code, 0, err)
+            self.assertIn('⟦+1⟧', (root / 'review.txt').read_text(encoding='utf-8'))
+            code, _, err = call(['revive-select', str(root / 'revive.json'), '--keep-additions', 'none',
+                                 '-o', str(root / 'final.txt')])
+            self.assertEqual(code, 0, err)
+            self.assertNotIn('손끝', (root / 'final.txt').read_text(encoding='utf-8'))
+            code, _, err = call(['revive-prepare', str(root / 'in.txt'), '--source', 'ai', '--genre', 'technical'])
+            self.assertEqual(code, 2)
+            self.assertIn('다듬기', err)
+            code, _, err = call(['revive-check', *base, '--core', str(root / 'core.json')])
+            self.assertEqual(code, 3)   # input error: the draft is missing
+            self.assertIn('--draft', err)
+
+
+class ScreenTests(unittest.TestCase):
+    """The local screen offers polish and revive as two features and picks additions one by one."""
+
+    def test_page_offers_both_features_and_every_genre(self):
+        from clearwrite.ui import PAGE
+        for marker in ('name="feature" value="polish"', 'name="feature" value="revive"', 'id="revive-genre"',
+                       'id="revive-source"', 'id="revive-panel"', rv.VOICE['title'], 'value="woorimal"'):
+            self.assertIn(marker, PAGE)
+        for gid, genre in rv.GENRES.items():
+            self.assertIn(f'value="{gid}" data-blocked="', PAGE)
+            if genre.auto == 'blocked':
+                self.assertIn(genre.blocked_reason[:20], PAGE)
+        self.assertNotIn('__GENRE_OPTIONS__', PAGE)
+        self.assertNotIn('__SOURCE_OPTIONS__', PAGE)
+        script = (ROOT / 'src/clearwrite/web/app.js').read_text(encoding='utf-8')
+        for call in ("api('/api/revive/select'", "api('/api/revive/example')", "action:'revive'"):
+            self.assertIn(call, script)
+        self.assertNotIn('innerHTML', script)
+
+    def test_example_is_a_saved_run_with_default_selection(self):
+        from clearwrite.ui import revive_demo
+        report = revive_demo()
+        self.assertTrue(report['demonstration'])
+        self.assertEqual(report['model_requests'], 0)
+        self.assertEqual(report['settings']['genre'], 'blog')
+        self.assertEqual(report['selection']['selected_additions'], [])   # blog: nothing preselected
+        self.assertEqual(report['selection']['text'], report['base_text'])
+        self.assertEqual(report['settings']['voice'], rv.VOICE['id'])
+        self.assertTrue(report['additions'])
+
+    def test_job_result_carries_the_default_selection(self):
+        from clearwrite.ui import revive_job
+        data = {'action': 'revive', 'text': SOURCE, 'source': 'ai', 'genre': 'fiction', 'backend': 'claude',
+                'allow_model': True}
+        with mock.patch.object(rv, '_call', side_effect=fake_call):
+            report = revive_job(data, threading.Event())
+        self.assertEqual(report['selection']['selected_additions'], report['default_selected_additions'])
+        self.assertIn('length_ratio', report['selection'])
+        missing = {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': [1], 'note': ''},
+                             {'id': 'K2', 'verdict': 'missing', 'segments': [], 'note': ''}]}
+        with mock.patch.object(rv, '_call', side_effect=lambda task, schema, **_: FakeModel(check=missing)(
+                None, json.dumps(task, ensure_ascii=False), None, None, None, None, schema)):
+            report = revive_job(data, threading.Event())
+        self.assertEqual(report['status'], 'unconfirmable')
+        self.assertIsNone(report['selection'])
+
+
+class SkillReviveTextTests(unittest.TestCase):
+    def test_skill_routes_requests_and_documents_the_host_path(self):
+        text = (ROOT / 'skills/clearwrite/SKILL.md').read_text(encoding='utf-8')
+        route = text.split('## 요청 구분: 검토와 윤문', 1)[1].split('\n## ', 1)[0]
+        for phrase in ('"살려 줘"', '윤문(다듬기)으로 처리한다', '`woorimal`', '"번역투 풀어 줘"'):
+            self.assertIn(phrase, route)
+        revive = text.split('## 살리기: 다시 쓰기와 고른 덧붙임', 1)[1].split('\n## ', 1)[0]
+        for phrase in ('revive-prepare', 'revive-check', 'revive-select', '--acknowledge-missing',
+                       '자동으로 판별하지 않는다', '고르기 전에는 결과에 넣지 않는다', '1인칭 경험'):
+            self.assertIn(phrase, revive)
+        self.assertNotIn('--backend', revive)   # the skill never nests a model CLI
+        self.assertNotIn('--allow-model', revive)
+
+
 class RepeatAnalysisTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

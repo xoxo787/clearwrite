@@ -13,7 +13,7 @@ from socketserver import TCPServer
 from typing import Any
 from . import __version__
 from .comparison import comparison
-from .core import InputError, MODES, analyze, apply_plan, checked_text, make_plan, resolve_proposals, text_hash
+from .core import InputError, MODES, analyze, apply_plan, checked_text, make_plan, resolve_proposals, text_hash, visible_length
 from .disclosure import PRESETS as DISCLOSURE_PRESETS, build_disclosure
 from .export import export_docx_tracked, export_html_proof
 from .io import strict_json
@@ -43,6 +43,23 @@ def disclosure_options() -> str:
         f'<option value="{p["id"]}">{html.escape(p["label"])}</option>'
         for p in DISCLOSURE_PRESETS.values())
 
+STRENGTH_LABELS = {'weak': '약하게', 'strong': '강하게', 'blocked': '살리기 안 함'}
+GENRE_ORDER = ('notice', 'blog', 'essay', 'fiction', 'technical', 'academic')
+
+def revive_genre_options() -> str:
+    # Blocked genres stay in the list so the screen can say why and point to polish instead.
+    out = []
+    for gid in GENRE_ORDER:
+        g = rv.GENRES[gid]
+        default = ' · 덧붙임 기본 선택' if g.default_selected else ''
+        out.append(f'<option value="{g.id}" data-blocked="{html.escape(g.blocked_reason)}" data-strength="{g.auto}"'
+                   f'{" selected" if g.id == "blog" else ""}>{html.escape(g.label)} · {STRENGTH_LABELS[g.auto]}{default}</option>')
+    return ''.join(out)
+
+def revive_source_options() -> str:
+    return (f'<option value="ai" selected>AI가 쓴 초안 · {html.escape(rv.VOICE["title"])} 목소리</option>'
+            '<option value="human">내가 쓴 글 · 필자 문체 증폭</option>')
+
 PAGE = (
     (WEB / 'index.html').read_text(encoding='utf-8')
     .replace('__STYLE__', (WEB / 'app.css').read_text(encoding='utf-8'))
@@ -51,6 +68,9 @@ PAGE = (
     .replace('__PERSONA_OPTIONS__', persona_options())
     .replace('__STYLE_OPTIONS__', style_options())
     .replace('__DISCLOSURE_OPTIONS__', disclosure_options())
+    .replace('__GENRE_OPTIONS__', revive_genre_options())
+    .replace('__SOURCE_OPTIONS__', revive_source_options())
+    .replace('__VOICE_TITLE__', html.escape(rv.VOICE['title']))
 )
 DEMO_TEXT = ('처음 도구를 사용하는 분들은 다음 절차를 참고하여 설정을 진행할 수 있습니다. '
              '설정을 시작하기 전에는 원본 파일을 별도로 보관해야 합니다.\n\n'
@@ -99,6 +119,28 @@ def demo() -> dict:
     result.update(comparison(DEMO_TEXT, result))
     result.update(backend='demo', model=None, mode='personal', terms=[], demonstration=True, source_text=DEMO_TEXT, model_requests=0)
     return result
+
+REVIVE_EXAMPLE = WEB / 'revive_example.json'
+
+def revive_demo() -> dict:
+    """A saved revive run (blog, recorded 2026-12-19 with Claude sonnet). Loading it sends nothing."""
+    report = with_selection(json.loads(REVIVE_EXAMPLE.read_text(encoding='utf-8')))
+    return {**report, 'demonstration': True, 'recorded_model_requests': report.get('model_requests'),
+            'model_requests': 0}
+
+def with_selection(report: dict) -> dict:
+    """Start from the genre's default selection. A report missing an ending or claim starts unselected
+    until the user confirms it on screen."""
+    if report.get('status') == 'unconfirmable':
+        return {**report, 'selection': None}
+    return {**report, **revive_view(report, report.get('default_selected_additions') or [])}
+
+def revive_view(report: dict, keep: Any, acknowledge_missing: bool = False) -> dict:
+    """Selection plus the length and rhythm of the chosen text, for the screen."""
+    selection = rv.select_additions(report, keep, acknowledge_missing=acknowledge_missing)
+    source = max(1, visible_length(report['source_text']))
+    return {'selection': {**selection, 'length_ratio': round(visible_length(selection['text']) / source, 3),
+                          'metrics': rv.signals(selection['text'])}}
 
 def rewrite_job(data: dict, cancel: threading.Event) -> dict:
     text = checked_text(data['text'])
@@ -204,13 +246,13 @@ def validate_revive_request(data: dict) -> None:
         raise InputError('핵심 목록은 JSON 객체여야 합니다.')
 
 def revive_job(data: dict, cancel: threading.Event) -> dict:
-    return rv.revive(checked_text(data['text']), source=data['source'], genre=data['genre'],
+    return with_selection(rv.revive(checked_text(data['text']), source=data['source'], genre=data['genre'],
                      strength=data.get('strength') or 'auto', backend=data['backend'],
                      check_backend=data.get('check_backend'), allow_model=True,
                      model=_optional_str(data.get('model'), '모델 이름', None),
                      check_model=_optional_str(data.get('check_model'), '대조 모델 이름', None),
                      terms=_parse_terms(data.get('terms')), voice=_parse_voice(data.get('voice')),
-                     core=data.get('core'), cancel=cancel)
+                     core=data.get('core'), cancel=cancel))
 
 def revive_select(data: dict) -> dict:
     """Re-assemble a revive result with the chosen additions locally, without any model call."""
@@ -222,8 +264,8 @@ def revive_select(data: dict) -> dict:
     acknowledged = data.get('acknowledge_missing', False)
     if type(acknowledged) is not bool:
         raise InputError('확인 값이 올바르지 않습니다.')
-    selection = rv.select_additions(data['report'], keep, acknowledge_missing=acknowledged)
-    return {**selection, 'model_requests': 0}
+    view = revive_view(data['report'], keep, acknowledged)['selection']
+    return {**view, 'model_requests': 0}
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
@@ -303,6 +345,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == '/api/connection':
             # Runs each CLI's own version and sign-in status commands; no prose or model request.
             self.send(200, connection_check())
+        elif self.path == '/api/revive/example':
+            self.send(200, revive_demo())
         elif self.path == '/api/example':
             self.send(200, demo())
         elif re.fullmatch(r'/api/jobs/[A-Za-z0-9_-]{24}', self.path):

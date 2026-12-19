@@ -37,4 +37,4 @@ license-files = ["LICENSE", "licenses/*.txt"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-clearwrite = ["web/*.html", "web/*.css", "web/*.js"]
+clearwrite = ["web/*.html", "web/*.css", "web/*.js", "web/*.json"]

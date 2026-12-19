@@ -233,6 +233,52 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:14px 4px 4px;
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 [hidden]{display:none!important}
 
+/* Feature switch: polish (다듬기) and revive (살리기) are two separate tools. */
+.feature-switch{display:flex;gap:0;margin:0;padding:0;border:0;align-self:flex-end}
+.feature-switch legend{padding:0;margin-bottom:7px;font-size:12px;font-weight:600;color:var(--muted)}
+.feature-switch label{position:relative;cursor:pointer}
+.feature-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.feature-switch span{display:flex;flex-direction:column;justify-content:center;min-height:44px;padding:6px 16px;border:1px solid var(--line-strong);
+  background:var(--sheet);font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
+.feature-switch label:first-of-type span{border-radius:8px 0 0 8px}
+.feature-switch label:last-of-type span{border-radius:0 8px 8px 0;border-left:0}
+.feature-switch small{font-size:11px;font-weight:500;color:var(--faint)}
+.feature-switch input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
+.feature-switch input:checked+span small{color:#dfe6ff}
+.feature-switch input:focus-visible+span{outline:2px solid var(--focus);outline-offset:2px}
+.feature-switch input:disabled+span{opacity:.6;cursor:not-allowed}
+.revive-summary.blocked{color:var(--danger)}
+.revive-summary.blocked strong{color:var(--danger)}
+
+/* Revive additions: picked ones are highlighted, unpicked ones stay visible but are not in the result. */
+.swatch.revive-on{background:#e3f4e8;box-shadow:inset 0 -2px 0 #2f8a4c}
+.swatch.revive-off{background:transparent;border:1px dashed var(--faint)}
+mark.revive-add{color:inherit;border-radius:3px;padding:2px 1px;cursor:pointer;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.revive-add:before{content:attr(data-label);margin-right:4px;padding:0 5px;border-radius:999px;font-family:var(--sans);font-size:10px;
+  font-weight:700;vertical-align:2px}
+mark.revive-add.on{background:#e3f4e8;box-shadow:inset 0 -2px 0 #2f8a4c}
+mark.revive-add.on:before{background:#2f8a4c;color:#fff}
+mark.revive-add.off{background:transparent;color:var(--faint);outline:1px dashed var(--line-strong);outline-offset:1px}
+mark.revive-add.off:before{background:var(--line);color:var(--muted)}
+.addition-item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.addition-item .change-to span{background:#e3f4e8}
+.addition-item.excluded .change-to span{text-decoration:none}
+.change-item.addition-item.excluded{opacity:.8}
+.addition-item.excluded .change-to span{background:transparent;color:var(--muted)}
+.addition-warning{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:var(--danger)}
+.aux-panel.revive-panel{border-left-color:#2f8a4c}
+.revive-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.revive-metric{display:flex;flex-direction:column;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.revive-metric span{font-size:12px;font-weight:600;color:var(--muted)}
+.revive-metric strong{font-size:15px;color:var(--ink)}
+.revive-metric small{font-size:11px;line-height:1.5;color:var(--faint)}
+.revive-metric.bad{border-color:#e2b3ac;background:#fdf3f1}
+.revive-metric.bad strong{color:var(--danger)}
+.revive-core{margin-top:12px;font-size:13px}
+.revive-core summary{cursor:pointer;font-weight:600;color:var(--accent);margin-bottom:8px}
+.revive-core small{display:block;font-size:12px;color:var(--faint)}
+.aux-badge.ok{background:#e3f4e8;color:#1f6b38}
+
 @media(min-width:1650px){.prose,textarea#input{height:540px}.changes-list{height:580px}}
 @media(max-width:1100px){
   .app-shell{padding-inline:24px}
@@ -272,6 +318,9 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:14px 4px 4px;
   .pane-head{padding-inline:16px}
   .prose,textarea#input{height:320px;padding:20px 18px;font-size:16px}
   .changes-list{display:block;max-height:420px}
+  .revive-metrics{grid-template-columns:1fr 1fr}
+  .feature-switch{flex-basis:100%}
+  .feature-switch label{flex:1}
   .change-item:nth-child(odd){border-right:0}
   .verification-strip{align-items:flex-start;font-size:11px}
   .verification-strip button{flex:none;padding-inline:6px;font-size:12px}

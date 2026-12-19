@@ -13,6 +13,7 @@ Rhythm targets are reported, never optimised in a loop. No detector is used.
 """
 from __future__ import annotations
 
+import copy
 import json
 import re
 import tempfile
@@ -693,6 +694,17 @@ def decompose(text: str, *, source: str, genre: str, strength: str = "auto", bac
     return core
 
 
+def _strip_addition_fields(raw_draft: Any) -> None:
+    """Addition metadata only belongs on added segments; drop it elsewhere before validation."""
+    if not isinstance(raw_draft, dict):
+        return
+    for seg in raw_draft.get("segments") or []:
+        if isinstance(seg, dict) and seg.get("origin") != "added":
+            seg.pop("addition_kind", None)
+            seg.pop("reason", None)
+            seg.pop("first_person_experience", None)
+
+
 def revive(text: str, *, source: str, genre: str, strength: str = "auto", backend: str,
            allow_model: bool = False, model: str | None = None, check_backend: str | None = None,
            check_model: str | None = None, terms: tuple[str, ...] = (), voice: str = "",
@@ -723,11 +735,7 @@ def revive(text: str, *, source: str, genre: str, strength: str = "auto", backen
     raw_draft = _call(rewrite_task(text, core, settings, voice_sample=voice, terms=terms), draft_schema(),
                       backend=backend, model=model, timeout=timeout, cancel=cancel, runner=runner)
     calls += 1
-    for seg in raw_draft.get("segments") or []:
-        if isinstance(seg, dict) and seg.get("origin") != "added":
-            seg.pop("addition_kind", None)
-            seg.pop("reason", None)
-            seg.pop("first_person_experience", None)
+    _strip_addition_fields(raw_draft)
     draft = validate_draft(text, raw_draft, core, voice_sample=voice, warnings=warnings,
                            collect_features=(source == "human"))
     model_check = None
@@ -793,6 +801,82 @@ def build_report(text: str, settings: dict[str, Any], core: dict[str, Any], draf
         "semantic_equivalence": "not_established", "authorship": "undetermined", "ai_probability": None,
         "disclaimer": DISCLAIMER,
     }
+
+
+# ---------------------------------------------------------------------------
+# Skill path: the current session model writes each stage, the engine builds tasks and checks.
+# Nothing here calls a model (docs/REVIVE-DESIGN.md §2, §14.4).
+
+HOST_SCHEMA = "revive-host-1.0"
+HOST_NEXT = {
+    "decompose": "task를 읽고 output_schema에 맞는 핵심 목록 JSON을 쓴 뒤 --core로 넘겨 다시 실행한다.",
+    "rewrite": "task를 읽고 output_schema에 맞는 다시 쓰기 JSON을 쓴 뒤 --core와 --draft로 넘겨 다시 실행한다.",
+    "check": "task를 읽고 output_schema에 맞는 대조 JSON을 쓴 뒤 revive-check에 --core, --draft, --check로 넘긴다.",
+}
+HOST_SELF_CHECK = ("다시 쓰기와 핵심 대조를 같은 세션 모델이 했습니다. 자기 검사라 순환이 생길 수 있습니다. "
+                   "결과의 핵심 대조는 독립 검증이 아닙니다.")
+
+
+def _host_inputs(text: str, source: str, genre: str, strength: str, voice: str) -> dict[str, Any]:
+    checked_text(text)
+    if voice:
+        checked_text(voice)
+    settings = resolve_settings(source, genre, strength)
+    if source == "ai" and voice:
+        raise InputError("--voice는 사람 글(--source human)의 필자 문체를 살릴 때만 씁니다.")
+    return settings
+
+
+def _host_stages(text: str, settings: dict[str, Any], *, terms: tuple[str, ...], voice: str, core: Any,
+                 draft: Any, warnings: list[str]) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    valid_core = validate_core(text, core, terms=terms, source=settings["source"], genre=settings["genre"],
+                               warnings=warnings)
+    if draft is None:
+        return valid_core, None
+    raw = copy.deepcopy(draft)
+    _strip_addition_fields(raw)
+    valid_draft = validate_draft(text, raw, valid_core, voice_sample=voice, warnings=warnings,
+                                 collect_features=(settings["source"] == "human"))
+    return valid_core, valid_draft
+
+
+def host_task(text: str, *, source: str, genre: str, strength: str = "auto", terms: tuple[str, ...] = (),
+              voice: str = "", core: Any = None, draft: Any = None) -> dict[str, Any]:
+    """Next task for the session model: decompose (no core), rewrite (core) or check (core and draft)."""
+    settings = _host_inputs(text, source, genre, strength, voice)
+    warnings: list[str] = []
+    if core is None:
+        if draft is not None:
+            raise InputError("--draft는 --core와 함께 써야 합니다.")
+        stage, task = "decompose", decompose_task(text, settings)
+    else:
+        valid_core, valid_draft = _host_stages(text, settings, terms=terms, voice=voice, core=core, draft=draft,
+                                               warnings=warnings)
+        if valid_draft is None:
+            stage, task = "rewrite", rewrite_task(text, valid_core, settings, voice_sample=voice, terms=terms)
+        else:
+            stage, task = "check", check_task(text, valid_core, valid_draft)
+    return {"schema_version": HOST_SCHEMA, "stage": stage, "settings": settings, "task": task,
+            "warnings": warnings, "next": HOST_NEXT[stage], "model_requests": 0}
+
+
+def host_report(text: str, *, source: str, genre: str, strength: str = "auto", terms: tuple[str, ...] = (),
+                voice: str = "", core: Any, draft: Any, check: Any = None) -> dict[str, Any]:
+    """Build a revive-1.0 report from stages the session model wrote. Same checks as revive()."""
+    settings = _host_inputs(text, source, genre, strength, voice)
+    if draft is None:
+        raise InputError("다시 쓰기 결과(--draft)가 필요합니다.")
+    if check is not None and (not isinstance(check, dict) or not isinstance(check.get("items"), list)):
+        raise InputError("대조 결과는 items 배열을 가진 JSON 객체여야 합니다.")
+    warnings: list[str] = []
+    valid_core, valid_draft = _host_stages(text, settings, terms=terms, voice=voice, core=core, draft=draft,
+                                           warnings=warnings)
+    report = build_report(text, settings, valid_core, valid_draft, check, warnings=warnings)
+    report.update(backend="host", model="current_session", check_backend="host", check_model="current_session",
+                  model_requests=0, core_origin="host", terms=list(terms), voice_sample_used=bool(voice))
+    if check is not None:
+        report["warnings"].append(HOST_SELF_CHECK)
+    return report
 
 
 # ---------------------------------------------------------------------------

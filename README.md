@@ -185,7 +185,7 @@ python rewrite.py detect input.txt --provider codex --candidate edited.txt --all
 # 학술 논문 모드 (LaTeX 수식·인용 및 시사/입증 등 주장 강도 헤징 보호)
 python rewrite.py rewrite paper.md --backend claude --allow-model --mode academic --persona proofreader -o edited.md --report report.json
 
-# 살리기(첫 단계, 화면 없음): 다시 쓰고 덧붙임은 표시만. revive-select로 골라야 확정
+# 살리기: 다시 쓰고 덧붙임은 표시만. revive-select로 골라야 확정 (화면에서는 [살리기]를 고르고 덧붙임을 하나씩 넣기)
 python rewrite.py revive draft.txt --source ai --genre essay --backend claude --allow-model -o review.txt --report revive.json
 python rewrite.py revive-select revive.json --keep-additions none -o final.txt
 
