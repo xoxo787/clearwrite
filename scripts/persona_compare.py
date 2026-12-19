@@ -8,10 +8,16 @@ probabilities, not a human-likeness score and not a quality proof.
 
 Usage:
   python scripts/persona_compare.py --examples examples/pakhun --out reports/pakhun
+  python scripts/persona_compare.py --out reports/pakhun --human-texts OUTSIDE_REPO/human_texts.jsonl
+
+--human-texts reads a JSONL kept outside the repository ({id, genre, title, author, year,
+source_url, license, text}). Outputs keep only metrics, a SHA-256 of the excerpt and the
+source fields; the text itself is never written.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import statistics
@@ -41,9 +47,20 @@ SENTENCE_RE = re.compile(r"[^.!?\n]+[.!?]+")
 
 
 def sentences(text: str) -> list[str]:
-    # Decimals such as 3.14 are not split because the class excludes only '.', and '3.' is followed by a digit.
-    joined = re.sub(r"(?<=\d)\.(?=\d)", "\u2024", text)
+    # A dot directly followed by a letter or digit (3.14, hipass.co.kr) does not end a sentence.
+    joined = re.sub(r"\.(?=[0-9A-Za-z가-힣])", "\u2024", text)
     return [s.strip() for s in SENTENCE_RE.findall(joined) if s.strip()]
+
+
+def window(text: str, limit: int) -> str:
+    """Leading whole sentences until at least `limit` non-space characters, to compare equal lengths."""
+    taken, size = [], 0
+    for sentence in sentences(text):
+        taken.append(sentence)
+        size += len(re.sub(r"\s+", "", sentence))
+        if size >= limit:
+            break
+    return " ".join(taken)
 
 
 def signals(text: str) -> dict[str, Any]:
@@ -65,6 +82,12 @@ def signals(text: str) -> dict[str, Any]:
         # Coefficient of variation: higher means more mixed short and long sentences.
         "sentence_len_cv": round(statistics.pstdev(lengths) / mean, 3) if len(lengths) > 1 and mean else 0.0,
         "top_ending_share": round(max(endings.count(e) for e in set(endings)) / len(endings), 3) if endings else 0.0,
+        # Rhythm: share of short (<=15) and long (>=60 non-space chars) sentences, and the mean
+        # change in length between neighbouring sentences relative to the mean length.
+        "short_share": round(sum(n <= 15 for n in lengths) / len(lengths), 3) if lengths else 0.0,
+        "long_share": round(sum(n >= 60 for n in lengths) / len(lengths), 3) if lengths else 0.0,
+        "adjacent_change": round(statistics.mean(abs(a - b) for a, b in zip(lengths, lengths[1:])) / mean, 3)
+        if len(lengths) > 1 and mean else 0.0,
     }
 
 
@@ -113,11 +136,71 @@ def corpus_rows(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def human_rows(path: Path, limit: int) -> list[dict[str, Any]]:
+    """Metrics for external human texts. The text is hashed and dropped, never returned."""
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        item = json.loads(line)
+        text = item["text"]
+        rows.append({**{k: item.get(k) for k in ("id", "genre", "title", "author", "year", "source_url", "license")},
+                     "group": "human_external", "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+                     "signals": signals(text), "signals_window": signals(window(text, limit))})
+    return rows
+
+
 def mean_of(values: list[float]) -> float:
     return round(statistics.mean(values), 2) if values else 0.0
 
 
-def markdown(rows: list[dict[str, Any]], corpus: list[dict[str, Any]], variants: tuple[str, ...]) -> str:
+RHYTHM = (("sentence_len_mean", "문장 길이 평균"), ("sentence_len_cv", "문장 길이 CV"), ("adjacent_change", "이웃 문장 길이 변화"),
+          ("short_share", "짧은 문장 비율(≤15자)"), ("long_share", "긴 문장 비율(≥60자)"))
+
+
+def rhythm_table(groups: dict[str, list[dict[str, Any]]]) -> list[str]:
+    out = ["| 집단 | 글 수 | 번역투/1000자 | 명사화 서술/1000자 | " + " | ".join(label for _, label in RHYTHM) + " |",
+           "| --- " * (4 + len(RHYTHM)) + "|"]
+    for name, items in groups.items():
+        out.append(f"| {name} | {len(items)} | {mean_of([s['per_1000_chars']['translationese'] for s in items])} | "
+                   f"{mean_of([s['per_1000_chars']['nominal_predicate'] for s in items])} | "
+                   + " | ".join(str(mean_of([s[key] for s in items])) for key, _ in RHYTHM) + " |")
+    return out
+
+
+def human_markdown(rows: list[dict[str, Any]], human: list[dict[str, Any]], variants: tuple[str, ...], limit: int) -> list[str]:
+    out = ["", "## 외부 사람 글과 비교", "",
+           "원문은 저장소 밖에만 두었습니다. 아래에는 지표, 발췌문 SHA-256, 출처만 남깁니다.", "",
+           "### 전체 발췌(약 1,000자)", ""]
+    groups: dict[str, list[dict[str, Any]]] = {"예시 원문(AI)": [r["original"] for r in rows]}
+    for variant in variants:
+        groups[f"예시 {variant}"] = [r["variants"][variant]["signals"] for r in rows if variant in r["variants"]]
+    by_genre: dict[str, list[dict[str, Any]]] = {}
+    for item in human:
+        by_genre.setdefault(f"사람 {item['genre']}", []).append(item)
+    full = dict(groups, **{k: [i["signals"] for i in v] for k, v in by_genre.items()},
+                **{"사람 전체": [i["signals"] for i in human]})
+    out += rhythm_table(full)
+    out += ["", f"### 길이를 맞춘 비교(앞쪽 문장을 공백 제외 {limit}자 이상까지)", ""]
+    windowed = dict(groups, **{k: [i["signals_window"] for i in v] for k, v in by_genre.items()},
+                    **{"사람 전체": [i["signals_window"] for i in human]})
+    out += rhythm_table(windowed)
+    out += ["", "### 글별 지표(전체 발췌)", "",
+            "| id | 갈래 | 공백 제외 글자 | 문장 수 | 번역투/1000자 | 문장 길이 평균 | 문장 길이 CV | 이웃 변화 | SHA-256(앞 12자) |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for item in human:
+        s = item["signals"]
+        out.append(f"| {item['id']} | {item['genre']} | {s['chars_no_space']} | {s['sentences']} | "
+                   f"{s['per_1000_chars']['translationese']} | {s['sentence_len_mean']} | {s['sentence_len_cv']} | "
+                   f"{s['adjacent_change']} | {item['sha256'][:12]} |")
+    out += ["", "### 출처", ""]
+    for item in human:
+        out.append(f"- `{item['id']}`: {item['author']}, 「{item['title']}」({item['year']}). {item['source_url']} — {item['license']}")
+    return out
+
+
+def markdown(rows: list[dict[str, Any]], corpus: list[dict[str, Any]], variants: tuple[str, ...],
+             human: list[dict[str, Any]] | None = None, limit: int = 330) -> str:
     out = ["# 페르소나 비교 지표", "", DISCLAIMER, "",
            "## 예시별 보존·분량", "",
            "| 예시 | 변형 | 상태 | 적용/제외 | 보존 검사 실패 | 분량 비율 | 표현 지표/1000자 | 문장 길이 CV |",
@@ -146,6 +229,8 @@ def markdown(rows: list[dict[str, Any]], corpus: list[dict[str, Any]], variants:
     for item in corpus:
         if item["group"].startswith("human"):
             out.append(f"- `{item['id']}` ({item['genre']}): {item['source_url']} — {item['license']}")
+    if human:
+        out += human_markdown(rows, human, variants, limit)
     return "\n".join(out) + "\n"
 
 
@@ -154,16 +239,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--examples", type=Path, default=ROOT / "examples/pakhun")
     parser.add_argument("--corpus", type=Path, default=ROOT / "data/corpus.jsonl")
     parser.add_argument("--variants", default="off,offss,onv1,on", help="쉼표로 구분한 변형 접미사")
+    parser.add_argument("--human-texts", type=Path, default=None,
+                        help="저장소 밖 사람 글 JSONL. 원문은 출력에 쓰지 않고 지표·해시·출처만 남김")
+    parser.add_argument("--window", type=int, default=330, help="길이를 맞춘 비교의 공백 제외 글자 수")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     variants = tuple(v for v in args.variants.split(",") if v)
     rows = example_rows(args.examples, variants)
     corpus = corpus_rows(args.corpus)
+    human = human_rows(args.human_texts, args.window) if args.human_texts else []
     args.out.mkdir(parents=True, exist_ok=True)
     result = {"disclaimer": DISCLAIMER, "signals": SIGNALS, "examples": rows, "corpus": corpus}
+    if human:
+        result["human_external"] = human
+        result["window_chars"] = args.window
     (args.out / "persona_compare.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                                                    encoding="utf-8", newline="\n")
-    (args.out / "persona_compare.md").write_text(markdown(rows, corpus, variants), encoding="utf-8", newline="\n")
+    (args.out / "persona_compare.md").write_text(markdown(rows, corpus, variants, human, args.window), encoding="utf-8", newline="\n")
     print(f"wrote {args.out / 'persona_compare.md'}")
     return 0
 

@@ -51,3 +51,63 @@
 - `human_ko_automation` (technical): https://docs.python.org/ko/3.9/tutorial/appetite.html — PSF-2.0
 - `human_ko_rain` (fiction): https://ko.wikisource.org/wiki/운수_좋은_날 — Public-domain underlying work; see data/NOTICE.md
 - `human_ko_spring` (fiction): https://ko.wikisource.org/wiki/배따라기 — Public-domain underlying work; see data/NOTICE.md
+
+## 외부 사람 글과 비교
+
+원문은 저장소 밖에만 두었습니다. 아래에는 지표, 발췌문 SHA-256, 출처만 남깁니다.
+
+### 전체 발췌(약 1,000자)
+
+| 집단 | 글 수 | 번역투/1000자 | 명사화 서술/1000자 | 문장 길이 평균 | 문장 길이 CV | 이웃 문장 길이 변화 | 짧은 문장 비율(≤15자) | 긴 문장 비율(≥60자) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 예시 원문(AI) | 5 | 9.86 | 5.51 | 36.28 | 0.26 | 0.31 | 0.0 | 0.03 |
+| 예시 off | 5 | 7.69 | 4.43 | 34.92 | 0.26 | 0.3 | 0.0 | 0.03 |
+| 예시 offss | 5 | 2.68 | 1.38 | 33.02 | 0.25 | 0.3 | 0.0 | 0.0 |
+| 예시 onv1 | 5 | 2.85 | 2.03 | 33.5 | 0.27 | 0.33 | 0.03 | 0.0 |
+| 예시 on | 5 | 1.51 | 1.37 | 33.56 | 0.27 | 0.33 | 0.0 | 0.0 |
+| 사람 essay | 3 | 0.94 | 0.0 | 35.07 | 0.54 | 0.6 | 0.28 | 0.16 |
+| 사람 fiction | 3 | 0.0 | 0.0 | 25.13 | 0.58 | 0.63 | 0.31 | 0.01 |
+| 사람 column | 1 | 0.0 | 0.0 | 44 | 0.81 | 0.52 | 0.33 | 0.4 |
+| 사람 news | 2 | 2.01 | 0.0 | 50.4 | 0.5 | 0.58 | 0.06 | 0.34 |
+| 사람 전체 | 9 | 0.76 | 0.0 | 36.16 | 0.57 | 0.6 | 0.25 | 0.18 |
+
+### 길이를 맞춘 비교(앞쪽 문장을 공백 제외 330자 이상까지)
+
+| 집단 | 글 수 | 번역투/1000자 | 명사화 서술/1000자 | 문장 길이 평균 | 문장 길이 CV | 이웃 문장 길이 변화 | 짧은 문장 비율(≤15자) | 긴 문장 비율(≥60자) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 예시 원문(AI) | 5 | 9.86 | 5.51 | 36.28 | 0.26 | 0.31 | 0.0 | 0.03 |
+| 예시 off | 5 | 7.69 | 4.43 | 34.92 | 0.26 | 0.3 | 0.0 | 0.03 |
+| 예시 offss | 5 | 2.68 | 1.38 | 33.02 | 0.25 | 0.3 | 0.0 | 0.0 |
+| 예시 onv1 | 5 | 2.85 | 2.03 | 33.5 | 0.27 | 0.33 | 0.03 | 0.0 |
+| 예시 on | 5 | 1.51 | 1.37 | 33.56 | 0.27 | 0.33 | 0.0 | 0.0 |
+| 사람 essay | 3 | 0.0 | 0.0 | 35.1 | 0.51 | 0.63 | 0.27 | 0.11 |
+| 사람 fiction | 3 | 0.0 | 0.0 | 28.63 | 0.55 | 0.66 | 0.25 | 0.03 |
+| 사람 column | 1 | 0.0 | 0.0 | 64.8 | 0.41 | 0.56 | 0.0 | 0.67 |
+| 사람 news | 2 | 2.98 | 0.0 | 49.1 | 0.36 | 0.48 | 0.06 | 0.44 |
+| 사람 전체 | 9 | 0.66 | 0.0 | 39.36 | 0.48 | 0.6 | 0.19 | 0.22 |
+
+### 글별 지표(전체 발췌)
+
+| id | 갈래 | 공백 제외 글자 | 문장 수 | 번역투/1000자 | 문장 길이 평균 | 문장 길이 CV | 이웃 변화 | SHA-256(앞 12자) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| h_essay_leaves | essay | 1046 | 28 | 0.96 | 21.5 | 0.593 | 0.638 | db8b27039b64 |
+| h_essay_moon | essay | 658 | 11 | 0.0 | 59.4 | 0.447 | 0.534 | 4d0b531491f4 |
+| h_essay_ennui | essay | 1068 | 44 | 1.87 | 24.3 | 0.572 | 0.628 | 14029b7ac6a6 |
+| h_fiction_camellia | fiction | 1173 | 39 | 0.0 | 27.9 | 0.499 | 0.491 | faf1b7d8faca |
+| h_fiction_buckwheat | fiction | 1044 | 44 | 0.0 | 23.5 | 0.665 | 0.582 | 849751010c83 |
+| h_fiction_readymade | fiction | 1006 | 25 | 0.0 | 24.0 | 0.581 | 0.831 | 1d44000f99af |
+| h_column_editorial | column | 671 | 15 | 0.0 | 44 | 0.808 | 0.524 | 501ca033e23a |
+| h_news_policy | news | 936 | 16 | 1.07 | 58.5 | 0.386 | 0.424 | 5f4bb6c5ff7f |
+| h_news_reporter | news | 1016 | 24 | 2.95 | 42.3 | 0.617 | 0.734 | 0c4a3d51d03e |
+
+### 출처
+
+- `h_essay_leaves`: 이효석, 「낙엽을 태우면서」(1938). https://ko.wikisource.org/wiki/낙엽을_태우면서 — Public domain (author d. 1942); Wikisource transcription
+- `h_essay_moon`: 나도향, 「그믐달」(1925). https://ko.wikisource.org/wiki/그믐달_(나도향) — Public domain (author d. 1926); Wikisource transcription
+- `h_essay_ennui`: 이상, 「권태」(1937). https://ko.wikisource.org/wiki/권태 — Public domain (author d. 1937); Wikisource transcription
+- `h_fiction_camellia`: 김유정, 「동백꽃」(1936). https://ko.wikisource.org/wiki/동백꽃 — Public domain (author d. 1937); Wikisource transcription
+- `h_fiction_buckwheat`: 이효석, 「메밀꽃 필 무렵」(1936). https://ko.wikisource.org/wiki/메밀꽃_필_무렵 — Public domain (author d. 1942); Wikisource transcription
+- `h_fiction_readymade`: 채만식, 「레디메이드 인생」(1934). https://ko.wikisource.org/wiki/레디메이드_인생 — Public domain (author d. 1950); Wikisource transcription
+- `h_column_editorial`: 장지연 (원문 1905); 현대어 역은 위키문헌 기여자, 「시일야방성대곡 (현대어 역)」(1905). https://ko.wikisource.org/wiki/시일야방성대곡 — Original public domain; modern translation by Wikisource contributors, CC BY-SA 4.0
+- `h_news_policy`: 대한민국 정책브리핑(보건복지부 자료), 「이달 21일부터 모바일 장애인등록증으로 하이패스 통행료 감면」(2026). https://www.korea.kr/news/policyNewsView.do?newsId=148978228 — KOGL Type 1 (공공누리 제1유형, text only); source: 대한민국 정책브리핑
+- `h_news_reporter`: 정책기자단 한유민, 「저작권 없는 '공공누리' 제도, 이제부터 제0유형은 출처표시 없이 활용」(2026). https://www.korea.kr/news/reporterView.do?newsId=148959377 — KOGL Type 1 (공공누리 제1유형, text only); source: 대한민국 정책브리핑

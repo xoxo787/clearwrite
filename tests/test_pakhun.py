@@ -128,6 +128,41 @@ class SignalTests(unittest.TestCase):
     def test_sentence_split_keeps_decimals(self):
         self.assertEqual(PC.signals('값은 3.14입니다. 다음 값은 2.5입니다.')['sentences'], 2)
 
+    def test_sentence_split_keeps_urls(self):
+        self.assertEqual(PC.signals('누리집(hipass.co.kr)에서 신청한다. 그다음 기다린다.')['sentences'], 2)
+
+    def test_rhythm_metrics(self):
+        flat = PC.signals('가나다라마바사아자차. 가나다라마바사아자차. 가나다라마바사아자차.')
+        mixed = PC.signals('짧다. ' + '가나다라마바사아자차카타파하' * 5 + '. 다시 짧다.')
+        self.assertEqual((flat['sentence_len_cv'], flat['adjacent_change'], flat['short_share']), (0.0, 0.0, 1.0))
+        self.assertGreater(mixed['sentence_len_cv'], .5)
+        self.assertGreater(mixed['adjacent_change'], 1)
+        self.assertEqual(mixed['long_share'], round(1 / 3, 3))
+
+    def test_window_takes_whole_leading_sentences(self):
+        self.assertEqual(PC.window('하나 둘 셋. 넷 다섯. 여섯.', 4), '하나 둘 셋.')
+        self.assertEqual(PC.window('하나 둘 셋. 넷 다섯. 여섯.', 7), '하나 둘 셋. 넷 다섯.')
+
+    def test_external_human_text_is_never_written(self):
+        secret = '이 문장은 저장소에 남으면 안 되는 사람 글 발췌다.'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / 'human.jsonl'
+            source.write_text(json.dumps({'id': 'h1', 'genre': 'essay', 'title': 't', 'author': 'a', 'year': 1930,
+                                          'source_url': 'https://example.org/h1', 'license': 'PD', 'text': secret},
+                                         ensure_ascii=False) + '\n', encoding='utf-8')
+            (root / 'ex').mkdir()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(PC.main(['--examples', str(root / 'ex'), '--corpus', str(ROOT / 'data/corpus.jsonl'),
+                                          '--human-texts', str(source), '--out', str(root / 'out')]), 0)
+            for name in ('persona_compare.json', 'persona_compare.md'):
+                written = (root / 'out' / name).read_text(encoding='utf-8')
+                self.assertNotIn(secret, written)
+                self.assertIn('https://example.org/h1', written)
+            data = json.loads((root / 'out/persona_compare.json').read_text(encoding='utf-8'))
+            self.assertNotIn('text', data['human_external'][0])
+            self.assertEqual(len(data['human_external'][0]['sha256']), 64)
+
     def test_preservation_reports_number_changes_without_budget_noise(self):
         result = PC.preservation('기간은 6시간입니다.', '기간은 5시간입니다.')
         self.assertIn('numbers_units_or_order_changed', result['failures'])

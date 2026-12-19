@@ -33,7 +33,10 @@
         "sentences": 8,
         "sentence_len_mean": 41.4,
         "sentence_len_cv": 0.284,
-        "top_ending_share": 0.625
+        "top_ending_share": 0.625,
+        "short_share": 0.0,
+        "long_share": 0.125,
+        "adjacent_change": 0.401
       },
       "variants": {
         "off": {
@@ -59,7 +62,10 @@
             "sentences": 8,
             "sentence_len_mean": 41.4,
             "sentence_len_cv": 0.284,
-            "top_ending_share": 0.625
+            "top_ending_share": 0.625,
+            "short_share": 0.0,
+            "long_share": 0.125,
+            "adjacent_change": 0.401
           },
           "failures": [],
           "length_ratio": 1.0,
@@ -94,7 +100,10 @@
             "sentences": 8,
             "sentence_len_mean": 36.9,
             "sentence_len_cv": 0.257,
-            "top_ending_share": 0.625
+            "top_ending_share": 0.625,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.395
           },
           "failures": [],
           "length_ratio": 0.894,
@@ -127,7 +136,10 @@
             "sentences": 8,
             "sentence_len_mean": 37.4,
             "sentence_len_cv": 0.328,
-            "top_ending_share": 0.625
+            "top_ending_share": 0.625,
+            "short_share": 0.125,
+            "long_share": 0.0,
+            "adjacent_change": 0.482
           },
           "failures": [],
           "length_ratio": 0.906,
@@ -162,7 +174,10 @@
             "sentences": 8,
             "sentence_len_mean": 37.2,
             "sentence_len_cv": 0.301,
-            "top_ending_share": 0.625
+            "top_ending_share": 0.625,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.441
           },
           "failures": [],
           "length_ratio": 0.906,
@@ -198,7 +213,10 @@
         "sentences": 10,
         "sentence_len_mean": 35.5,
         "sentence_len_cv": 0.238,
-        "top_ending_share": 0.8
+        "top_ending_share": 0.8,
+        "short_share": 0.0,
+        "long_share": 0.0,
+        "adjacent_change": 0.313
       },
       "variants": {
         "off": {
@@ -224,7 +242,10 @@
             "sentences": 10,
             "sentence_len_mean": 30.9,
             "sentence_len_cv": 0.223,
-            "top_ending_share": 0.8
+            "top_ending_share": 0.8,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.277
           },
           "failures": [],
           "length_ratio": 0.872,
@@ -257,7 +278,10 @@
             "sentences": 10,
             "sentence_len_mean": 31.1,
             "sentence_len_cv": 0.212,
-            "top_ending_share": 0.8
+            "top_ending_share": 0.8,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.279
           },
           "failures": [],
           "length_ratio": 0.878,
@@ -290,7 +314,10 @@
             "sentences": 10,
             "sentence_len_mean": 31.3,
             "sentence_len_cv": 0.237,
-            "top_ending_share": 0.8
+            "top_ending_share": 0.8,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.298
           },
           "failures": [],
           "length_ratio": 0.882,
@@ -325,7 +352,10 @@
             "sentences": 10,
             "sentence_len_mean": 32.1,
             "sentence_len_cv": 0.258,
-            "top_ending_share": 0.8
+            "top_ending_share": 0.8,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.318
           },
           "failures": [],
           "length_ratio": 0.9,
@@ -361,7 +391,10 @@
         "sentences": 8,
         "sentence_len_mean": 37.1,
         "sentence_len_cv": 0.285,
-        "top_ending_share": 0.25
+        "top_ending_share": 0.25,
+        "short_share": 0.0,
+        "long_share": 0.0,
+        "adjacent_change": 0.242
       },
       "variants": {
         "off": {
@@ -387,7 +420,10 @@
             "sentences": 8,
             "sentence_len_mean": 37.1,
             "sentence_len_cv": 0.285,
-            "top_ending_share": 0.25
+            "top_ending_share": 0.25,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.242
           },
           "failures": [],
           "length_ratio": 1.0,
@@ -422,7 +458,10 @@
             "sentences": 8,
             "sentence_len_mean": 34.8,
             "sentence_len_cv": 0.292,
-            "top_ending_share": 0.375
+            "top_ending_share": 0.375,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.292
           },
           "failures": [],
           "length_ratio": 0.936,
@@ -457,7 +496,10 @@
             "sentences": 8,
             "sentence_len_mean": 36.1,
             "sentence_len_cv": 0.278,
-            "top_ending_share": 0.25
+            "top_ending_share": 0.25,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.237
           },
           "failures": [],
           "length_ratio": 0.969,
@@ -492,7 +534,10 @@
             "sentences": 8,
             "sentence_len_mean": 35.9,
             "sentence_len_cv": 0.274,
-            "top_ending_share": 0.25
+            "top_ending_share": 0.25,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.247
           },
           "failures": [],
           "length_ratio": 0.964,
@@ -530,7 +575,10 @@
         "sentences": 9,
         "sentence_len_mean": 31.8,
         "sentence_len_cv": 0.341,
-        "top_ending_share": 0.222
+        "top_ending_share": 0.222,
+        "short_share": 0.0,
+        "long_share": 0.0,
+        "adjacent_change": 0.413
       },
       "variants": {
         "off": {
@@ -556,7 +604,10 @@
             "sentences": 9,
             "sentence_len_mean": 31.8,
             "sentence_len_cv": 0.341,
-            "top_ending_share": 0.222
+            "top_ending_share": 0.222,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.413
           },
           "failures": [],
           "length_ratio": 1.0,
@@ -592,7 +643,10 @@
             "sentences": 9,
             "sentence_len_mean": 28.7,
             "sentence_len_cv": 0.315,
-            "top_ending_share": 0.222
+            "top_ending_share": 0.222,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.384
           },
           "failures": [],
           "length_ratio": 0.903,
@@ -625,7 +679,10 @@
             "sentences": 9,
             "sentence_len_mean": 29.4,
             "sentence_len_cv": 0.357,
-            "top_ending_share": 0.222
+            "top_ending_share": 0.222,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.467
           },
           "failures": [],
           "length_ratio": 0.926,
@@ -660,7 +717,10 @@
             "sentences": 9,
             "sentence_len_mean": 29.4,
             "sentence_len_cv": 0.357,
-            "top_ending_share": 0.222
+            "top_ending_share": 0.222,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.467
           },
           "failures": [],
           "length_ratio": 0.926,
@@ -698,7 +758,10 @@
         "sentences": 9,
         "sentence_len_mean": 35.6,
         "sentence_len_cv": 0.157,
-        "top_ending_share": 0.333
+        "top_ending_share": 0.333,
+        "short_share": 0.0,
+        "long_share": 0.0,
+        "adjacent_change": 0.193
       },
       "variants": {
         "off": {
@@ -724,7 +787,10 @@
             "sentences": 9,
             "sentence_len_mean": 33.4,
             "sentence_len_cv": 0.175,
-            "top_ending_share": 0.444
+            "top_ending_share": 0.444,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.161
           },
           "failures": [],
           "length_ratio": 0.94,
@@ -757,7 +823,10 @@
             "sentences": 9,
             "sentence_len_mean": 33.6,
             "sentence_len_cv": 0.173,
-            "top_ending_share": 0.444
+            "top_ending_share": 0.444,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.168
           },
           "failures": [],
           "length_ratio": 0.943,
@@ -790,7 +859,10 @@
             "sentences": 9,
             "sentence_len_mean": 33.3,
             "sentence_len_cv": 0.17,
-            "top_ending_share": 0.333
+            "top_ending_share": 0.333,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.176
           },
           "failures": [],
           "length_ratio": 0.943,
@@ -823,7 +895,10 @@
             "sentences": 9,
             "sentence_len_mean": 33.2,
             "sentence_len_cv": 0.164,
-            "top_ending_share": 0.444
+            "top_ending_share": 0.444,
+            "short_share": 0.0,
+            "long_share": 0.0,
+            "adjacent_change": 0.177
           },
           "failures": [],
           "length_ratio": 0.935,
@@ -865,7 +940,10 @@
         "sentences": 6,
         "sentence_len_mean": 54.8,
         "sentence_len_cv": 0.47,
-        "top_ending_share": 0.5
+        "top_ending_share": 0.5,
+        "short_share": 0.0,
+        "long_share": 0.333,
+        "adjacent_change": 0.828
       }
     },
     {
@@ -896,7 +974,10 @@
         "sentences": 7,
         "sentence_len_mean": 49.9,
         "sentence_len_cv": 0.408,
-        "top_ending_share": 0.429
+        "top_ending_share": 0.429,
+        "short_share": 0.0,
+        "long_share": 0.143,
+        "adjacent_change": 0.508
       }
     },
     {
@@ -927,7 +1008,10 @@
         "sentences": 7,
         "sentence_len_mean": 54.3,
         "sentence_len_cv": 0.58,
-        "top_ending_share": 0.286
+        "top_ending_share": 0.286,
+        "short_share": 0.0,
+        "long_share": 0.286,
+        "adjacent_change": 0.826
       }
     },
     {
@@ -958,7 +1042,10 @@
         "sentences": 6,
         "sentence_len_mean": 48.8,
         "sentence_len_cv": 0.875,
-        "top_ending_share": 0.333
+        "top_ending_share": 0.333,
+        "short_share": 0.333,
+        "long_share": 0.333,
+        "adjacent_change": 1.503
       }
     },
     {
@@ -989,7 +1076,10 @@
         "sentences": 9,
         "sentence_len_mean": 35.6,
         "sentence_len_cv": 0.157,
-        "top_ending_share": 0.333
+        "top_ending_share": 0.333,
+        "short_share": 0.0,
+        "long_share": 0.0,
+        "adjacent_change": 0.193
       }
     },
     {
@@ -1020,7 +1110,10 @@
         "sentences": 10,
         "sentence_len_mean": 26.1,
         "sentence_len_cv": 0.311,
-        "top_ending_share": 0.2
+        "top_ending_share": 0.2,
+        "short_share": 0.0,
+        "long_share": 0.0,
+        "adjacent_change": 0.392
       }
     },
     {
@@ -1051,7 +1144,10 @@
         "sentences": 13,
         "sentence_len_mean": 19.7,
         "sentence_len_cv": 0.311,
-        "top_ending_share": 0.077
+        "top_ending_share": 0.077,
+        "short_share": 0.385,
+        "long_share": 0.0,
+        "adjacent_change": 0.372
       }
     },
     {
@@ -1082,8 +1178,599 @@
         "sentences": 12,
         "sentence_len_mean": 20.7,
         "sentence_len_cv": 0.248,
-        "top_ending_share": 0.25
+        "top_ending_share": 0.25,
+        "short_share": 0.167,
+        "long_share": 0.0,
+        "adjacent_change": 0.326
       }
     }
-  ]
+  ],
+  "human_external": [
+    {
+      "id": "h_essay_leaves",
+      "genre": "essay",
+      "title": "낙엽을 태우면서",
+      "author": "이효석",
+      "year": 1938,
+      "source_url": "https://ko.wikisource.org/wiki/낙엽을_태우면서",
+      "license": "Public domain (author d. 1942); Wikisource transcription",
+      "group": "human_external",
+      "sha256": "db8b27039b6417314126c00776c4a712d97ea6a4525fd64cd8c3500b0a1ed122",
+      "signals": {
+        "chars_no_space": 1046,
+        "counts": {
+          "translationese": 1,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 2,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.96,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 1.91,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 2.87,
+        "sentences": 28,
+        "sentence_len_mean": 21.5,
+        "sentence_len_cv": 0.593,
+        "top_ending_share": 0.143,
+        "short_share": 0.429,
+        "long_share": 0.0,
+        "adjacent_change": 0.638
+      },
+      "signals_window": {
+        "chars_no_space": 332,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 2,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 6.02,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 6.02,
+        "sentences": 17,
+        "sentence_len_mean": 19.5,
+        "sentence_len_cv": 0.555,
+        "top_ending_share": 0.176,
+        "short_share": 0.471,
+        "long_share": 0.0,
+        "adjacent_change": 0.576
+      }
+    },
+    {
+      "id": "h_essay_moon",
+      "genre": "essay",
+      "title": "그믐달",
+      "author": "나도향",
+      "year": 1925,
+      "source_url": "https://ko.wikisource.org/wiki/그믐달_(나도향)",
+      "license": "Public domain (author d. 1926); Wikisource transcription",
+      "group": "human_external",
+      "sha256": "4d0b531491f49a7852d46caa904729e59dc3ad6a33fee27f90fbe692b1691802",
+      "signals": {
+        "chars_no_space": 658,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 11,
+        "sentence_len_mean": 59.4,
+        "sentence_len_cv": 0.447,
+        "top_ending_share": 0.364,
+        "short_share": 0.091,
+        "long_share": 0.455,
+        "adjacent_change": 0.534
+      },
+      "signals_window": {
+        "chars_no_space": 333,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 6,
+        "sentence_len_mean": 55.5,
+        "sentence_len_cv": 0.497,
+        "top_ending_share": 0.5,
+        "short_share": 0.167,
+        "long_share": 0.333,
+        "adjacent_change": 0.659
+      }
+    },
+    {
+      "id": "h_essay_ennui",
+      "genre": "essay",
+      "title": "권태",
+      "author": "이상",
+      "year": 1937,
+      "source_url": "https://ko.wikisource.org/wiki/권태",
+      "license": "Public domain (author d. 1937); Wikisource transcription",
+      "group": "human_external",
+      "sha256": "14029b7ac6a62e54e64b1bbb2ab50b267f349057017457335eadfa36175df3eb",
+      "signals": {
+        "chars_no_space": 1068,
+        "counts": {
+          "translationese": 2,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 1.87,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 1.87,
+        "sentences": 44,
+        "sentence_len_mean": 24.3,
+        "sentence_len_cv": 0.572,
+        "top_ending_share": 0.068,
+        "short_share": 0.318,
+        "long_share": 0.023,
+        "adjacent_change": 0.628
+      },
+      "signals_window": {
+        "chars_no_space": 364,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 12,
+        "sentence_len_mean": 30.3,
+        "sentence_len_cv": 0.475,
+        "top_ending_share": 0.083,
+        "short_share": 0.167,
+        "long_share": 0.0,
+        "adjacent_change": 0.65
+      }
+    },
+    {
+      "id": "h_fiction_camellia",
+      "genre": "fiction",
+      "title": "동백꽃",
+      "author": "김유정",
+      "year": 1936,
+      "source_url": "https://ko.wikisource.org/wiki/동백꽃",
+      "license": "Public domain (author d. 1937); Wikisource transcription",
+      "group": "human_external",
+      "sha256": "faf1b7d8faca930728d2d29ba8d98dac8ca768101d00e25c01972c5b2127735e",
+      "signals": {
+        "chars_no_space": 1173,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 39,
+        "sentence_len_mean": 27.9,
+        "sentence_len_cv": 0.499,
+        "top_ending_share": 0.154,
+        "short_share": 0.256,
+        "long_share": 0.0,
+        "adjacent_change": 0.491
+      },
+      "signals_window": {
+        "chars_no_space": 360,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 11,
+        "sentence_len_mean": 32.7,
+        "sentence_len_cv": 0.324,
+        "top_ending_share": 0.091,
+        "short_share": 0.091,
+        "long_share": 0.0,
+        "adjacent_change": 0.339
+      }
+    },
+    {
+      "id": "h_fiction_buckwheat",
+      "genre": "fiction",
+      "title": "메밀꽃 필 무렵",
+      "author": "이효석",
+      "year": 1936,
+      "source_url": "https://ko.wikisource.org/wiki/메밀꽃_필_무렵",
+      "license": "Public domain (author d. 1942); Wikisource transcription",
+      "group": "human_external",
+      "sha256": "849751010c8381ce8d7dc9643b999c4940997bd3e1b562e9c822836a2d4b5633",
+      "signals": {
+        "chars_no_space": 1044,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 44,
+        "sentence_len_mean": 23.5,
+        "sentence_len_cv": 0.665,
+        "top_ending_share": 0.068,
+        "short_share": 0.364,
+        "long_share": 0.023,
+        "adjacent_change": 0.582
+      },
+      "signals_window": {
+        "chars_no_space": 345,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 12,
+        "sentence_len_mean": 28.8,
+        "sentence_len_cv": 0.777,
+        "top_ending_share": 0.083,
+        "short_share": 0.333,
+        "long_share": 0.083,
+        "adjacent_change": 0.715
+      }
+    },
+    {
+      "id": "h_fiction_readymade",
+      "genre": "fiction",
+      "title": "레디메이드 인생",
+      "author": "채만식",
+      "year": 1934,
+      "source_url": "https://ko.wikisource.org/wiki/레디메이드_인생",
+      "license": "Public domain (author d. 1950); Wikisource transcription",
+      "group": "human_external",
+      "sha256": "1d44000f99afa07d875f37f6b0611a1dd0d0c99c351b540d49546dd7d52bab57",
+      "signals": {
+        "chars_no_space": 1006,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 25,
+        "sentence_len_mean": 24.0,
+        "sentence_len_cv": 0.581,
+        "top_ending_share": 0.16,
+        "short_share": 0.32,
+        "long_share": 0.0,
+        "adjacent_change": 0.831
+      },
+      "signals_window": {
+        "chars_no_space": 366,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 15,
+        "sentence_len_mean": 24.4,
+        "sentence_len_cv": 0.557,
+        "top_ending_share": 0.2,
+        "short_share": 0.333,
+        "long_share": 0.0,
+        "adjacent_change": 0.922
+      }
+    },
+    {
+      "id": "h_column_editorial",
+      "genre": "column",
+      "title": "시일야방성대곡 (현대어 역)",
+      "author": "장지연 (원문 1905); 현대어 역은 위키문헌 기여자",
+      "year": 1905,
+      "source_url": "https://ko.wikisource.org/wiki/시일야방성대곡",
+      "license": "Original public domain; modern translation by Wikisource contributors, CC BY-SA 4.0",
+      "group": "human_external",
+      "sha256": "501ca033e23a07bcd874fe7c40d9d9956e67201f571ab4ed69abd2b61194c251",
+      "signals": {
+        "chars_no_space": 671,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 15,
+        "sentence_len_mean": 44,
+        "sentence_len_cv": 0.808,
+        "top_ending_share": 0.2,
+        "short_share": 0.333,
+        "long_share": 0.4,
+        "adjacent_change": 0.524
+      },
+      "signals_window": {
+        "chars_no_space": 389,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 6,
+        "sentence_len_mean": 64.8,
+        "sentence_len_cv": 0.415,
+        "top_ending_share": 0.167,
+        "short_share": 0.0,
+        "long_share": 0.667,
+        "adjacent_change": 0.555
+      }
+    },
+    {
+      "id": "h_news_policy",
+      "genre": "news",
+      "title": "이달 21일부터 모바일 장애인등록증으로 하이패스 통행료 감면",
+      "author": "대한민국 정책브리핑(보건복지부 자료)",
+      "year": 2026,
+      "source_url": "https://www.korea.kr/news/policyNewsView.do?newsId=148978228",
+      "license": "KOGL Type 1 (공공누리 제1유형, text only); source: 대한민국 정책브리핑",
+      "group": "human_external",
+      "sha256": "5f4bb6c5ff7f9c68e82e404b3e531767411089b6f03942eed6bc85187adc3a96",
+      "signals": {
+        "chars_no_space": 936,
+        "counts": {
+          "translationese": 1,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 1.07,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 1.07,
+        "sentences": 16,
+        "sentence_len_mean": 58.5,
+        "sentence_len_cv": 0.386,
+        "top_ending_share": 0.438,
+        "short_share": 0.0,
+        "long_share": 0.438,
+        "adjacent_change": 0.424
+      },
+      "signals_window": {
+        "chars_no_space": 337,
+        "counts": {
+          "translationese": 0,
+          "nominal_predicate": 0,
+          "jeok_suffix": 0,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 0.0,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.0,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 0.0,
+        "sentences": 6,
+        "sentence_len_mean": 56.2,
+        "sentence_len_cv": 0.137,
+        "top_ending_share": 0.333,
+        "short_share": 0.0,
+        "long_share": 0.5,
+        "adjacent_change": 0.189
+      }
+    },
+    {
+      "id": "h_news_reporter",
+      "genre": "news",
+      "title": "저작권 없는 '공공누리' 제도, 이제부터 제0유형은 출처표시 없이 활용",
+      "author": "정책기자단 한유민",
+      "year": 2026,
+      "source_url": "https://www.korea.kr/news/reporterView.do?newsId=148959377",
+      "license": "KOGL Type 1 (공공누리 제1유형, text only); source: 대한민국 정책브리핑",
+      "group": "human_external",
+      "sha256": "0c4a3d51d03e1fd9374eacca8e9fd76f52f43f5d11945e78a791d9eae019a07d",
+      "signals": {
+        "chars_no_space": 1016,
+        "counts": {
+          "translationese": 3,
+          "nominal_predicate": 0,
+          "jeok_suffix": 1,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 2
+        },
+        "per_1000_chars": {
+          "translationese": 2.95,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 0.98,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 1.97
+        },
+        "expression_total_per_1000": 5.91,
+        "sentences": 24,
+        "sentence_len_mean": 42.3,
+        "sentence_len_cv": 0.617,
+        "top_ending_share": 0.125,
+        "short_share": 0.125,
+        "long_share": 0.25,
+        "adjacent_change": 0.734
+      },
+      "signals_window": {
+        "chars_no_space": 336,
+        "counts": {
+          "translationese": 2,
+          "nominal_predicate": 0,
+          "jeok_suffix": 1,
+          "double_passive": 0,
+          "pronoun": 0,
+          "abstract_filler": 0
+        },
+        "per_1000_chars": {
+          "translationese": 5.95,
+          "nominal_predicate": 0.0,
+          "jeok_suffix": 2.98,
+          "double_passive": 0.0,
+          "pronoun": 0.0,
+          "abstract_filler": 0.0
+        },
+        "expression_total_per_1000": 8.93,
+        "sentences": 8,
+        "sentence_len_mean": 42,
+        "sentence_len_cv": 0.585,
+        "top_ending_share": 0.125,
+        "short_share": 0.125,
+        "long_share": 0.375,
+        "adjacent_change": 0.762
+      }
+    }
+  ],
+  "window_chars": 330
 }
