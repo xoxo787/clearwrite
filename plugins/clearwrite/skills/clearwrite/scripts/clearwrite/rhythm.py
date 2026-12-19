@@ -24,14 +24,16 @@ SIGNALS = {
     "abstract_filler": r"다양한|중요한 의미|측면|이러한|이와 같은",
 }
 SIGNAL_RE = {k: re.compile(v) for k, v in SIGNALS.items()}
-SENTENCE_RE = re.compile(r"[^.!?\n]+(?:[.!?]+[\"'”’)\]」』]*|(?=\n)|$)")
+SENTENCE_RE = re.compile(r"[^.!?。！？\n]+(?:[.!?。！？]+[\"'”’)\]」』]*|(?=\n)|$)")
 
 
 def sentences(text: str) -> list[str]:
     # A dot between ASCII letters or digits (3.14, hipass.co.kr) does not end a sentence; a line
     # without final punctuation still counts as one sentence.
     joined = re.sub(r"(?<=[0-9A-Za-z])\.(?=[0-9A-Za-z])", "\u2024", text)
-    return [s.strip() for s in SENTENCE_RE.findall(joined) if s.strip()]
+    parts = [s.strip() for s in SENTENCE_RE.findall(joined) if s.strip()]
+    # Put the joined dots back so excerpts match the source (unless the source itself uses U+2024).
+    return parts if "\u2024" in text else [s.replace("\u2024", ".") for s in parts]
 
 
 def window(text: str, limit: int) -> str:

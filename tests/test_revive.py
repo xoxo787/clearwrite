@@ -11,6 +11,7 @@ from pathlib import Path
 import sys
 import tempfile
 import threading
+import unicodedata
 import unittest
 from unittest import mock
 
@@ -794,6 +795,163 @@ class PushReviewFixTests(unittest.TestCase):
         script = (Path(__file__).resolve().parents[1] / 'src/clearwrite/web/app.js').read_text(encoding='utf-8')
         self.assertIn('state.revive.selection=null; state.revive.keep=new Set(); drawRevive();', script)
         self.assertNotIn('고르기 전에는 결과에 넣지 않습니다', script)
+
+
+
+class TwoFileWriteTests(unittest.TestCase):
+    """revive, revive-check and revive-select write a report and a text; a failed text undoes the report."""
+
+    def call(self, argv, fail_output=False):
+        out, err = io.StringIO(), io.StringIO()
+        real = cli.emit
+        def emit(value, output, force, inputs):
+            if fail_output and output:
+                raise OSError('disk full')
+            return real(value, output, force, inputs)
+        with mock.patch.object(cli, 'emit', side_effect=emit), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(argv)
+        return code, err.getvalue()
+
+    def prepare(self, root):
+        (root / 'in.txt').write_text(SOURCE, encoding='utf-8')
+        for name, value in (('core.json', DECOMPOSED), ('draft.json', GOOD_DRAFT), ('check.json', GOOD_CHECK)):
+            (root / name).write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
+        return [str(root / 'in.txt'), '--source', 'ai', '--genre', 'fiction', '--core', str(root / 'core.json'),
+                '--draft', str(root / 'draft.json'), '--check', str(root / 'check.json')]
+
+    def test_check_failed_output_removes_new_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); base = self.prepare(root)
+            code, _ = self.call(['revive-check', *base, '--report', str(root / 'r.json'), '-o', str(root / 'o.txt')],
+                                fail_output=True)
+            self.assertEqual(code, 3)
+            self.assertFalse((root / 'r.json').exists())
+            self.assertFalse((root / 'o.txt').exists())
+
+    def test_check_failed_output_restores_forced_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); base = self.prepare(root)
+            (root / 'r.json').write_text('old report', encoding='utf-8')
+            code, _ = self.call(['revive-check', *base, '--report', str(root / 'r.json'), '-o', str(root / 'o.txt'),
+                                 '--force'], fail_output=True)
+            self.assertEqual(code, 3)
+            self.assertEqual((root / 'r.json').read_text(encoding='utf-8'), 'old report')
+            self.assertEqual([p.name for p in root.iterdir() if p.name.startswith('.clearwrite-')], [])
+
+    def test_select_failed_output_undoes_final_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder); base = self.prepare(root)
+            code, err = self.call(['revive-check', *base, '--report', str(root / 'r.json'), '-o', str(root / 'o.txt')])
+            self.assertEqual(code, 0, err)
+            select = ['revive-select', str(root / 'r.json'), '--keep-additions', 'none',
+                      '-o', str(root / 'final.txt'), '--final-report', str(root / 'final.json')]
+            code, _ = self.call(select, fail_output=True)
+            self.assertEqual(code, 3)
+            self.assertFalse((root / 'final.json').exists())
+            (root / 'final.json').write_text('old final', encoding='utf-8')
+            code, _ = self.call(select + ['--force'], fail_output=True)
+            self.assertEqual((code, (root / 'final.json').read_text(encoding='utf-8')), (3, 'old final'))
+            code, err = self.call(select + ['--force'])
+            self.assertEqual(code, 0, err)
+            self.assertTrue(json.loads((root / 'final.json').read_text(encoding='utf-8'))['finalized'])
+            self.assertTrue((root / 'final.txt').exists())
+
+    def test_revive_failed_output_removes_new_report(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(rv, '_call', side_effect=fake_call):
+            root = Path(folder); (root / 'in.txt').write_text(SOURCE, encoding='utf-8')
+            code, _ = self.call(['revive', str(root / 'in.txt'), '--source', 'ai', '--genre', 'essay', '--backend',
+                                 'claude', '--allow-model', '-o', str(root / 'o.txt'), '--report', str(root / 'r.json')],
+                                fail_output=True)
+            self.assertEqual(code, 3)
+            self.assertFalse((root / 'r.json').exists())
+
+
+
+class EngineReviewFixTests(unittest.TestCase):
+    """Findings from the read-only cross-review of revive.py and rhythm.py (2026-12-19)."""
+
+    def test_malformed_model_values_do_not_crash(self):
+        core = {'items': [{**DECOMPOSED['items'][0], 'origin': []}]}
+        self.assertEqual(rv.validate_core(SOURCE, core)['items'][0]['origin'], 'model')
+        for check in ({'items': None}, {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': 1}]}):
+            with self.subTest(check=check):
+                report, _ = run('essay', fake=FakeModel(check=check))
+                self.assertEqual(report['core_check']['items'][0]['verdict'], 'needs_review')
+        draft = copy.deepcopy(GOOD_DRAFT); draft['voice_features'] = {'quote': '밤', 'feature': '짧음'}
+        report, _ = run('essay', source='human', fake=FakeModel(draft=draft))
+        self.assertIn('문체 특징이 목록이 아니어서 버렸습니다.', report['warnings'])
+
+    def test_falsy_runner_is_still_the_runner(self):
+        class Falsy(FakeModel):
+            def __bool__(self):
+                return False
+        with mock.patch('clearwrite.model_cli._run', side_effect=AssertionError('real CLI called')):
+            report = rv.revive(SOURCE, source='ai', genre='essay', backend='claude', allow_model=True, runner=Falsy())
+        self.assertGreater(report['model_requests'], 0)
+
+    def test_true_is_not_segment_one(self):
+        check = {'items': [{'id': 'K1', 'verdict': 'kept', 'segments': [True], 'note': ''}]}
+        report, _ = run('essay', fake=FakeModel(check=check))
+        self.assertEqual(report['core_check']['items'][0]['verdict'], 'needs_review')
+
+    def test_covers_must_be_a_list(self):
+        draft = copy.deepcopy(GOOD_DRAFT); draft['segments'][0]['covers'] = False
+        with self.assertRaises(InputError):
+            rv.validate_draft(SOURCE, draft, rv.validate_core(SOURCE, DECOMPOSED))
+
+    def test_selection_rejects_empty_keep_and_bad_additions(self):
+        report, _ = run('essay')
+        for keep in ('', ',,'):
+            with self.subTest(keep=keep), self.assertRaises(InputError):
+                rv.select_additions(report, keep)
+        for additions in ([{}], [{'number': 5, 'segment': 2}]):
+            with self.subTest(additions=additions), self.assertRaises(InputError):
+                rv.select_additions({**report, 'additions': additions, 'default_selected_additions': [5]}, 'default')
+        for default in ([2], 'x', [True]):
+            with self.subTest(default=default), self.assertRaises(InputError):
+                rv.select_additions({**report, 'additions': report['additions'][:1],
+                                     'default_selected_additions': default}, 'default')
+        final = rv.finalized_report(report, rv.select_additions(report, 'none'))
+        self.assertIn('확정했습니다', rv.summary_lines(final)[-1])
+        self.assertIn('아직 확정되지 않았습니다', rv.summary_lines(report)[-1])
+
+    def test_self_check_warning_only_when_a_check_ran(self):
+        core = {'items': [DECOMPOSED['items'][0]]}
+        core = rv.validate_core(SOURCE, core)
+        core['items'] = [i for i in core['items'] if i['type'] not in rv.MODEL_CORE_TYPES]
+        report, fake = run('essay', core=core)
+        self.assertFalse(any('같은 백엔드' in w for w in report['warnings']))
+        report, _ = run('essay')
+        self.assertTrue(any('같은 백엔드' in w for w in report['warnings']))
+
+    def test_first_person_policy_rejects_bad_genres(self):
+        with mock.patch.dict(rv.FIRST_PERSON_POLICY, {'genres': 'essay'}), self.assertRaises(InputError):
+            rv.first_person_policy()
+        with mock.patch.dict(rv.FIRST_PERSON_POLICY, {'action': []}), self.assertRaises(InputError):
+            rv.first_person_policy()
+
+    def test_detection_patterns(self):
+        self.assertTrue(rv.first_person_experience('저희는 어제 도착했어요.'))
+        self.assertTrue(rv.first_person_experience('나는 어제 친구를 만났다.'))
+        self.assertIn('quotation', ' '.join(rv.new_fact_flags("그는 '곧 갈게'라고 말했다.", '그는 말했다.')))
+        self.assertEqual(rv.writer_stats('그리고 왔다.')['connectors'],
+                         rv.writer_stats(unicodedata.normalize('NFD', '그리고 왔다.'))['connectors'])
+
+    def test_rhythm_sentences_keep_source_dots_and_fullwidth_marks(self):
+        self.assertEqual(rhythm.window('버전 3.14를 씁니다. 다음 문장.', 1), '버전 3.14를 씁니다.')
+        self.assertEqual(rhythm.sentences('끝났어요！ 다시 할까요？'), ['끝났어요！', '다시 할까요？'])
+        self.assertEqual(rhythm.sentences('점\u20243 표기. 다음.')[0], '점\u20243 표기.')
+
+    def test_addition_share_is_compared_before_rounding(self):
+        settings = rv.resolve_settings('ai', 'blog')
+        text = '가' * 999
+        draft = {'segments': [{'n': 1, 'text': text, 'origin': 'kept', 'covers': [], 'starts_paragraph': False},
+                              {'n': 2, 'text': '나' * 200, 'origin': 'added', 'covers': [], 'starts_paragraph': False,
+                               'addition_kind': 'detail', 'reason': '', 'model_first_person': False}]}
+        core = rv.validate_core(text, {'items': []})
+        report = rv.build_report(text, settings, core, draft, None)
+        self.assertTrue(any('한도' in w for w in report['warnings']))
 
 
 if __name__ == '__main__':

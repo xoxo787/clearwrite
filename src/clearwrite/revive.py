@@ -18,6 +18,7 @@ import json
 import re
 import tempfile
 import threading
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -138,7 +139,8 @@ BODY_RHYTHM_RULE = {
                "(~는데, ~고, ~지만, ~니까, ~면서)로 길게 이어지는 문장을 최소 1개(대개 50자 넘게), 15자 이하 짧은 문장을 "
                "최소 1개 둔다. 강하게 모드이므로 이웃한 서술·이유·결과를 한 호흡으로 이어 붙이거나 긴 문장을 쪼개 짧은 문장을 만들 수 있다."),
 }
-BODY_RHYTHM_LIMITS = ("긴 문장은 원문에 있는 내용만 잇고 새 사실·이유·감정을 지어내지 않는다. 모든 문장을 중간 길이(25~40자)로 "
+BODY_RHYTHM_LIMITS = ("긴 문장은 원문에 있는 내용만 잇고 새 사실·이유·감정을 지어내지 않는다. 이을 문장이 없는 한 문장짜리 "
+                      "문단은 긴 문장을 만들려고 내용을 늘리지 않는다. 모든 문장을 중간 길이(25~40자)로 "
                       "맞추지 않는다. 말높이와 확신 강도는 원문 그대로 둔다.")
 
 # Long writer commentary (owner decision 2026-12-19): blogs and essays have little inner speech,
@@ -164,10 +166,10 @@ STRENGTH_RULES = {
 
 FIRST_PERSON_WORD_RE = re.compile(
     r"(?<![가-힣])(?:나는|나도|나를|나의|나만|내가|내|나에게|나한테|저는|저도|저를|제가|저에게|저한테|"
-    r"우리는|우리가|우리도|우리를|우리의|우리)(?![가-힣])")
-EXPERIENCE_RE = re.compile(r"(?:었|았|였|했|웠|렸|겼|봤|왔|갔|됐|샀|썼|섰|쳤|냈|졌)(?:다|습니다|어요|지|던|는데|고)")
+    r"저희는|저희가|저희도|저희를|저희의|저희|우리는|우리가|우리도|우리를|우리의|우리)(?![가-힣])")
+EXPERIENCE_RE = re.compile(r"(?:었|았|였|했|웠|렸|겼|봤|왔|갔|됐|샀|썼|섰|쳤|냈|졌|났|켰|녔|텼|뤘|꿨)(?:다|습니다|어요|지|던|는데|고)")
 NEW_FACT_RE = {
-    "quotation": re.compile(r"[\"“”‘’「」『』]"),
+    "quotation": re.compile(r"[\"“”‘’「」『』]|'[^'\n]{1,80}'"),
     "source_phrase": re.compile(r"에\s?따르면|연구(?:에서|결과)|조사(?:에서|결과)|통계|보도|논문|according to|study|survey", re.I),
     "title_or_name": re.compile(r"[가-힣]{2,4}\s?(?:씨|님|선생님?|교수|박사|기자|작가)(?=$|[^가-힣]|[가이는은을를의에도와과께한])"),
     "latin_name": re.compile(r"\b[A-Z][a-zA-Z]{2,}\b"),
@@ -211,10 +213,12 @@ def resolve_settings(source: str, genre: str, strength: str = "auto") -> dict[st
 
 def first_person_policy() -> dict[str, Any]:
     action = FIRST_PERSON_POLICY.get("action")
-    if action not in {"opt_in", "block", "allow"}:
+    if action not in ("opt_in", "block", "allow"):
         raise InputError("FIRST_PERSON_POLICY action은 opt_in, block, allow 가운데 하나여야 합니다.")
-    return {"decision": FIRST_PERSON_POLICY.get("decision"), "action": action,
-            "genres": list(FIRST_PERSON_POLICY.get("genres", ()))}
+    genres = FIRST_PERSON_POLICY.get("genres", ())
+    if not isinstance(genres, (list, tuple)) or any(not isinstance(g, str) for g in genres):
+        raise InputError("FIRST_PERSON_POLICY genres는 글 종류 이름의 목록이어야 합니다.")
+    return {"decision": FIRST_PERSON_POLICY.get("decision"), "action": action, "genres": list(genres)}
 
 
 # ---------------------------------------------------------------------------
@@ -276,7 +280,7 @@ def validate_core(text: str, value: Any, *, terms: tuple[str, ...] = (), source:
         modality = raw.get("modality", "none")
         if modality not in MODALITIES:
             modality = "none"
-        origin = raw.get("origin") if raw.get("origin") in {"model", "user"} else "model"
+        origin = raw.get("origin") if raw.get("origin") in ("model", "user") else "model"
         kept.append({"type": kind, "summary": summary, "quote": quote, "modality": modality, "origin": origin})
     items = kept + engine_items(text, terms)
     if len(items) > MAX_CORE_ITEMS:
@@ -309,7 +313,9 @@ def validate_draft(text: str, value: Any, core: dict[str, Any], *, voice_sample:
         origin = raw.get("origin")
         if origin not in ORIGINS:
             raise InputError(f"{n}번 조각의 origin은 kept, rewritten, added 가운데 하나여야 합니다.")
-        covers = raw.get("covers") or []
+        covers = raw.get("covers")
+        if covers is None:
+            covers = []
         if not isinstance(covers, list) or any(not isinstance(c, str) for c in covers):
             raise InputError(f"{n}번 조각의 covers는 핵심 id 목록이어야 합니다.")
         unknown = [c for c in covers if c not in ids]
@@ -328,7 +334,11 @@ def validate_draft(text: str, value: Any, core: dict[str, Any], *, voice_sample:
             warnings.append(f"{n}번 조각이 세 문장을 넘습니다. 덧붙임을 골라 빼기 어려울 수 있습니다.")
         segments.append(segment)
     features = []
-    for raw in ((value.get("voice_features") or []) if collect_features else [])[:MAX_VOICE_FEATURES]:
+    raw_features = value.get("voice_features") if collect_features else None
+    if raw_features is not None and not isinstance(raw_features, list):
+        warnings.append("문체 특징이 목록이 아니어서 버렸습니다.")
+        raw_features = None
+    for raw in (raw_features or [])[:MAX_VOICE_FEATURES]:
         if not isinstance(raw, dict):
             continue
         quote = raw.get("quote")
@@ -421,8 +431,9 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
     base_numbers = Counter(number_signature(base))
     by_n = {s["n"]: s for s in segments}
     answers = {}
-    if model_check:
-        for row in model_check.get("items", []):
+    check_rows = model_check.get("items") if isinstance(model_check, dict) else None
+    if isinstance(check_rows, list):
+        for row in check_rows:
             if isinstance(row, dict) and isinstance(row.get("id"), str):
                 answers[row["id"]] = row
     rows = []
@@ -438,7 +449,9 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
         else:
             answer = answers.get(item["id"])
             verdict = answer.get("verdict") if answer else None
-            where = [n for n in (answer.get("segments") or []) if isinstance(n, int)] if answer else []
+            pointed = answer.get("segments") if answer else None
+            # bool is an int subclass: true must not stand for segment 1.
+            where = [n for n in pointed if type(n) is int] if isinstance(pointed, list) else []
             located = [by_n[n] for n in where if n in by_n]
             in_addition = [s["n"] for s in located if s["origin"] == "added"]
             located = [s for s in located if s["origin"] != "added"]
@@ -631,7 +644,8 @@ def check_task(text: str, core: dict[str, Any], draft: dict[str, Any]) -> dict[s
 
 
 def writer_stats(text: str, voice_sample: str = "") -> dict[str, Any]:
-    sample = text + ("\n" + voice_sample if voice_sample else "")
+    # Counted on an NFC copy so decomposed Hangul still matches; the source itself is never normalized.
+    sample = unicodedata.normalize("NFC", text + ("\n" + voice_sample if voice_sample else ""))
     sig = signals(sample)
     sents = rhythm_sentences(sample)
     endings = Counter(re.sub(r"[^가-힣]", "", s)[-2:] for s in sents if re.search(r"[가-힣]", s))
@@ -661,8 +675,8 @@ def _call(task: dict[str, Any], schema: dict[str, Any], *, backend: str, model: 
     if runner is None and (not info or not info.supported):
         raise ProviderError(("Codex" if backend == "codex" else "Claude Code") + " CLI가 없거나 지원 버전이 아닙니다.")
     prompt = json.dumps(task, ensure_ascii=False, allow_nan=False)
-    with tempfile.TemporaryDirectory(prefix="clearwrite-revive-") as folder:
-        result = (runner or _run)(info, prompt, Path(folder), model, timeout, cancel, schema)
+    with tempfile.TemporaryDirectory(prefix="clearwrite-revive-", ignore_cleanup_errors=True) as folder:
+        result = (runner if runner is not None else _run)(info, prompt, Path(folder), model, timeout, cancel, schema)
     if cancel.is_set():
         raise ModelCancelled("요청을 취소했습니다.")
     return result
@@ -747,7 +761,7 @@ def revive(text: str, *, source: str, genre: str, strength: str = "auto", backen
     report.update(backend=backend, model=model or "cli_default", check_backend=check_backend,
                   check_model=check_model or "cli_default", model_requests=calls, core_origin=core_origin,
                   terms=list(terms), voice_sample_used=bool(voice))
-    if check_backend == backend:
+    if model_check is not None and check_backend == backend:
         report["warnings"].append("다시 쓰기와 핵심 대조를 같은 백엔드로 했습니다. 같은 계열 모델의 자기 검사는 순환이 생길 수 있습니다.")
     return report
 
@@ -769,12 +783,12 @@ def build_report(text: str, settings: dict[str, Any], core: dict[str, Any], draf
     share = round(added_visible / source_visible, 3)
     length_ratio = round(visible_length(full) / source_visible, 3)
     base_ratio = round(visible_length(base) / source_visible, 3)
-    if share > settings["addition_limit"]:
+    if added_visible / source_visible > settings["addition_limit"]:
         warnings.append(f"덧붙임 분량이 원문의 {share:.0%}로 한도 {settings['addition_limit']:.0%}를 넘었습니다(한도는 미검증 초기값).")
     low, high = settings["length_range"]
-    if not low <= length_ratio <= high:
+    if not low <= visible_length(full) / source_visible <= high:
         warnings.append(f"덧붙임을 모두 넣은 분량이 원문의 {length_ratio:.3f}배로 범위 {low}~{high}배 밖입니다(범위는 미검증 초기값).")
-    if base_ratio < low:
+    if visible_length(base) / source_visible < low:
         warnings.append(f"덧붙임을 모두 빼면 원문의 {base_ratio:.3f}배입니다. 원문 내용이 줄었을 수 있습니다.")
     if check["suspected_additions"]:
         warnings.append("원문과 겹침이 적은데 덧붙임으로 표시되지 않은 조각: "
@@ -891,13 +905,18 @@ def parse_keep(value: str | list[int] | None, report: dict[str, Any]) -> list[in
         if cleaned == "none":
             return []
         if cleaned == "default":
-            return list(report.get("default_selected_additions") or [])
-        if cleaned == "all":
+            # The report's own default list is checked like typed numbers below.
+            default = report.get("default_selected_additions")
+            numbers = list(default) if isinstance(default, list) else [None]
+        elif cleaned == "all":
             return [a["number"] for a in additions if a.get("selectable", True)]
-        try:
-            numbers = [int(x) for x in cleaned.split(",") if x]
-        except ValueError:
-            raise InputError("--keep-additions에는 1,3처럼 쉼표로 구분한 번호나 none, default, all을 쓰세요.") from None
+        else:
+            try:
+                numbers = [int(x) for x in cleaned.split(",") if x]
+                if not numbers:
+                    raise ValueError
+            except ValueError:
+                raise InputError("--keep-additions에는 1,3처럼 쉼표로 구분한 번호나 none, default, all을 쓰세요.") from None
     else:
         numbers = list(value)
     if any(type(n) is not int for n in numbers) or len(set(numbers)) != len(numbers) or \
@@ -923,8 +942,15 @@ def select_additions(report: dict[str, Any], keep: str | list[int] | None, *,
             raise InputError("검수 JSON의 조각 형식이 올바르지 않습니다.")
     if report.get("status") == "unconfirmable" and not acknowledge_missing:
         raise InputError("결말이나 주장이 빠진 결과입니다. 확인했다면 --acknowledge-missing을 붙여 다시 실행하세요.")
+    raw_additions = report.get("additions")
+    if raw_additions is None:
+        raw_additions = []
+    if not isinstance(raw_additions, list) or any(
+            not isinstance(a, dict) or a.get("number") != n or type(a.get("segment")) is not int
+            for n, a in enumerate(raw_additions, 1)):
+        raise InputError("검수 JSON의 덧붙임 목록 형식이 올바르지 않습니다.")
     numbers = parse_keep(keep, report)
-    additions = {a["number"]: a for a in report.get("additions") or []}
+    additions = {a["number"]: a for a in raw_additions}
     notices = []
     for n in numbers:
         addition = additions[n]
@@ -960,5 +986,8 @@ def summary_lines(report: dict[str, Any]) -> list[str]:
             lines.append(f"    경고: {w}")
     for w in report["warnings"]:
         lines.append(f"경고: {w}")
-    lines.append("덧붙임은 아직 확정되지 않았습니다. revive-select로 고르세요. 의미 보존 증명이 아닙니다.")
+    if report.get("finalized"):
+        lines.append(f"덧붙임 {len(report.get('selected_additions') or [])}곳을 골라 확정했습니다. 의미 보존 증명이 아닙니다.")
+    else:
+        lines.append("덧붙임은 아직 확정되지 않았습니다. revive-select로 고르세요. 의미 보존 증명이 아닙니다.")
     return lines

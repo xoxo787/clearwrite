@@ -15,6 +15,7 @@
 - Added `scripts/revive_repeat.py`, which compares repeated revive runs per condition (mean, standard deviation, range, exact permutation test) to tell prompt effects from run-to-run variation. `--name` sets the output file stem.
 - Added `scripts/revive_compare.py` and live Claude (sonnet) revive examples in `examples/revive/` with metrics in `reports/revive/`.
 - Pre-push review fixes: output paths that differ only in letter case now count as the same file on Windows (all commands); screen revive requests with non-string choices are an input error instead of a dropped connection; `revive --stage decompose` refuses `--report`, which it never wrote; unticking the missing-ending check clears the addition picks; the revive summary no longer contradicts preselected additions.
+- Revive commands that write a report and a text undo the report if the text write fails (a new report is removed, a forced one is restored). The revive engine now rejects or ignores malformed model and report values instead of crashing (wrong types in core, check, segments, voice features and additions; `true` no longer counts as segment 1; `--keep-additions default` is range-checked), compares addition and length limits before rounding, warns about a same-backend self-check only when a check ran, and detects 저희, more past-tense forms and paired ASCII single quotes. Sentence splitting keeps decimal dots in excerpts and accepts fullwidth ！？。. Recorded metrics are unchanged.
 
 ## 0.5.0 — 2026-12-18
 

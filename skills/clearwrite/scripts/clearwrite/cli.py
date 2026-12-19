@@ -14,7 +14,7 @@ from .core import (InputError, MODES, DEFAULT_MIN_RETENTION, analyze, apply_plan
                    proposal_schema, resolve_proposals, verify)
 from .disclosure import PRESETS as DISCLOSURE_PRESETS, build_disclosure
 from .export import export_docx_tracked, export_html_proof
-from .io import dumps, ensure_destination, read_json, read_text, write_bytes, write_text
+from .io import dumps, ensure_destination, read_json, read_text, write_bytes, write_text, write_text_then
 from .personas import BUILTIN_PERSONAS, PERSONAS, edit_budget, gate_options, get_persona, resolve_style
 from .styles import KEEP, STYLES, conformance
 from .providers import ProviderError, ollama_plan
@@ -229,6 +229,16 @@ def doctor() -> dict[str, Any]:
             "live_inference_tested_by_doctor": False, "network_requests": 0}
 
 
+def write_report_then_output(report_path: str | None, report_text: str, value: Any, output: str | None,
+                             force: bool, inputs: tuple[str, ...]) -> None:
+    """Write the review report and the text output together: if the output fails, the report
+    written just before is undone, so the two never disagree."""
+    if not report_path:
+        emit(value, output, force, inputs)
+        return
+    write_text_then(report_path, report_text, lambda: emit(value, output, force, inputs), force=force, inputs=inputs)
+
+
 def _paths_collide(outputs: list[str]) -> bool:
     """Two output paths that name the same file. normcase folds case on Windows, where a new
     'Result.json' and 'result.json' are one file."""
@@ -266,9 +276,7 @@ def run_revive_host(args: argparse.Namespace) -> int:
         raise InputError("revive-check에는 --core와 --draft가 필요합니다.")
     check = read_json(args.check) if args.check else None
     report = rv.host_report(text, core=core, draft=draft, check=check, **common)
-    if args.report:
-        write_text(args.report, dumps(report), force=args.force, inputs=inputs)
-    emit(report["review_text"], args.output, args.force, inputs)
+    write_report_then_output(args.report, dumps(report), report["review_text"], args.output, args.force, inputs)
     print("\n".join(rv.summary_lines(report)), file=sys.stderr)
     return 2 if report["status"] == "unconfirmable" else 0
 
@@ -284,9 +292,8 @@ def run_revive(args: argparse.Namespace) -> int:
             ensure_destination(path, force=args.force, inputs=inputs)
         report = read_json(args.report)
         selection = rv.select_additions(report, args.keep_additions, acknowledge_missing=args.acknowledge_missing)
-        if args.final_report:
-            write_text(args.final_report, dumps(rv.finalized_report(report, selection)), force=args.force, inputs=inputs)
-        emit(selection["text"], args.output, args.force, inputs)
+        write_report_then_output(args.final_report, dumps(rv.finalized_report(report, selection)),
+                                 selection["text"], args.output, args.force, inputs)
         for notice in selection["notices"]:
             print(f"경고: {notice}", file=sys.stderr)
         print(f'덧붙임 {len(selection["selected_additions"])}곳을 남겼습니다. 의미 보존 증명이 아닙니다.', file=sys.stderr)
@@ -322,9 +329,7 @@ def run_revive(args: argparse.Namespace) -> int:
     core = read_json(args.core) if args.core else None
     report = rv.revive(text, check_backend=args.check_backend, check_model=args.check_model, voice=voice,
                        core=core, **common)
-    if args.report:
-        write_text(args.report, dumps(report), force=args.force, inputs=inputs)
-    emit(report["review_text"], args.output, args.force, inputs)
+    write_report_then_output(args.report, dumps(report), report["review_text"], args.output, args.force, inputs)
     print("\n".join(rv.summary_lines(report)), file=sys.stderr)
     return 2 if report["status"] == "unconfirmable" else 0
 
