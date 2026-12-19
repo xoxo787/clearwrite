@@ -33,6 +33,9 @@
   const emptyChanges = Array.from($('changes').childNodes).map(node => node.cloneNode(true));
   const genreOption = () => $('revive-genre').selectedOptions[0];
   const reviveBlocked = () => !!genreOption().dataset.blocked;
+  const strengthNames = {weak:'약하게', strong:'강하게'};
+  // 'auto' follows the genre's default; the engine resolves the same value (revive.resolve_settings).
+  const reviveStrength = () => $('revive-strength').value==='auto' ? genreOption().dataset.strength : $('revive-strength').value;
   const reviveCurrent = () => state.feature==='revive' && state.revive && state.revive.generation===state.generation &&
     state.revive.report.source_text===$('input').value;
   const count = text => Array.from(text).length;
@@ -57,6 +60,7 @@
     for (const radio of document.querySelectorAll('input[name="feature"]')) radio.disabled=state.busy || state.stopped;
     $('revive-genre').disabled=state.busy || state.stopped;
     $('revive-source').disabled=state.busy || state.stopped;
+    $('revive-strength').disabled=state.busy || state.stopped || reviveBlocked();
     $('analyze').disabled=state.busy || state.stopped;
     $('example').disabled=state.busy || state.stopped;
     $('backend').disabled=state.busy || state.stopped;
@@ -88,6 +92,8 @@
     $('previous-change').disabled=!navigable;
     $('next-change').disabled=!navigable;
     const hasBase=hasResult && state.basePlan && state.basePlan.edits.length>0;
+    // A dimmed (stale) result keeps its cards for reading, but its picks cannot change.
+    for (const box of document.querySelectorAll('#changes .edit-toggle')) box.disabled=!hasResult;
     $('select-all-edits').disabled=!hasBase;
     $('clear-all-edits').disabled=!hasBase;
   }
@@ -301,11 +307,20 @@
     }
     resetStyle();
     resetDisclosure();
-    $('result').classList.remove('stale');
+    paintPolish();
+    const dropped=state.initialRejected.length, totalBase=state.basePlan?state.basePlan.edits.length:result.changes.length;
+    message(result.status==='blocked'?'보존 검사에 걸려 원문을 유지했습니다. 수정 제안과 차단 이유를 확인하세요.':
+      (result.changes.length?`${result.changes.length}곳을 적용했습니다.${dropped?` 다른 제안 ${dropped}곳은 보존 검사에 걸려 제외되었습니다.`:''} 카드 체크박스로 수정을 하나씩 켜고 끌 수 있습니다.`:(totalBase?'모든 수정을 해제해 원문을 유지했습니다.':'수정할 필요가 없는 글로 판단해 원문을 유지했습니다.')),result.status==='blocked'?'error':'success');
+    actions(); if (result.changes.length) selectChange(result.changes[0].id);
+  }
+  function paintPolish() {
+    // Draws the last polish result into the shared panes; also used when switching back from revive.
+    const result=state.result, fresh=!!current();
+    $('result').classList.toggle('stale',!fresh);
     $('demo-badge').textContent='예시 · 저장된 편집안 · 모델 요청 없음';
     $('demo-badge').hidden=!result.demonstration;
     segments($('original-diff'),result.before_segments); segments($('result'),result.after_segments);
-    reasons(result); renderAuxPanels(result); $('edit-toggle').hidden=false; showOriginal(false);
+    reasons(result); renderAuxPanels(result); $('edit-toggle').hidden=!fresh; showOriginal(!fresh);
     $('result-count').textContent=`${count(result.text).toLocaleString()}자 · ${label[result.backend]||'로컬 검사'}${result.persona&&result.backend!=='preserve'?' · '+result.persona.label:''}`;
     const dropped=state.initialRejected.length;
     const fit=result.style_conformance&&result.style_conformance.after;
@@ -321,9 +336,6 @@
       `적용 차단 · ${verification.failures.map(code=>errors[code]||code).join(' · ')} · 원문을 유지했습니다.`;
     $('details').textContent=JSON.stringify(result,null,2);
     $('analysis-summary').textContent=`로컬 규칙 후보 점수 ${result.before.ai_style_score} → ${result.after.ai_style_score} / 100. 모델 문체 점수와 별개의 편집 후보 지표입니다.`;
-    message(result.status==='blocked'?'보존 검사에 걸려 원문을 유지했습니다. 수정 제안과 차단 이유를 확인하세요.':
-      (result.changes.length?`${result.changes.length}곳을 적용했습니다.${dropped?` 다른 제안 ${dropped}곳은 보존 검사에 걸려 제외되었습니다.`:''} 카드 체크박스로 수정을 하나씩 켜고 끌 수 있습니다.`:(totalBase?'모든 수정을 해제해 원문을 유지했습니다.':'수정할 필요가 없는 글로 판단해 원문을 유지했습니다.')),result.status==='blocked'?'error':'success');
-    actions(); if (result.changes.length) selectChange(result.changes[0].id);
   }
   function resetStyle() {
     state.style=null;
@@ -364,20 +376,19 @@
   }
   $('input').placeholder=$('input').placeholder.replace(/\\n/g,'\n');
   $('input').addEventListener('input',() => {
-    state.generation++; state.basePlan=null; state.selectedIds.clear(); state.initialRejected=[];
+    // The old result and its picks stay visible (dimmed) until a new run; every action on them checks current().
+    state.generation++;
     $('input-count').textContent=`${count($('input').value).toLocaleString()}자`;
     resetStyle(); resetDisclosure(); $('notes-panel').hidden=true; $('rejected-panel').hidden=true; $('revive-panel').hidden=true;
     $('change-rate').textContent='—'; $('change-rate-detail').textContent='원문이 바뀌었습니다. 다시 윤문하면 계산합니다.'; $('demo-badge').hidden=true;
-    if (state.result) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 이전 결과를 복사하려면 원문을 되돌리거나 다시 윤문하세요.'); }
-    else if (state.revive) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 다시 살리거나 원문을 되돌리세요.'); }
+    if (state.feature==='polish' && state.result) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 이전 결과를 복사하려면 원문을 되돌리거나 다시 윤문하세요.'); }
+    else if (state.feature==='revive' && state.revive) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 다시 살리거나 원문을 되돌리세요.'); }
     else message($('input').value.trim()?(state.feature==='revive'?'글 종류를 고르고 전송 동의 후 살리세요.':'모델을 선택하고 전송 동의 후 윤문하세요.'):'글을 붙여 넣거나 예시를 열어 시작하세요.');
     $('edit-toggle').hidden=true; showOriginal(true); actions();
     if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
   });
-  function clearResults() {
-    // Switching features starts over: a polish result and a revive result never share the panes.
-    state.generation++; state.result=null; state.revive=null; state.basePlan=null; state.selectedIds.clear(); state.initialRejected=[];
-    resetStyle(); resetDisclosure();
+  function emptyPanes() {
+    // Empty shared panes for the current feature. Results stay in state.result / state.revive.
     for (const id of ['notes-panel','rejected-panel','revive-panel']) $(id).hidden=true;
     $('result').classList.remove('stale'); $('result').replaceChildren(...emptyResult.map(node=>node.cloneNode(true)));
     $('changes').replaceChildren(...emptyChanges.map(node=>node.cloneNode(true)));
@@ -388,24 +399,41 @@
     }
     $('result-count').textContent='—'; $('change-count').textContent='0곳'; $('demo-badge').hidden=true;
     $('verification').textContent=state.feature==='revive'?'살리기 결과가 나오면 핵심 보존(사건·결말·주장·숫자)과 분량을 원문과 대조해 보여 줍니다.':'숫자·인용·변경량을 적용 전에 검사합니다.';
-    $('change-rate').textContent='—'; $('details').textContent='';
+    $('details').textContent='';
     $('edit-toggle').hidden=true; showOriginal(true);
-    if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
+  }
+  function restoreFeature() {
+    // Owner decision 2026-12-19: each feature keeps its last result (and its picks) across switches.
+    emptyPanes();
+    if (state.feature==='revive' && state.revive) {
+      drawRevive();
+      message(reviveCurrent()?'이전 살리기 결과입니다. 고른 덧붙임도 그대로입니다.':'이전 살리기 결과입니다. 원문이 바뀌어 흐리게 표시합니다. 다시 살리거나 원문을 되돌리세요.', reviveCurrent()?'success':'');
+      return;
+    }
+    if (state.feature==='polish' && state.result) {
+      paintPolish(); actions();
+      if (current() && state.result.changes.length) selectChange(state.selected||state.result.changes[0].id);
+      message(current()?'이전 다듬기 결과입니다. 고른 수정도 그대로입니다.':'이전 다듬기 결과입니다. 원문이 바뀌어 흐리게 표시합니다. 다시 윤문하거나 원문을 되돌리세요.', current()?'success':'');
+      return;
+    }
+    message(state.feature==='revive'?'살리기: 글 종류와 원문 종류를 고르고 모델 전송에 동의한 뒤 [살리기]를 누르세요. [예시 체험]은 저장된 결과를 보여 주며 모델 요청이 없습니다.':
+      ($('input').value.trim()?'모델을 선택하고 전송 동의 후 윤문하세요.':'글을 붙여 넣거나 예시를 열어 시작하세요.'));
   }
   function reviveSummary() {
     const option=genreOption(), summary=$('revive-summary'); summary.replaceChildren();
     const name=document.createElement('strong');
+    $('revive-strength').options[0].textContent=option.dataset.blocked?'글 종류 기본값':`글 종류 기본값 · ${strengthNames[option.dataset.strength]}`;
     if (option.dataset.blocked) {
       summary.classList.add('blocked'); name.textContent='살리기를 쓰지 않는 글';
       summary.append(name,document.createTextNode(` — ${option.dataset.blocked} 화면에서는 위의 [다듬기]를 고르세요.`));
       return;
     }
     summary.classList.remove('blocked');
-    const strong=option.dataset.strength==='strong';
-    name.textContent=option.textContent.split(' · ')[0]+' · '+(strong?'강하게':'약하게');
+    const effective=reviveStrength(), strong=effective==='strong', changed=effective!==option.dataset.strength;
+    name.textContent=option.textContent.split(' · ')[0]+' · '+strengthNames[effective]+(changed?` (기본 ${strengthNames[option.dataset.strength]}에서 바꿈)`:'');
     const voice=$('revive-source').value==='ai'?`${$('revive-source').selectedOptions[0].textContent.split(' · ')[1]}로 다시 씁니다.`:'필자의 문체 특징(문체 예시가 있으면 함께)을 살려 다시 씁니다.';
     const defaults=option.textContent.includes('기본 선택')?'덧붙임은 넣은 상태로 시작하고, 하나씩 뺄 수 있습니다.':'덧붙임은 모두 뺀 상태로 시작하고, 원하는 것만 골라 넣습니다.';
-    summary.append(name,document.createTextNode(` — ${voice} ${strong?'문장을 다시 짜고 장면·속말·논평을 덧붙일 수 있습니다.':'문단 순서는 두고 문장을 다듬으며, 덧붙임은 적게 냅니다.'} 원문에 없는 내용은 모두 표시하고, 고르기 전에는 결과에 넣지 않습니다. ${defaults} 숫자·결말·주장은 원문과 대조합니다.`));
+    summary.append(name,document.createTextNode(` — ${voice} ${strong?'문장을 다시 짜고 장면·속말·논평을 덧붙일 수 있습니다.':'문단 순서는 두고 문장을 다듬으며, 덧붙임은 적게 냅니다.'}${changed&&!strong?' 덧붙임 한도와 분량 상한도 약하게 기준으로 줄어듭니다.':''} 원문에 없는 내용은 모두 표시하고, 고르기 전에는 결과에 넣지 않습니다. ${defaults} 숫자·결말·주장은 원문과 대조합니다.`));
   }
   function applyFeature() {
     state.feature=document.querySelector('input[name="feature"]:checked').value;
@@ -417,14 +445,13 @@
     $('changes-heading').textContent=revive?'덧붙임 고르기':'어떻게, 왜?';
     $('select-all-edits').title=revive?'고를 수 있는 덧붙임 모두 넣기':'모든 제안 적용';
     $('clear-all-edits').title=revive?'덧붙임 모두 빼기':'모든 제안 원문 유지';
-    reviveSummary(); personaSummary(); clearResults();
-    message(revive?'살리기: 글 종류와 원문 종류를 고르고 모델 전송에 동의한 뒤 [살리기]를 누르세요. [예시 체험]은 저장된 결과를 보여 주며 모델 요청이 없습니다.':
-      ($('input').value.trim()?'모델을 선택하고 전송 동의 후 윤문하세요.':'글을 붙여 넣거나 예시를 열어 시작하세요.'));
+    reviveSummary(); personaSummary(); restoreFeature();
     actions();
   }
   for (const radio of document.querySelectorAll('input[name="feature"]')) radio.addEventListener('change',applyFeature);
   $('revive-genre').onchange=() => { reviveSummary(); actions(); };
   $('revive-source').onchange=reviveSummary;
+  $('revive-strength').onchange=reviveSummary;
   async function reviveRun() {
     if (!$('input').value.trim()) { message('먼저 살릴 글을 넣어 주세요.','error'); $('input').focus(); return; }
     if (reviveBlocked()) { message(genreOption().dataset.blocked,'error'); return; }
@@ -433,7 +460,7 @@
     }
     const generation=state.generation, source=$('revive-source').value;
     message(`${label[$('backend').value]}에서 글을 살리고 있습니다. 모델 요청은 2~3번입니다(핵심 뽑기 · 다시 쓰기 · 핵심 대조).`,'loading');
-    const data={action:'revive',text:$('input').value,source,genre:$('revive-genre').value,backend:$('backend').value,
+    const data={action:'revive',text:$('input').value,source,genre:$('revive-genre').value,strength:$('revive-strength').value,backend:$('backend').value,
       model:$('model').value.trim(),terms:parseTerms(),allow_model:true};
     if (source==='human' && $('voice').value.trim()) data.voice=$('voice').value;
     await job(data,generation,result=>renderRevive(result,generation));
@@ -443,9 +470,6 @@
     if (generation!==state.generation || report.source_text!==$('input').value) return;
     state.revive={report, generation, selection:report.selection, acknowledged:false,
       keep:new Set(report.selection?report.selection.selected_additions:[])};
-    $('result').classList.remove('stale');
-    $('demo-badge').textContent='예시 · 저장된 살리기 결과 · 모델 요청 없음';
-    $('demo-badge').hidden=!report.demonstration;
     drawRevive();
     const total=report.additions.length, picked=state.revive.keep.size;
     message(report.status==='unconfirmable'?'결말이나 주장이 빠진 결과입니다. 아래 검사 결과를 확인하고, 확인했다고 표시해야 덧붙임을 고를 수 있습니다.':
@@ -558,7 +582,10 @@
     const report=state.revive.report, selection=state.revive.selection;
     reviveParagraphs(report); additionCards(report); revivePanel(report);
     const who=report.demonstration?'예시':`${label[report.backend]||report.backend} · ${report.settings.voice_label}`;
-    $('result-count').textContent=`${selection?count(selection.text).toLocaleString()+'자':'고르기 전'} · ${who}`;
+    $('result-count').textContent=`${selection?count(selection.text).toLocaleString()+'자':'고르기 전'} · ${who} · ${strengthNames[report.settings.strength]||report.settings.strength}`;
+    $('result').classList.toggle('stale',!reviveCurrent());
+    $('demo-badge').textContent='예시 · 저장된 살리기 결과 · 모델 요청 없음';
+    $('demo-badge').hidden=!report.demonstration;
     $('change-count').textContent=`${state.revive.keep.size}/${report.additions.length}곳`;
     $('details').textContent=JSON.stringify({...report, selection},null,2);
     $('analysis-summary').textContent='살리기 검수 기록 전체입니다. 덧붙임마다 이유·경고·원문 겹침 비율이 있습니다.';
@@ -673,7 +700,7 @@
         $('input').value=report.source_text; state.generation++; $('input-count').textContent=`${count(report.source_text)}자`;
         $('model-consent').checked=false;
         for (const option of $('revive-genre').options) option.selected=option.value===report.settings.genre;
-        $('revive-source').value=report.settings.source; reviveSummary();
+        $('revive-source').value=report.settings.source; $('revive-strength').value=report.settings.strength_requested||'auto'; reviveSummary();
         renderRevive(report,state.generation);
         return;
       }

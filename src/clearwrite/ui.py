@@ -1,11 +1,14 @@
 """Loopback editor: consent-gated rewriting, model style assessments and diffs."""
 from __future__ import annotations
+import errno
 import html
 import json
+import os
 from functools import partial
 from pathlib import Path
 import re
 import secrets
+import socket
 import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -53,8 +56,14 @@ def revive_genre_options() -> str:
         g = rv.GENRES[gid]
         default = ' · 덧붙임 기본 선택' if g.default_selected else ''
         out.append(f'<option value="{g.id}" data-blocked="{html.escape(g.blocked_reason)}" data-strength="{g.auto}"'
-                   f'{" selected" if g.id == "blog" else ""}>{html.escape(g.label)} · {STRENGTH_LABELS[g.auto]}{default}</option>')
+                   f'{" selected" if g.id == "blog" else ""}>{html.escape(g.label)} · {"기본 " if g.auto != "blocked" else ""}{STRENGTH_LABELS[g.auto]}{default}</option>')
     return ''.join(out)
+
+def revive_strength_options() -> str:
+    # 'auto' follows the genre (blog weak, essay and fiction strong). 'off' is left out: it only blocks.
+    return ('<option value="auto" selected>글 종류 기본값</option>'
+            '<option value="weak">약하게 · 문단 순서 유지, 덧붙임 적게</option>'
+            '<option value="strong">강하게 · 문장 재구성, 덧붙임 허용</option>')
 
 def revive_source_options() -> str:
     return (f'<option value="ai" selected>AI가 쓴 초안 · {html.escape(rv.VOICE["title"])} 목소리</option>'
@@ -70,6 +79,7 @@ PAGE = (
     .replace('__DISCLOSURE_OPTIONS__', disclosure_options())
     .replace('__GENRE_OPTIONS__', revive_genre_options())
     .replace('__SOURCE_OPTIONS__', revive_source_options())
+    .replace('__STRENGTH_OPTIONS__', revive_strength_options())
     .replace('__VOICE_TITLE__', html.escape(rv.VOICE['title']))
 )
 DEMO_TEXT = ('처음 도구를 사용하는 분들은 다음 절차를 참고하여 설정을 진행할 수 있습니다. '
@@ -267,8 +277,18 @@ def revive_select(data: dict) -> dict:
     view = revive_view(data['report'], keep, acknowledged)['selection']
     return {**view, 'model_requests': 0}
 
+class PortInUse(InputError):
+    """A fixed port that another program already holds. Port 0 (automatic) never raises this."""
+
+# Windows lets a second socket share a port when both ask for SO_REUSEADDR, so the editor
+# could start "successfully" while another program answered its requests. Bind exclusively there.
+EXCLUSIVE_BIND = os.name == 'nt' and hasattr(socket, 'SO_EXCLUSIVEADDRUSE')
+PORT_BUSY_ERRNOS = {errno.EADDRINUSE, errno.EACCES}
+PORT_BUSY_WINERRORS = {10048, 10013}  # WSAEADDRINUSE, WSAEACCES (held exclusively or reserved)
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    allow_reuse_address = not EXCLUSIVE_BIND
     def __init__(self, port: int = 0):
         if type(port) is not int or not 0 <= port <= 65535:
             raise InputError('유효하지 않은 포트입니다.')
@@ -276,11 +296,19 @@ class Server(ThreadingHTTPServer):
         self.processing = threading.BoundedSemaphore(2)
         self.jobs = Jobs(self.processing)
         self.instance_id = secrets.token_urlsafe(18)
-        super().__init__(('127.0.0.1', port), Handler)
+        try:
+            super().__init__(('127.0.0.1', port), Handler)
+        except OSError as exc:
+            if port and (exc.errno in PORT_BUSY_ERRNOS or getattr(exc, 'winerror', None) in PORT_BUSY_WINERRORS):
+                raise PortInUse(f'{port}번 포트는 이미 다른 프로그램이 쓰고 있거나 이 컴퓨터에서 쓸 수 없습니다. '
+                                '다른 포트를 고르거나 --port 0(자동)으로 실행하세요.') from exc
+            raise
         self.origin = f'http://127.0.0.1:{self.server_port}'
     def server_bind(self) -> None:
         # This editor only serves loopback. HTTPServer's reverse-DNS lookup is
         # unnecessary and can delay startup on hosts with a slow resolver.
+        if EXCLUSIVE_BIND:
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address[:2]
     def server_close(self) -> None:

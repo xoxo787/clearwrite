@@ -666,6 +666,54 @@ class ScreenTests(unittest.TestCase):
         self.assertIsNone(report['selection'])
 
 
+class ScreenChoiceTests(unittest.TestCase):
+    """Owner decisions 2026-12-19: strength is chosen on screen; each feature keeps its last result."""
+
+    def test_strength_select_defaults_to_the_genre(self):
+        from clearwrite.ui import PAGE
+        self.assertIn('id="revive-strength"', PAGE)
+        for value in ('auto" selected', 'weak"', 'strong"'):
+            self.assertIn(f'<option value="{value}', PAGE)
+        self.assertNotIn('<option value="off"', PAGE)   # 'off' only blocks; polish covers that case
+        self.assertIn('블로그 · 기본 약하게', PAGE)
+        self.assertIn('에세이 · 기본 강하게', PAGE)
+        self.assertNotIn('__STRENGTH_OPTIONS__', PAGE)
+        script = (ROOT / 'src/clearwrite/web/app.js').read_text(encoding='utf-8')
+        self.assertIn("strength:$('revive-strength').value", script)
+        self.assertIn("$('revive-strength').disabled=state.busy || state.stopped || reviveBlocked();", script)
+
+    def test_chosen_strength_reaches_the_engine_and_blocks_stay(self):
+        from clearwrite.ui import revive_job, validate_revive_request
+        base = {'action': 'revive', 'text': SOURCE, 'source': 'ai', 'backend': 'claude', 'allow_model': True}
+        with mock.patch.object(rv, '_call', side_effect=fake_call):
+            weak = revive_job({**base, 'genre': 'essay', 'strength': 'weak'}, threading.Event())
+            strong = revive_job({**base, 'genre': 'blog', 'strength': 'strong'}, threading.Event())
+        self.assertEqual((weak['settings']['strength'], weak['settings']['addition_limit']), ('weak', rv.WEAK_ADDITION_LIMIT))
+        self.assertEqual(strong['settings']['strength'], 'strong')
+        for genre in ('notice', 'technical', 'academic'):
+            for strength in ('auto', 'weak', 'strong'):
+                with self.assertRaises(rv.ReviveBlocked):
+                    validate_revive_request({**base, 'genre': genre, 'strength': strength})
+        with self.assertRaises(InputError):
+            validate_revive_request({**base, 'genre': 'essay', 'strength': 'loud'})
+
+    def test_switching_features_restores_instead_of_clearing(self):
+        script = (ROOT / 'src/clearwrite/web/app.js').read_text(encoding='utf-8')
+        self.assertNotIn('clearResults', script)
+        switch = script.split('function applyFeature()', 1)[1].split('\n  }\n', 1)[0]
+        self.assertIn('restoreFeature()', switch)
+        self.assertNotIn('state.generation++', switch)
+        self.assertNotIn('state.revive=null', switch)
+        self.assertNotIn('state.result=null', switch)
+        restore = script.split('function restoreFeature()', 1)[1].split('\n  }\n', 1)[0]
+        self.assertIn('drawRevive()', restore)
+        self.assertIn('paintPolish()', restore)
+        # Picks survive a text edit too: the edit only bumps the generation, which dims the old result.
+        listener = script.split("$('input').addEventListener('input',() => {", 1)[1].split('\n  });', 1)[0]
+        self.assertNotIn('state.basePlan=null', listener)
+        self.assertNotIn('state.revive=null', listener)
+
+
 class SkillReviveTextTests(unittest.TestCase):
     def test_skill_routes_requests_and_documents_the_host_path(self):
         text = (ROOT / 'skills/clearwrite/SKILL.md').read_text(encoding='utf-8')
