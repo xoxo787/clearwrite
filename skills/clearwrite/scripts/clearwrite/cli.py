@@ -92,7 +92,7 @@ def parser() -> argparse.ArgumentParser:
     c = sub.add_parser("revive", help="살리기: 글을 다시 쓰고 원문에 없는 덧붙임을 표시. 덧붙임은 revive-select로 골라 확정")
     c.add_argument("input", help="UTF-8 텍스트/Markdown 파일. - 는 표준입력")
     c.add_argument("--source", choices=list(REVIVE_SOURCES), required=True,
-                   help=f"원문 종류(필수, 자동 판별 안 함): ai는 {REVIVE_VOICE['label']} 목소리, human은 필자 문체 증폭")
+                   help=f"원문 종류(필수, 자동 판별 안 함): ai는 {REVIVE_VOICE['title']} 목소리, human은 필자 문체 증폭")
     c.add_argument("--genre", choices=list(REVIVE_GENRES), required=True,
                    help="글 종류. notice·technical·academic은 살리기를 하지 않고 다듬기를 안내")
     c.add_argument("--strength", choices=list(REVIVE_STRENGTHS), default="auto",

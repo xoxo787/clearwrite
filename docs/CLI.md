@@ -73,7 +73,7 @@ python rewrite.py revive draft.txt --source ai --genre essay --backend claude --
 python rewrite.py revive-select revive.json --keep-additions 2 -o final.txt --final-report final.json
 ```
 
-- `--source ai|human`은 필수입니다. 자동 판별은 하지 않습니다. `ai`는 소설가 목소리(임시 이름 박훈, `revive.VOICE`에서 바꿈)를 쓰고, `human`은 필자 문체를 살립니다(`--voice`로 다른 글 샘플 추가 가능).
+- `--source ai|human`은 필수입니다. 자동 판별은 하지 않습니다. `ai`는 소설가 동동의 목소리(`revive.VOICE`, 서술은 짧게·속말과 논평은 길게 번갈아 쓰는 리듬 규칙 포함)를 쓰고, `human`은 필자 문체를 살립니다(`--voice`로 다른 글 샘플 추가 가능).
 - `--genre`: `blog`(자동 약하게), `essay`·`fiction`(자동 강하게). `notice`·`technical`·`academic`은 살리기를 하지 않고 모델도 부르지 않습니다(종료 코드 2, 다듬기 안내). `--strength off`도 같습니다.
 - 덧붙임 한도·분량 범위·리듬 목표는 설계 문서 §7의 미검증 초기값입니다. 결과에 `calibrated: false`로 남습니다.
 - 기본 선택: 소설만 덧붙임을 기본 선택합니다. 블로그·에세이는 기본 미선택입니다. 새 숫자·이름·인용·출처가 의심되는 덧붙임은 어느 글 종류에서도 기본 선택하지 않습니다.

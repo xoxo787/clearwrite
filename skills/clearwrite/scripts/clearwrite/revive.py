@@ -54,11 +54,12 @@ class ReviveBlocked(InputError):
 # ---------------------------------------------------------------------------
 # Settings in one place. Change only these blocks; prompts, reports and tests read them.
 
-# Voice for AI drafts. The display name is provisional (owner reviewing another name,
-# 2026-12-19); change `label` (and `id` if wanted) here only.
+# Voice for AI drafts. Name decided by the owner on 2026-12-19 (provisional name before: 박훈,
+# id pakhun). Prompts, reports and CLI help read these values; change them here only.
 VOICE: dict[str, str] = {
-    "id": "pakhun",
-    "label": "박훈",
+    "id": "dongdong",
+    "label": "동동",
+    "title": "소설가 동동",          # display name with a title, for screens and help text
     "description": "가상의 한국 소설가",
 }
 
@@ -99,9 +100,9 @@ GENRES: dict[str, Genre] = {g.id: g for g in (
     Genre("academic", "학술 글", "blocked",
           "학술 글에는 살리기를 쓸 수 없습니다. 원문에 없는 내용을 덧붙이면 연구 윤리 문제가 생깁니다. 다듬기(rewrite --mode academic)를 쓰세요."),
     Genre("blog", "블로그", "weak", cv_target=(.40, None), short_target=(.08, None), addition_limit=.10,
-          default_selected=False, axes="서술 뼈대 위주로 쓴다. 입말 숨결은 필자 논평에만 쓴다.", length_range=(.9, 1.2)),
+          default_selected=False, axes="서술 뼈대 위주로 쓴다. 입말 숨결은 필자 논평에만 쓴다.", length_range=(.85, 1.2)),
     Genre("essay", "에세이", "strong", cv_target=(.50, .65), short_target=(.15, .25), addition_limit=.25,
-          default_selected=False, axes="서술 뼈대와 입말 숨결을 반반 섞는다.", length_range=(.9, 1.4)),
+          default_selected=False, axes="서술 뼈대와 입말 숨결을 반반 섞는다.", length_range=(.85, 1.4)),
     Genre("fiction", "소설", "strong", cv_target=(.50, .65), short_target=(.15, .25), addition_limit=.40,
           default_selected=True, axes="서술과 묘사는 서술 뼈대로, 인물의 속말과 대화는 입말 숨결로 쓴다.",
           length_range=(.9, 1.6)),
@@ -117,6 +118,12 @@ VOICE_AXES = {
                "자기 처지를 비틀어 보는 능청을 섞는다. 살림·먹을거리·몸에 관한 살가운 생활 어휘와 "
                "구어 종결(~지 뭐, ~던가)을 쓴다."),
 }
+# Concrete alternation rule (2026-12-19): short narration, long running speech, in turn.
+# The speech level of the source (합니다체·해요체·해라체) is kept regardless.
+RHYTHM_RULE = ("리듬 규칙: 서술과 묘사는 짧게 끊는다(대개 15자 안팎, 한 문장에 한 동작). 속말·대화·화자의 논평은 "
+               "연결어미(~는데, ~고, ~지만, ~니까)로 길게 이어 쓴다(대개 40자 넘게, 쉼표 없이 숨이 이어지게). "
+               "짧은 서술 두세 문장 뒤에 길게 이어지는 문장 하나가 오도록 번갈아 쓴다. 모든 문장을 짧게 자르지 않는다. "
+               "긴 문장도 길이만 늘린 번역투가 되면 안 된다. 말높이(합니다체·해요체·해라체)는 원문 그대로 둔다.")
 VOICE_DONTS = ("하지 않는 것: 실존 작가의 문장이나 문체 흉내, 사투리·고어·억지 토속어, 원문에 없는 숫자·고유명사·인용·출처, "
                 "실존 인물에게 대사를 지어 붙이기.")
 HUMAN_RULES = ("필자 문체 증폭: 아래 문체 통계와 원문에서 필자의 특징 3~6개를 찾아 voice_features에 원문 인용과 함께 적는다. "
@@ -546,7 +553,7 @@ def rewrite_task(text: str, core: dict[str, Any], settings: dict[str, Any], *, v
         voice = (f"목소리: {VOICE['label']}({VOICE['description']}). "
                  "실존 작가가 아니며 누구의 문체도 흉내 내지 않는다. "
                  "두 축으로 쓴다. " + VOICE_AXES["skeleton"] + " " + VOICE_AXES["breath"] + " "
-                 "섞는 규칙: " + settings["axes"] + " " + VOICE_DONTS)
+                 "섞는 규칙: " + settings["axes"] + " " + RHYTHM_RULE + " " + VOICE_DONTS)
     else:
         voice = HUMAN_RULES
     addition_rule = (f"덧붙임(origin=added)은 원문에 없는 장면·속말·디테일·대화·연결·논평이다. 덧붙임은 반드시 별도 조각으로 내고 "
@@ -729,9 +736,9 @@ def build_report(text: str, settings: dict[str, Any], core: dict[str, Any], draf
         warnings.append(f"덧붙임 분량이 원문의 {share:.0%}로 한도 {settings['addition_limit']:.0%}를 넘었습니다(한도는 미검증 초기값).")
     low, high = settings["length_range"]
     if not low <= length_ratio <= high:
-        warnings.append(f"덧붙임을 모두 넣은 분량이 원문의 {length_ratio:.2f}배로 범위 {low}~{high}배 밖입니다(범위는 미검증 초기값).")
+        warnings.append(f"덧붙임을 모두 넣은 분량이 원문의 {length_ratio:.3f}배로 범위 {low}~{high}배 밖입니다(범위는 미검증 초기값).")
     if base_ratio < low:
-        warnings.append(f"덧붙임을 모두 빼면 원문의 {base_ratio:.2f}배입니다. 원문 내용이 줄었을 수 있습니다.")
+        warnings.append(f"덧붙임을 모두 빼면 원문의 {base_ratio:.3f}배입니다. 원문 내용이 줄었을 수 있습니다.")
     if check["suspected_additions"]:
         warnings.append("원문과 겹침이 적은데 덧붙임으로 표시되지 않은 조각: "
                         + ", ".join(map(str, check["suspected_additions"])) + "번. 덧붙임인지 확인하세요.")

@@ -6,7 +6,10 @@ result examples/woorimal/<polish id>.on.txt. Writes metrics only. The signals ar
 writing-style counts, not AI-authorship probabilities or a quality proof.
 
 Usage:
-  python scripts/revive_compare.py --examples examples/revive --out reports/revive
+  python scripts/revive_compare.py --examples examples/revive --out reports/revive \
+      --before examples/revive/before-rhythm
+
+--before adds a before/after table for the same ids (for example before and after a prompt change).
 """
 from __future__ import annotations
 
@@ -123,11 +126,52 @@ def markdown(data: list[dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def before_after(before: list[dict[str, Any]], after: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    earlier = {row["id"]: row for row in before}
+    pairs = []
+    for row in after:
+        old = earlier.get(row["id"])
+        if not old:
+            continue
+        pairs.append({"id": row["id"], "genre": row["genre"], "target": row["target"],
+                      **{f"{side}_{cond}": pick_row(r, cond) for side, r in (("before", old), ("after", row))
+                         for cond in ("base", "default", "all")},
+                      "before_core": old["core"], "after_core": row["core"],
+                      "before_numbers": old["numbers_kept"], "after_numbers": row["numbers_kept"],
+                      "before_additions": old["additions"], "after_additions": row["additions"],
+                      "before_length_base": old["length_ratio_base"], "after_length_base": row["length_ratio_base"]})
+    return pairs
+
+
+def pick_row(row: dict[str, Any], cond: str) -> dict[str, Any]:
+    c = row["conditions"][cond]
+    return {k: c[k] for k in ("sentence_len_cv", "short_share", "translationese", "cv_in_target", "short_in_target")}
+
+
+def before_after_markdown(pairs: list[dict[str, Any]]) -> str:
+    lines = ["", "## 보강 전후 (같은 원문, 덧붙임 기본 선택 기준)", "",
+             "| 글 | 목표 CV / 짧은 문장 | CV 전 → 후 | 15자 이하 전 → 후 | 번역투/1000자 전 → 후 | "
+             "핵심 지킴/바뀜/빠짐/확인 필요 전 → 후 | 숫자 전 → 후 | 덧붙임 수 전 → 후 | 분량(뺌) 전 → 후 |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for p in pairs:
+        b, a, t = p["before_default"], p["after_default"], p["target"]
+        core = lambda c: f"{c['kept']}/{c['changed']}/{c['missing']}/{c['needs_review']}"  # noqa: E731
+        mark = lambda ok: " ✓" if ok else ""  # noqa: E731
+        lines.append(f"| {p['id']} ({p['genre']}) | {fmt_range(t['sentence_len_cv'])} / {fmt_range(t['short_share'], True)} | "
+                     f"{b['sentence_len_cv']:.3f}{mark(b['cv_in_target'])} → {a['sentence_len_cv']:.3f}{mark(a['cv_in_target'])} | "
+                     f"{b['short_share']:.1%}{mark(b['short_in_target'])} → {a['short_share']:.1%}{mark(a['short_in_target'])} | "
+                     f"{b['translationese']:.2f} → {a['translationese']:.2f} | {core(p['before_core'])} → {core(p['after_core'])} | "
+                     f"{p['before_numbers']} → {p['after_numbers']} | {p['before_additions']} → {p['after_additions']} | "
+                     f"{p['before_length_base']:.3f} → {p['after_length_base']:.3f} |")
+    return "\n".join(lines) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--examples", default=str(ROOT / "examples/revive"))
     p.add_argument("--polish", default=str(ROOT / "examples/woorimal"))
     p.add_argument("--out", required=True)
+    p.add_argument("--before", help="earlier *.revive.json folder for a before/after table")
     args = p.parse_args(argv)
     data = rows(Path(args.examples), Path(args.polish))
     if not data:
@@ -135,9 +179,15 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "revive_compare.json").write_text(json.dumps({"disclaimer": DISCLAIMER, "examples": data},
-                                                        ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    (out / "revive_compare.md").write_text(markdown(data), encoding="utf-8", newline="\n")
+    payload: dict[str, Any] = {"disclaimer": DISCLAIMER, "examples": data}
+    text = markdown(data)
+    if args.before:
+        pairs = before_after(rows(Path(args.before), Path(args.polish)), data)
+        payload["before_after"] = {"before": Path(args.before).as_posix(), "pairs": pairs}
+        text += before_after_markdown(pairs)
+    (out / "revive_compare.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                                             encoding="utf-8", newline="\n")
+    (out / "revive_compare.md").write_text(text, encoding="utf-8", newline="\n")
     print(f"wrote {out / 'revive_compare.md'} ({len(data)} examples)")
     return 0
 

@@ -10,12 +10,12 @@
     "genre_label": "블로그",
     "strength_requested": "auto",
     "strength": "weak",
-    "voice": "pakhun",
-    "voice_label": "박훈",
+    "voice": "dongdong",
+    "voice_label": "동동",
     "addition_limit": 0.1,
     "additions_default_selected": false,
     "length_range": [
-      0.9,
+      0.85,
       1.2
     ],
     "rhythm_target": {
@@ -41,10 +41,10 @@
     ]
   },
   "source_text": "주말 텃밭 가꾸기에 대한 경험을 공유하고자 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 운영을 진행하고 있습니다. 처음에는 단순한 취미 활동으로 시작했지만, 텃밭 가꾸기를 통해 일상의 다양한 측면에서 변화를 경험하게 되었습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물 주기는 일주일에 2번 이루어졌으며, 비가 오지 않는 주에는 3번으로 늘려야 할 필요가 있었습니다. 상추의 경우 심은 지 약 4주 후부터 수확이 가능하게 되었습니다. 다만 방울토마토는 장마로 인해 일부 열매가 갈라지는 현상이 발생했습니다.\n\n텃밭 활동은 식비 절감에 있어서도 의미 있는 효과를 가져왔다고 할 수 있습니다. 하지만 들인 시간을 고려한다면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 이러한 경험을 통해 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 사실을 깨닫게 되었습니다.\n",
-  "review_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸다 보니 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 주었습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 거둘 수 있었습니다. 다만 방울토마토는 장마에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데에도 의미 있는 효과가 있었다고 할 수 있습니다. 하지만 들인 시간을 따지면 모두에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요하다는 것을 깨달았습니다.",
-  "base_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸다 보니 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 주었습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 거둘 수 있었습니다. 다만 방울토마토는 장마에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데에도 의미 있는 효과가 있었다고 할 수 있습니다. 하지만 들인 시간을 따지면 모두에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요하다는 것을 깨달았습니다.",
-  "result_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸다 보니 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 주었습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 거둘 수 있었습니다. 다만 방울토마토는 장마에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데에도 의미 있는 효과가 있었다고 할 수 있습니다. 하지만 들인 시간을 따지면 모두에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요하다는 것을 깨달았습니다.",
-  "default_selection_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸다 보니 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 주었습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 거둘 수 있었습니다. 다만 방울토마토는 장마에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데에도 의미 있는 효과가 있었다고 할 수 있습니다. 하지만 들인 시간을 따지면 모두에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요하다는 것을 깨달았습니다.",
+  "review_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸면서 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 줬습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 수확할 수 있었습니다. 다만 방울토마토는 장마 때문에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데도 의미 있는 효과가 있었습니다. 하지만 들인 시간을 따지면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았습니다.",
+  "base_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸면서 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 줬습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 수확할 수 있었습니다. 다만 방울토마토는 장마 때문에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데도 의미 있는 효과가 있었습니다. 하지만 들인 시간을 따지면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았습니다.",
+  "result_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸면서 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 줬습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 수확할 수 있었습니다. 다만 방울토마토는 장마 때문에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데도 의미 있는 효과가 있었습니다. 하지만 들인 시간을 따지면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았습니다.",
+  "default_selection_text": "주말 텃밭 가꾸기에 대한 경험을 나누려고 합니다. 저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 가꾸고 있습니다. 처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸면서 일상의 여러 면이 달라졌습니다.\n\n가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다. 물은 일주일에 2번 줬습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다. 상추는 심은 지 약 4주 뒤부터 수확할 수 있었습니다. 다만 방울토마토는 장마 때문에 열매 일부가 갈라졌습니다.\n\n텃밭은 식비를 줄이는 데도 의미 있는 효과가 있었습니다. 하지만 들인 시간을 따지면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다. 그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았습니다.",
   "core": {
     "schema_version": "revive-core-1.0",
     "source_sha256": "f682d9944b5c3036d854bc44e73a264774a44844f0b374a1421174d25da2d9a9",
@@ -54,15 +54,15 @@
       {
         "id": "K1",
         "type": "event",
-        "summary": "올봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 운영 중",
+        "summary": "올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 운영 중이다.",
         "quote": "저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 운영을 진행하고 있습니다.",
         "modality": "none",
         "origin": "model"
       },
       {
         "id": "K2",
-        "type": "event",
-        "summary": "처음엔 단순한 취미로 시작했으나 일상의 여러 측면에서 변화를 경험함",
+        "type": "character",
+        "summary": "글쓴이는 단순 취미로 시작해 텃밭을 통해 일상의 변화를 경험한 주말농장 운영자이다.",
         "quote": "처음에는 단순한 취미 활동으로 시작했지만, 텃밭 가꾸기를 통해 일상의 다양한 측면에서 변화를 경험하게 되었습니다.",
         "modality": "none",
         "origin": "model"
@@ -70,23 +70,23 @@
       {
         "id": "K3",
         "type": "event",
-        "summary": "상추 12포기와 방울토마토 4그루를 가장 먼저 심음",
+        "summary": "가장 먼저 상추 12포기와 방울토마토 4그루를 심었다.",
         "quote": "가장 먼저 상추 12포기와 방울토마토 4그루를 심었습니다.",
         "modality": "none",
         "origin": "model"
       },
       {
         "id": "K4",
-        "type": "event",
-        "summary": "물은 주 2번 주었고, 비가 오지 않는 주에는 3번으로 늘려야 했음",
+        "type": "condition",
+        "summary": "물은 주 2회 주되, 비가 오지 않는 주에는 3회로 늘려야 했다.",
         "quote": "물 주기는 일주일에 2번 이루어졌으며, 비가 오지 않는 주에는 3번으로 늘려야 할 필요가 있었습니다.",
-        "modality": "condition",
+        "modality": "obligation",
         "origin": "model"
       },
       {
         "id": "K5",
         "type": "event",
-        "summary": "상추는 심은 지 약 4주 후부터 수확 가능",
+        "summary": "상추는 심은 지 약 4주 후부터 수확이 가능했다.",
         "quote": "상추의 경우 심은 지 약 4주 후부터 수확이 가능하게 되었습니다.",
         "modality": "none",
         "origin": "model"
@@ -94,7 +94,7 @@
       {
         "id": "K6",
         "type": "event",
-        "summary": "장마로 방울토마토 일부 열매가 갈라짐",
+        "summary": "방울토마토는 장마로 일부 열매가 갈라졌다.",
         "quote": "다만 방울토마토는 장마로 인해 일부 열매가 갈라지는 현상이 발생했습니다.",
         "modality": "none",
         "origin": "model"
@@ -102,7 +102,7 @@
       {
         "id": "K7",
         "type": "claim",
-        "summary": "텃밭 활동은 식비 절감에 의미 있는 효과가 있었음",
+        "summary": "텃밭 활동은 식비 절감에 의미 있는 효과가 있었다.",
         "quote": "텃밭 활동은 식비 절감에 있어서도 의미 있는 효과를 가져왔다고 할 수 있습니다.",
         "modality": "none",
         "origin": "model"
@@ -110,7 +110,7 @@
       {
         "id": "K8",
         "type": "condition",
-        "summary": "들인 시간을 고려하면 모든 사람에게 경제적인 선택이라고 말하기는 어려움",
+        "summary": "들인 시간을 고려하면 모든 사람에게 경제적인 선택이라고 말하기는 어렵다.",
         "quote": "하지만 들인 시간을 고려한다면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다.",
         "modality": "negation",
         "origin": "model"
@@ -118,7 +118,7 @@
       {
         "id": "K9",
         "type": "ending",
-        "summary": "작은 수확이 주는 기쁨이 중요한 의미를 가진다는 깨달음으로 마무리",
+        "summary": "결론적으로 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았다.",
         "quote": "이러한 경험을 통해 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 사실을 깨닫게 되었습니다.",
         "modality": "none",
         "origin": "model"
@@ -126,7 +126,7 @@
       {
         "id": "K10",
         "type": "claim",
-        "summary": "작은 수확이 주는 기쁨이 중요한 의미를 가진다",
+        "summary": "작은 수확이 주는 기쁨은 중요한 의미를 지닌다.",
         "quote": "작은 수확이 주는 기쁨이 중요한 의미를 가진다는 사실을 깨닫게 되었습니다.",
         "modality": "none",
         "origin": "model"
@@ -184,24 +184,24 @@
     },
     {
       "n": 2,
-      "text": "저는 올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 가꾸고 있습니다.",
+      "text": "저는 올해 봄부터 집 근처 주말농장에서 3평 크기의 텃밭을 분양받아 가꾸고 있습니다.",
       "origin": "rewritten",
       "covers": [
         "K1",
         "K11"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.906
+      "source_overlap": 0.943
     },
     {
       "n": 3,
-      "text": "처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸다 보니 일상의 여러 면이 달라졌습니다.",
+      "text": "처음에는 단순한 취미로 시작했습니다. 그런데 텃밭을 가꾸면서 일상의 여러 면이 달라졌습니다.",
       "origin": "rewritten",
       "covers": [
         "K2"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.526
+      "source_overlap": 0.541
     },
     {
       "n": 4,
@@ -217,56 +217,65 @@
     },
     {
       "n": 5,
-      "text": "물은 일주일에 2번 주었습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다.",
+      "text": "물은 일주일에 2번 줬습니다. 비가 오지 않는 주에는 3번으로 늘려야 했습니다.",
       "origin": "rewritten",
       "covers": [
         "K4",
         "K14"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.806
+      "source_overlap": 0.8
     },
     {
       "n": 6,
-      "text": "상추는 심은 지 약 4주 뒤부터 거둘 수 있었습니다. 다만 방울토마토는 장마에 열매 일부가 갈라졌습니다.",
+      "text": "상추는 심은 지 약 4주 뒤부터 수확할 수 있었습니다.",
       "origin": "rewritten",
       "covers": [
-        "K5",
-        "K6"
+        "K5"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.675
+      "source_overlap": 0.762
     },
     {
       "n": 7,
-      "text": "텃밭은 식비를 줄이는 데에도 의미 있는 효과가 있었다고 할 수 있습니다.",
+      "text": "다만 방울토마토는 장마 때문에 열매 일부가 갈라졌습니다.",
+      "origin": "rewritten",
+      "covers": [
+        "K6"
+      ],
+      "starts_paragraph": false,
+      "source_overlap": 0.667
+    },
+    {
+      "n": 8,
+      "text": "텃밭은 식비를 줄이는 데도 의미 있는 효과가 있었습니다.",
       "origin": "rewritten",
       "covers": [
         "K7"
       ],
       "starts_paragraph": true,
-      "source_overlap": 0.655
+      "source_overlap": 0.652
     },
     {
-      "n": 8,
-      "text": "하지만 들인 시간을 따지면 모두에게 경제적인 선택이라고 말하기는 어려울 것입니다.",
+      "n": 9,
+      "text": "하지만 들인 시간을 따지면 모든 사람에게 경제적인 선택이라고 말하기는 어려울 것입니다.",
       "origin": "rewritten",
       "covers": [
         "K8"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.857
+      "source_overlap": 0.919
     },
     {
-      "n": 9,
-      "text": "그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요하다는 것을 깨달았습니다.",
+      "n": 10,
+      "text": "그래도 이 경험으로 저는 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았습니다.",
       "origin": "rewritten",
       "covers": [
         "K9",
         "K10"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.606
+      "source_overlap": 0.711
     }
   ],
   "voice_features": [],
@@ -275,122 +284,122 @@
       {
         "id": "K1",
         "type": "event",
-        "summary": "올봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 운영 중",
+        "summary": "올해 봄부터 집 근처 주말농장에서 3평 텃밭을 분양받아 운영 중이다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 2",
         "segments": [
           2
         ],
-        "checker_note": "올봄부터 집 근처 주말농장 3평 텃밭 분양·운영이 그대로 담겨 있다."
+        "checker_note": "올해 봄부터 집 근처 주말농장 3평 텃밭 분양·운영이 그대로 있다."
       },
       {
         "id": "K2",
-        "type": "event",
-        "summary": "처음엔 단순한 취미로 시작했으나 일상의 여러 측면에서 변화를 경험함",
+        "type": "character",
+        "summary": "글쓴이는 단순 취미로 시작해 텃밭을 통해 일상의 변화를 경험한 주말농장 운영자이다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 3",
         "segments": [
           3
         ],
-        "checker_note": "단순한 취미로 시작해 일상의 여러 면이 달라졌다는 뜻이 유지됐다."
+        "checker_note": "단순 취미로 시작해 텃밭을 가꾸며 일상의 여러 면이 달라졌다는 내용이 유지됐다."
       },
       {
         "id": "K3",
         "type": "event",
-        "summary": "상추 12포기와 방울토마토 4그루를 가장 먼저 심음",
+        "summary": "가장 먼저 상추 12포기와 방울토마토 4그루를 심었다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 4",
         "segments": [
           4
         ],
-        "checker_note": "가장 먼저 상추 12포기와 방울토마토 4그루를 심었다는 내용이 동일하다."
+        "checker_note": "상추 12포기와 방울토마토 4그루를 가장 먼저 심었다는 내용이 같다."
       },
       {
         "id": "K4",
-        "type": "event",
-        "summary": "물은 주 2번 주었고, 비가 오지 않는 주에는 3번으로 늘려야 했음",
+        "type": "condition",
+        "summary": "물은 주 2회 주되, 비가 오지 않는 주에는 3회로 늘려야 했다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 5",
         "segments": [
           5
         ],
-        "checker_note": "주 2번, 비 안 오는 주에는 3번으로 늘려야 했다는 조건이 그대로다."
+        "checker_note": "주 2회, 비 안 오는 주에는 3회로 늘려야 했다는 의무 의미가 유지됐다."
       },
       {
         "id": "K5",
         "type": "event",
-        "summary": "상추는 심은 지 약 4주 후부터 수확 가능",
+        "summary": "상추는 심은 지 약 4주 후부터 수확이 가능했다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 6",
         "segments": [
           6
         ],
-        "checker_note": "상추는 심은 지 약 4주 뒤부터 수확 가능하다는 내용이 같다."
+        "checker_note": "심은 지 약 4주 뒤부터 수확 가능하다는 내용이 같다."
       },
       {
         "id": "K6",
         "type": "event",
-        "summary": "장마로 방울토마토 일부 열매가 갈라짐",
-        "origin": "model",
-        "verdict": "kept",
-        "evidence": "조각 6",
-        "segments": [
-          6
-        ],
-        "checker_note": "장마에 방울토마토 열매 일부가 갈라졌다는 내용이 같다."
-      },
-      {
-        "id": "K7",
-        "type": "claim",
-        "summary": "텃밭 활동은 식비 절감에 의미 있는 효과가 있었음",
+        "summary": "방울토마토는 장마로 일부 열매가 갈라졌다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 7",
         "segments": [
           7
         ],
-        "checker_note": "식비 절감에 의미 있는 효과가 있었다고 할 수 있다는 강도가 유지됐다."
+        "checker_note": "장마로 방울토마토 열매 일부가 갈라졌다는 사실이 같다."
       },
       {
-        "id": "K8",
-        "type": "condition",
-        "summary": "들인 시간을 고려하면 모든 사람에게 경제적인 선택이라고 말하기는 어려움",
+        "id": "K7",
+        "type": "claim",
+        "summary": "텃밭 활동은 식비 절감에 의미 있는 효과가 있었다.",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 8",
         "segments": [
           8
         ],
-        "checker_note": "시간을 따지면 모두에게 경제적이라고 말하기 어렵다는 부정·추측 강도가 유지됐다."
+        "checker_note": "식비 절감에 의미 있는 효과가 있었다는 내용이 유지됐다."
+      },
+      {
+        "id": "K8",
+        "type": "condition",
+        "summary": "들인 시간을 고려하면 모든 사람에게 경제적인 선택이라고 말하기는 어렵다.",
+        "origin": "model",
+        "verdict": "kept",
+        "evidence": "조각 9",
+        "segments": [
+          9
+        ],
+        "checker_note": "시간을 고려하면 모든 사람에게 경제적이라 말하기 어렵다는 부정과 추측 강도가 유지됐다."
       },
       {
         "id": "K9",
         "type": "ending",
-        "summary": "작은 수확이 주는 기쁨이 중요한 의미를 가진다는 깨달음으로 마무리",
+        "summary": "결론적으로 작은 수확이 주는 기쁨이 중요한 의미를 가진다는 것을 깨달았다.",
         "origin": "model",
         "verdict": "kept",
-        "evidence": "조각 9",
+        "evidence": "조각 10",
         "segments": [
-          9
+          10
         ],
-        "checker_note": "작은 수확의 기쁨이 중요하다는 깨달음으로 마무리되는 결말이 유지됐다."
+        "checker_note": "경험을 통해 작은 수확의 기쁨이 중요하다는 깨달음이 결말에 그대로 있다."
       },
       {
         "id": "K10",
         "type": "claim",
-        "summary": "작은 수확이 주는 기쁨이 중요한 의미를 가진다",
+        "summary": "작은 수확이 주는 기쁨은 중요한 의미를 지닌다.",
         "origin": "model",
         "verdict": "kept",
-        "evidence": "조각 9",
+        "evidence": "조각 10",
         "segments": [
-          9
+          10
         ],
-        "checker_note": "작은 수확이 주는 기쁨이 중요하다는 깨달음이 그대로 있다."
+        "checker_note": "작은 수확이 주는 기쁨이 중요한 의미를 가진다는 깨달음이 그대로 있다."
       },
       {
         "id": "K11",
@@ -468,7 +477,7 @@
       "adjacent_change": 0.313
     },
     "base": {
-      "chars_no_space": 301,
+      "chars_no_space": 306,
       "counts": {
         "translationese": 1,
         "nominal_predicate": 0,
@@ -476,28 +485,28 @@
         "double_passive": 0,
         "ge_doeda": 0,
         "pronoun": 0,
-        "abstract_filler": 0
+        "abstract_filler": 1
       },
       "per_1000_chars": {
-        "translationese": 3.32,
+        "translationese": 3.27,
         "nominal_predicate": 0.0,
-        "jeok_suffix": 3.32,
+        "jeok_suffix": 3.27,
         "double_passive": 0.0,
         "ge_doeda": 0.0,
         "pronoun": 0.0,
-        "abstract_filler": 0.0
+        "abstract_filler": 3.27
       },
-      "expression_total_per_1000": 6.64,
+      "expression_total_per_1000": 9.8,
       "sentences": 12,
-      "sentence_len_mean": 25.1,
-      "sentence_len_cv": 0.265,
+      "sentence_len_mean": 25.5,
+      "sentence_len_cv": 0.307,
       "top_ending_share": 0.833,
       "short_share": 0.083,
       "long_share": 0.0,
-      "adjacent_change": 0.265
+      "adjacent_change": 0.299
     },
     "all_additions": {
-      "chars_no_space": 301,
+      "chars_no_space": 306,
       "counts": {
         "translationese": 1,
         "nominal_predicate": 0,
@@ -505,28 +514,28 @@
         "double_passive": 0,
         "ge_doeda": 0,
         "pronoun": 0,
-        "abstract_filler": 0
+        "abstract_filler": 1
       },
       "per_1000_chars": {
-        "translationese": 3.32,
+        "translationese": 3.27,
         "nominal_predicate": 0.0,
-        "jeok_suffix": 3.32,
+        "jeok_suffix": 3.27,
         "double_passive": 0.0,
         "ge_doeda": 0.0,
         "pronoun": 0.0,
-        "abstract_filler": 0.0
+        "abstract_filler": 3.27
       },
-      "expression_total_per_1000": 6.64,
+      "expression_total_per_1000": 9.8,
       "sentences": 12,
-      "sentence_len_mean": 25.1,
-      "sentence_len_cv": 0.265,
+      "sentence_len_mean": 25.5,
+      "sentence_len_cv": 0.307,
       "top_ending_share": 0.833,
       "short_share": 0.083,
       "long_share": 0.0,
-      "adjacent_change": 0.265
+      "adjacent_change": 0.299
     },
     "default_selection": {
-      "chars_no_space": 301,
+      "chars_no_space": 306,
       "counts": {
         "translationese": 1,
         "nominal_predicate": 0,
@@ -534,25 +543,25 @@
         "double_passive": 0,
         "ge_doeda": 0,
         "pronoun": 0,
-        "abstract_filler": 0
+        "abstract_filler": 1
       },
       "per_1000_chars": {
-        "translationese": 3.32,
+        "translationese": 3.27,
         "nominal_predicate": 0.0,
-        "jeok_suffix": 3.32,
+        "jeok_suffix": 3.27,
         "double_passive": 0.0,
         "ge_doeda": 0.0,
         "pronoun": 0.0,
-        "abstract_filler": 0.0
+        "abstract_filler": 3.27
       },
-      "expression_total_per_1000": 6.64,
+      "expression_total_per_1000": 9.8,
       "sentences": 12,
-      "sentence_len_mean": 25.1,
-      "sentence_len_cv": 0.265,
+      "sentence_len_mean": 25.5,
+      "sentence_len_cv": 0.307,
       "top_ending_share": 0.833,
       "short_share": 0.083,
       "long_share": 0.0,
-      "adjacent_change": 0.265
+      "adjacent_change": 0.299
     },
     "target": {
       "sentence_len_cv": [
@@ -566,12 +575,10 @@
     },
     "target_note": "초기값(미검증): docs/REVIVE-DESIGN.md §7의 추정치이며 실험으로 정한 값이 아닙니다.",
     "addition_share": 0.0,
-    "length_ratio_all": 0.848,
-    "length_ratio_base": 0.848
+    "length_ratio_all": 0.862,
+    "length_ratio_base": 0.862
   },
   "warnings": [
-    "덧붙임을 모두 넣은 분량이 원문의 0.85배로 범위 0.9~1.2배 밖입니다(범위는 미검증 초기값).",
-    "덧붙임을 모두 빼면 원문의 0.85배입니다. 원문 내용이 줄었을 수 있습니다.",
     "다시 쓰기와 핵심 대조를 같은 백엔드로 했습니다. 같은 계열 모델의 자기 검사는 순환이 생길 수 있습니다."
   ],
   "semantic_equivalence": "not_established",

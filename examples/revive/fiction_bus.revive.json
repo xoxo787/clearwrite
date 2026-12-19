@@ -10,8 +10,8 @@
     "genre_label": "소설",
     "strength_requested": "auto",
     "strength": "strong",
-    "voice": "pakhun",
-    "voice_label": "박훈",
+    "voice": "dongdong",
+    "voice_label": "동동",
     "addition_limit": 0.4,
     "additions_default_selected": true,
     "length_range": [
@@ -41,10 +41,10 @@
     ]
   },
   "source_text": "그녀는 막차 시간인 밤 11시 40분에 맞춰 정류장에 도착했다. 그녀는 가방에서 휴대전화를 꺼내 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 표시되어 있었다.\n\n정류장에는 그녀 외에도 두 명의 사람이 존재하고 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었고, 다른 한 사람은 교복을 입은 학생이었다. 그녀는 학생이 추위로 인해 어깨를 움츠리고 있는 모습을 바라보며, 자신의 학창 시절에 대한 생각을 하게 되었다.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 접촉시키는 행위를 한 뒤 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 가는 것을 바라보며, 그녀는 오늘 하루가 생각보다 나쁘지 않았다는 결론에 도달하게 되었다.\n",
-  "review_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시각에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다. ⟦+1⟧7분이면 나쁘지 않다고 그녀는 생각했다. 놓친 것보단 낫지 뭐.⟦/+1⟧\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다가 자신의 학창 시절을 떠올렸다. ⟦+2⟧그때도 겨울엔 다들 저렇게 어깨부터 올라갔던가.⟦/+2⟧\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어졌다. 그녀는 그것을 바라보았다. 오늘 하루는 생각보다 나쁘지 않았다. 그녀는 그렇게 결론을 내렸다.",
-  "base_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시각에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다.\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다가 자신의 학창 시절을 떠올렸다.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어졌다. 그녀는 그것을 바라보았다. 오늘 하루는 생각보다 나쁘지 않았다. 그녀는 그렇게 결론을 내렸다.",
-  "result_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시각에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다. 7분이면 나쁘지 않다고 그녀는 생각했다. 놓친 것보단 낫지 뭐.\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다가 자신의 학창 시절을 떠올렸다. 그때도 겨울엔 다들 저렇게 어깨부터 올라갔던가.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어졌다. 그녀는 그것을 바라보았다. 오늘 하루는 생각보다 나쁘지 않았다. 그녀는 그렇게 결론을 내렸다.",
-  "default_selection_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시각에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다. 7분이면 나쁘지 않다고 그녀는 생각했다. 놓친 것보단 낫지 뭐.\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다가 자신의 학창 시절을 떠올렸다. 그때도 겨울엔 다들 저렇게 어깨부터 올라갔던가.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어졌다. 그녀는 그것을 바라보았다. 오늘 하루는 생각보다 나쁘지 않았다. 그녀는 그렇게 결론을 내렸다.",
+  "review_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시간에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다. ⟦+1⟧그 정도면 하품이나 하고 서 있다 보면 오겠지 뭐, 하고 그녀는 속으로 중얼거렸다.⟦/+1⟧\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다 자신의 학창 시절을 떠올렸다. ⟦+2⟧나도 저맘때는 춥다는 말을 입에 올리면 지는 줄 알고 버텼는데, 그게 다 손발 시린 값으로 돌아왔으니 참 남는 게 없는 장사였지 뭐.⟦/+2⟧\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 갔다. 그녀는 그것을 가만히 바라보았다. 오늘 하루가 생각보다 나쁘지 않았다고, 그녀는 결론지었다.",
+  "base_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시간에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다.\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다 자신의 학창 시절을 떠올렸다.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 갔다. 그녀는 그것을 가만히 바라보았다. 오늘 하루가 생각보다 나쁘지 않았다고, 그녀는 결론지었다.",
+  "result_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시간에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다. 그 정도면 하품이나 하고 서 있다 보면 오겠지 뭐, 하고 그녀는 속으로 중얼거렸다.\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다 자신의 학창 시절을 떠올렸다. 나도 저맘때는 춥다는 말을 입에 올리면 지는 줄 알고 버텼는데, 그게 다 손발 시린 값으로 돌아왔으니 참 남는 게 없는 장사였지 뭐.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 갔다. 그녀는 그것을 가만히 바라보았다. 오늘 하루가 생각보다 나쁘지 않았다고, 그녀는 결론지었다.",
+  "default_selection_text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시간에 맞춰 정류장에 도착했다. 가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다. 그 정도면 하품이나 하고 서 있다 보면 오겠지 뭐, 하고 그녀는 속으로 중얼거렸다.\n\n정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다. 학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다 자신의 학창 시절을 떠올렸다. 나도 저맘때는 춥다는 말을 입에 올리면 지는 줄 알고 버텼는데, 그게 다 손발 시린 값으로 돌아왔으니 참 남는 게 없는 장사였지 뭐.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 갔다. 그녀는 그것을 가만히 바라보았다. 오늘 하루가 생각보다 나쁘지 않았다고, 그녀는 결론지었다.",
   "core": {
     "schema_version": "revive-core-1.0",
     "source_sha256": "099d5ee2f89df925d9f835cafbd85867256be7f658585edda1ace2df4674726f",
@@ -53,24 +53,24 @@
     "items": [
       {
         "id": "K1",
-        "type": "character",
-        "summary": "주인공인 그녀가 막차를 타기 위해 정류장에 온다.",
+        "type": "event",
+        "summary": "그녀가 막차 시간에 맞춰 정류장에 도착해 휴대전화로 도착 정보를 확인함",
         "quote": "그녀는 막차 시간인 밤 11시 40분에 맞춰 정류장에 도착했다.",
         "modality": "none",
         "origin": "model"
       },
       {
         "id": "K2",
-        "type": "event",
-        "summary": "그녀가 휴대전화로 버스 도착 정보를 확인하니 약 7분 후 도착 예정이라고 표시된다.",
+        "type": "claim",
+        "summary": "화면에 버스가 약 7분 후 도착한다는 안내가 표시됨",
         "quote": "화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 표시되어 있었다.",
-        "modality": "none",
+        "modality": "possibility",
         "origin": "model"
       },
       {
         "id": "K3",
         "type": "character",
-        "summary": "정류장에는 퇴근길로 보이는 중년 남성과 교복 입은 학생이 함께 있다.",
+        "summary": "정류장에는 퇴근길의 중년 남성과 교복 입은 학생이 있었음",
         "quote": "한 사람은 퇴근길로 보이는 중년 남성이었고, 다른 한 사람은 교복을 입은 학생이었다.",
         "modality": "none",
         "origin": "model"
@@ -78,7 +78,7 @@
       {
         "id": "K4",
         "type": "event",
-        "summary": "그녀는 추위에 어깨를 움츠린 학생을 보며 자신의 학창 시절을 떠올린다.",
+        "summary": "추위에 어깨를 움츠린 학생을 보며 그녀가 자신의 학창 시절을 떠올림",
         "quote": "그녀는 학생이 추위로 인해 어깨를 움츠리고 있는 모습을 바라보며, 자신의 학창 시절에 대한 생각을 하게 되었다.",
         "modality": "none",
         "origin": "model"
@@ -86,7 +86,7 @@
       {
         "id": "K5",
         "type": "event",
-        "summary": "버스가 예정보다 2분 늦게 도착하고, 그녀는 교통카드를 찍은 뒤 뒷자리에 앉는다.",
+        "summary": "버스가 예정보다 2분 늦게 도착했고 그녀는 카드를 찍고 뒷자리에 앉음",
         "quote": "버스는 예정보다 2분 늦게 도착했다.",
         "modality": "none",
         "origin": "model"
@@ -94,7 +94,7 @@
       {
         "id": "K6",
         "type": "ending",
-        "summary": "창밖 불빛이 멀어지는 것을 보며 그녀는 오늘 하루가 생각보다 나쁘지 않았다고 결론짓는다.",
+        "summary": "창밖을 보며 그녀는 오늘 하루가 생각보다 나쁘지 않았다고 결론 내림",
         "quote": "그녀는 오늘 하루가 생각보다 나쁘지 않았다는 결론에 도달하게 되었다.",
         "modality": "comparison",
         "origin": "model"
@@ -144,7 +144,7 @@
   "segments": [
     {
       "n": 1,
-      "text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시각에 맞춰 정류장에 도착했다.",
+      "text": "막차 시간은 밤 11시 40분이었다. 그녀는 그 시간에 맞춰 정류장에 도착했다.",
       "origin": "rewritten",
       "covers": [
         "K1",
@@ -152,32 +152,42 @@
         "K8"
       ],
       "starts_paragraph": true,
-      "source_overlap": 0.812
+      "source_overlap": 0.839
     },
     {
       "n": 2,
-      "text": "가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다.",
+      "text": "가방에서 휴대전화를 꺼냈다. 도착 정보를 확인했다.",
+      "origin": "rewritten",
+      "covers": [
+        "K1"
+      ],
+      "starts_paragraph": false,
+      "source_overlap": 0.857
+    },
+    {
+      "n": 3,
+      "text": "화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 떠 있었다.",
       "origin": "rewritten",
       "covers": [
         "K2",
         "K9"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.891
+      "source_overlap": 0.923
     },
     {
-      "n": 3,
-      "text": "7분이면 나쁘지 않다고 그녀는 생각했다. 놓친 것보단 낫지 뭐.",
+      "n": 4,
+      "text": "그 정도면 하품이나 하고 서 있다 보면 오겠지 뭐, 하고 그녀는 속으로 중얼거렸다.",
       "origin": "added",
       "covers": [],
       "starts_paragraph": false,
       "addition_kind": "inner_speech",
-      "reason": "기다림에 대한 짧은 속말로 입말 결을 더함",
+      "reason": "기다림의 태도를 보여 주는 짧은 속말",
       "model_first_person": false,
-      "source_overlap": 0.346
+      "source_overlap": 0.125
     },
     {
-      "n": 4,
+      "n": 5,
       "text": "정류장에는 그녀 말고도 두 사람이 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었다. 다른 한 사람은 교복을 입은 학생이었다.",
       "origin": "rewritten",
       "covers": [
@@ -187,28 +197,28 @@
       "source_overlap": 0.864
     },
     {
-      "n": 5,
-      "text": "학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다가 자신의 학창 시절을 떠올렸다.",
+      "n": 6,
+      "text": "학생은 추위에 어깨를 움츠리고 있었다. 그녀는 그 모습을 바라보다 자신의 학창 시절을 떠올렸다.",
       "origin": "rewritten",
       "covers": [
         "K4"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.7
+      "source_overlap": 0.718
     },
     {
-      "n": 6,
-      "text": "그때도 겨울엔 다들 저렇게 어깨부터 올라갔던가.",
+      "n": 7,
+      "text": "나도 저맘때는 춥다는 말을 입에 올리면 지는 줄 알고 버텼는데, 그게 다 손발 시린 값으로 돌아왔으니 참 남는 게 없는 장사였지 뭐.",
       "origin": "added",
       "covers": [],
       "starts_paragraph": false,
       "addition_kind": "inner_speech",
-      "reason": "학창 시절 회상에 속말을 덧붙임",
+      "reason": "학창 시절 회상을 구체화하는 능청스러운 속말",
       "model_first_person": false,
-      "source_overlap": 0.05
+      "source_overlap": 0.058
     },
     {
-      "n": 7,
+      "n": 8,
       "text": "버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 뒷자리에 앉았다.",
       "origin": "rewritten",
       "covers": [
@@ -219,14 +229,14 @@
       "source_overlap": 0.944
     },
     {
-      "n": 8,
-      "text": "창밖의 불빛들이 하나씩 멀어졌다. 그녀는 그것을 바라보았다. 오늘 하루는 생각보다 나쁘지 않았다. 그녀는 그렇게 결론을 내렸다.",
+      "n": 9,
+      "text": "창밖의 불빛들이 하나씩 멀어져 갔다. 그녀는 그것을 가만히 바라보았다. 오늘 하루가 생각보다 나쁘지 않았다고, 그녀는 결론지었다.",
       "origin": "rewritten",
       "covers": [
         "K6"
       ],
       "starts_paragraph": false,
-      "source_overlap": 0.702
+      "source_overlap": 0.765
     }
   ],
   "voice_features": [],
@@ -234,75 +244,76 @@
     "items": [
       {
         "id": "K1",
-        "type": "character",
-        "summary": "주인공인 그녀가 막차를 타기 위해 정류장에 온다.",
+        "type": "event",
+        "summary": "그녀가 막차 시간에 맞춰 정류장에 도착해 휴대전화로 도착 정보를 확인함",
         "origin": "model",
         "verdict": "kept",
-        "evidence": "조각 1",
+        "evidence": "조각 1, 2",
         "segments": [
-          1
+          1,
+          2
         ],
-        "checker_note": "막차 시간 11시 40분에 맞춰 그녀가 정류장에 도착했다는 내용이 그대로 있다."
+        "checker_note": "막차 시간 11시 40분에 맞춰 정류장 도착, 휴대전화로 도착 정보 확인이 모두 유지됨."
       },
       {
         "id": "K2",
-        "type": "event",
-        "summary": "그녀가 휴대전화로 버스 도착 정보를 확인하니 약 7분 후 도착 예정이라고 표시된다.",
+        "type": "claim",
+        "summary": "화면에 버스가 약 7분 후 도착한다는 안내가 표시됨",
         "origin": "model",
         "verdict": "kept",
-        "evidence": "조각 2",
+        "evidence": "조각 3",
         "segments": [
-          2
+          3
         ],
-        "checker_note": "휴대전화로 확인하니 약 7분 후 도착 안내가 표시되었다는 사실이 유지된다."
+        "checker_note": "화면에 약 7분 후 도착할 것이라는 안내가 표시됐다는 내용이 그대로 유지됨."
       },
       {
         "id": "K3",
         "type": "character",
-        "summary": "정류장에는 퇴근길로 보이는 중년 남성과 교복 입은 학생이 함께 있다.",
-        "origin": "model",
-        "verdict": "kept",
-        "evidence": "조각 4",
-        "segments": [
-          4
-        ],
-        "checker_note": "퇴근길로 보이는 중년 남성과 교복 입은 학생이 있다는 내용이 그대로 있다."
-      },
-      {
-        "id": "K4",
-        "type": "event",
-        "summary": "그녀는 추위에 어깨를 움츠린 학생을 보며 자신의 학창 시절을 떠올린다.",
+        "summary": "정류장에는 퇴근길의 중년 남성과 교복 입은 학생이 있었음",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 5",
         "segments": [
           5
         ],
-        "checker_note": "추위에 어깨를 움츠린 학생을 보고 자신의 학창 시절을 떠올린다는 내용이 유지된다."
+        "checker_note": "퇴근길로 보이는 중년 남성과 교복 입은 학생이 그대로 있음."
+      },
+      {
+        "id": "K4",
+        "type": "event",
+        "summary": "추위에 어깨를 움츠린 학생을 보며 그녀가 자신의 학창 시절을 떠올림",
+        "origin": "model",
+        "verdict": "kept",
+        "evidence": "조각 6",
+        "segments": [
+          6
+        ],
+        "checker_note": "추위에 어깨를 움츠린 학생을 보며 학창 시절을 떠올린다는 내용이 유지됨."
       },
       {
         "id": "K5",
         "type": "event",
-        "summary": "버스가 예정보다 2분 늦게 도착하고, 그녀는 교통카드를 찍은 뒤 뒷자리에 앉는다.",
-        "origin": "model",
-        "verdict": "kept",
-        "evidence": "조각 7",
-        "segments": [
-          7
-        ],
-        "checker_note": "2분 늦게 도착, 교통카드 접촉, 뒷자리 착석이 모두 유지된다."
-      },
-      {
-        "id": "K6",
-        "type": "ending",
-        "summary": "창밖 불빛이 멀어지는 것을 보며 그녀는 오늘 하루가 생각보다 나쁘지 않았다고 결론짓는다.",
+        "summary": "버스가 예정보다 2분 늦게 도착했고 그녀는 카드를 찍고 뒷자리에 앉음",
         "origin": "model",
         "verdict": "kept",
         "evidence": "조각 8",
         "segments": [
           8
         ],
-        "checker_note": "창밖 불빛이 멀어지는 것을 보며 오늘 하루가 생각보다 나쁘지 않다고 결론 내리는 내용이 그대로 있다."
+        "checker_note": "2분 늦게 도착, 카드 태그, 뒷자리 착석이 모두 유지됨."
+      },
+      {
+        "id": "K6",
+        "type": "ending",
+        "summary": "창밖을 보며 그녀는 오늘 하루가 생각보다 나쁘지 않았다고 결론 내림",
+        "origin": "model",
+        "verdict": "kept",
+        "evidence": "조각 9",
+        "segments": [
+          9
+        ],
+        "checker_note": "창밖 불빛을 보며 오늘 하루가 생각보다 나쁘지 않았다고 결론짓는 내용이 유지됨."
       },
       {
         "id": "K7",
@@ -349,31 +360,31 @@
   "additions": [
     {
       "number": 1,
-      "segment": 3,
+      "segment": 4,
       "kind": "inner_speech",
-      "text": "7분이면 나쁘지 않다고 그녀는 생각했다. 놓친 것보단 낫지 뭐.",
-      "reason": "기다림에 대한 짧은 속말로 입말 결을 더함",
+      "text": "그 정도면 하품이나 하고 서 있다 보면 오겠지 뭐, 하고 그녀는 속으로 중얼거렸다.",
+      "reason": "기다림의 태도를 보여 주는 짧은 속말",
       "first_person_experience": false,
       "first_person_detected_by": [],
       "new_fact_flags": [],
       "warnings": [],
       "selectable": true,
       "default_selected": true,
-      "source_overlap": 0.346
+      "source_overlap": 0.125
     },
     {
       "number": 2,
-      "segment": 6,
+      "segment": 7,
       "kind": "inner_speech",
-      "text": "그때도 겨울엔 다들 저렇게 어깨부터 올라갔던가.",
-      "reason": "학창 시절 회상에 속말을 덧붙임",
+      "text": "나도 저맘때는 춥다는 말을 입에 올리면 지는 줄 알고 버텼는데, 그게 다 손발 시린 값으로 돌아왔으니 참 남는 게 없는 장사였지 뭐.",
+      "reason": "학창 시절 회상을 구체화하는 능청스러운 속말",
       "first_person_experience": false,
       "first_person_detected_by": [],
       "new_fact_flags": [],
       "warnings": [],
       "selectable": true,
       "default_selected": true,
-      "source_overlap": 0.05
+      "source_overlap": 0.058
     }
   ],
   "default_selected_additions": [
@@ -432,16 +443,16 @@
         "abstract_filler": 0.0
       },
       "expression_total_per_1000": 21.9,
-      "sentences": 16,
-      "sentence_len_mean": 17.1,
-      "sentence_len_cv": 0.256,
-      "top_ending_share": 0.188,
-      "short_share": 0.312,
+      "sentences": 15,
+      "sentence_len_mean": 18.3,
+      "sentence_len_cv": 0.248,
+      "top_ending_share": 0.2,
+      "short_share": 0.2,
       "long_share": 0.0,
-      "adjacent_change": 0.308
+      "adjacent_change": 0.305
     },
     "all_additions": {
-      "chars_no_space": 322,
+      "chars_no_space": 361,
       "counts": {
         "translationese": 0,
         "nominal_predicate": 0,
@@ -457,20 +468,20 @@
         "jeok_suffix": 0.0,
         "double_passive": 0.0,
         "ge_doeda": 0.0,
-        "pronoun": 21.74,
+        "pronoun": 19.39,
         "abstract_filler": 0.0
       },
-      "expression_total_per_1000": 21.74,
-      "sentences": 19,
-      "sentence_len_mean": 16.9,
-      "sentence_len_cv": 0.267,
-      "top_ending_share": 0.158,
-      "short_share": 0.316,
+      "expression_total_per_1000": 19.39,
+      "sentences": 17,
+      "sentence_len_mean": 21.2,
+      "sentence_len_cv": 0.459,
+      "top_ending_share": 0.176,
+      "short_share": 0.176,
       "long_share": 0.0,
-      "adjacent_change": 0.318
+      "adjacent_change": 0.441
     },
     "default_selection": {
-      "chars_no_space": 322,
+      "chars_no_space": 361,
       "counts": {
         "translationese": 0,
         "nominal_predicate": 0,
@@ -486,17 +497,17 @@
         "jeok_suffix": 0.0,
         "double_passive": 0.0,
         "ge_doeda": 0.0,
-        "pronoun": 21.74,
+        "pronoun": 19.39,
         "abstract_filler": 0.0
       },
-      "expression_total_per_1000": 21.74,
-      "sentences": 19,
-      "sentence_len_mean": 16.9,
-      "sentence_len_cv": 0.267,
-      "top_ending_share": 0.158,
-      "short_share": 0.316,
+      "expression_total_per_1000": 19.39,
+      "sentences": 17,
+      "sentence_len_mean": 21.2,
+      "sentence_len_cv": 0.459,
+      "top_ending_share": 0.176,
+      "short_share": 0.176,
       "long_share": 0.0,
-      "adjacent_change": 0.318
+      "adjacent_change": 0.441
     },
     "target": {
       "sentence_len_cv": [
@@ -509,12 +520,11 @@
       ]
     },
     "target_note": "초기값(미검증): docs/REVIVE-DESIGN.md §7의 추정치이며 실험으로 정한 값이 아닙니다.",
-    "addition_share": 0.168,
-    "length_ratio_all": 1.126,
+    "addition_share": 0.304,
+    "length_ratio_all": 1.262,
     "length_ratio_base": 0.958
   },
   "warnings": [
-    "8번 조각이 세 문장을 넘습니다. 덧붙임을 골라 빼기 어려울 수 있습니다.",
     "다시 쓰기와 핵심 대조를 같은 백엔드로 했습니다. 같은 계열 모델의 자기 검사는 순환이 생길 수 있습니다."
   ],
   "semantic_equivalence": "not_established",

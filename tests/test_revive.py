@@ -304,6 +304,22 @@ class PromptTests(unittest.TestCase):
         self.assertIn('0.50~0.65', prompt)
         self.assertIn('25%', prompt)
 
+    def test_rhythm_rule_alternates_short_narration_and_long_speech(self):
+        _, fake = run('fiction')
+        prompt = fake.calls[1]['instruction']
+        self.assertIn(rv.RHYTHM_RULE, prompt)
+        for phrase in ('서술과 묘사는 짧게 끊는다', '속말·대화·화자의 논평은', '길게 이어 쓴다', '번갈아 쓴다',
+                       '말높이(합니다체·해요체·해라체)는 원문 그대로'):
+            self.assertIn(phrase, rv.RHYTHM_RULE)
+        # Human texts keep the writer's own rhythm: the novelist alternation rule is not applied.
+        _, fake = run('essay', source='human')
+        self.assertNotIn(rv.RHYTHM_RULE, fake.calls[1]['instruction'])
+
+    def test_blog_and_essay_length_floor_is_085(self):
+        self.assertEqual(rv.resolve_settings('ai', 'blog')['length_range'], [.85, 1.2])
+        self.assertEqual(rv.resolve_settings('ai', 'essay')['length_range'], [.85, 1.4])
+        self.assertEqual(rv.resolve_settings('ai', 'fiction')['length_range'], [.9, 1.6])
+
     def test_speech_level_and_hedges_are_kept(self):
         _, fake = run('blog')
         prompt = fake.calls[1]['instruction']
@@ -339,12 +355,22 @@ class PromptTests(unittest.TestCase):
         self.assertNotIn('추위를 감각으로', check)
         self.assertNotIn('origin', json.dumps(fake.calls[2]['result_segments']))
 
+    def test_voice_is_dongdong(self):
+        # Owner decision 2026-12-19: the voice is 동동 (provisional name before was a different one).
+        self.assertEqual((rv.VOICE['id'], rv.VOICE['label'], rv.VOICE['title']), ('dongdong', '동동', '소설가 동동'))
+        report, fake = run('essay')
+        self.assertIn('목소리: 동동(가상의 한국 소설가)', fake.calls[1]['instruction'])
+        self.assertEqual((report['settings']['voice'], report['settings']['voice_label']), ('dongdong', '동동'))
+        self.assertNotIn('pak' + 'hun', json.dumps(report, ensure_ascii=False))
+        help_text = cli.parser()._subparsers._group_actions[0].choices['revive'].format_help()
+        self.assertIn('소설가 동동', help_text)
+
     def test_voice_name_is_configured_in_one_place(self):
-        # The display name is provisional; renaming VOICE must rename it everywhere in prompts and reports.
+        # Renaming VOICE must rename it everywhere in prompts and reports.
         with mock.patch.dict(rv.VOICE, {'id': 'other', 'label': '다른이름'}):
             report, fake = run('essay')
             self.assertIn('목소리: 다른이름', fake.calls[1]['instruction'])
-            self.assertNotIn('박훈', fake.calls[1]['instruction'])
+            self.assertNotIn('동동', fake.calls[1]['instruction'])
             self.assertEqual((report['settings']['voice'], report['settings']['voice_label']), ('other', '다른이름'))
 
     def test_revive_voice_stays_out_of_polish(self):

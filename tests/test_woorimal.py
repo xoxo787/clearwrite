@@ -68,7 +68,7 @@ class PromptTests(unittest.TestCase):
         self.assertIn('인물 연기가 아니다', self.instruction)
         self.assertIn('실존 작가의 문장 흉내', self.instruction)
         # The novelist voice belongs to the planned revive feature, not to polish personas.
-        for word in ('박훈', '소설가'):
+        for word in ('박훈', '동동', '소설가'):
             self.assertNotIn(word, self.instruction)
             for persona in PERSONAS.values():
                 self.assertNotIn(word, persona.label + persona.summary + persona.guidance)
