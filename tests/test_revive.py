@@ -759,5 +759,42 @@ class SharedSignalTests(unittest.TestCase):
         self.assertIs(module.signals, rhythm.signals)
 
 
+
+class PushReviewFixTests(unittest.TestCase):
+    """Findings from the pre-push cross-review (2026-12-19)."""
+
+    def test_screen_request_rejects_non_string_choices(self):
+        from clearwrite import ui
+        base = dict(action='revive', text='가나다라 마바사. 아자차카 타파하.', source='ai', genre='blog',
+                    backend='codex', allow_model=True)
+        for key, value in (('backend', []), ('genre', []), ('strength', False), ('strength', []),
+                           ('check_backend', {})):
+            with self.subTest(key=key, value=value), self.assertRaises(InputError):
+                ui.validate_revive_request({**base, key: value})
+        ui.validate_revive_request(base)
+
+    @unittest.skipUnless(sys.platform == 'win32', 'case-insensitive paths are the Windows default')
+    def test_output_paths_differing_only_in_case_collide(self):
+        self.assertTrue(cli._paths_collide(['Result.json', 'result.json']))
+        self.assertFalse(cli._paths_collide(['result.json', 'review.txt']))
+
+    def test_decompose_refuses_report_before_any_model_call(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp, 'in.txt'); src.write_text('가나다라 마바사. 아자차카 타파하.', encoding='utf-8')
+            err = io.StringIO()
+            with mock.patch.object(rv, 'decompose', side_effect=AssertionError('model called')), \
+                    contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                code = cli.main(['revive', str(src), '--source', 'ai', '--genre', 'blog', '--backend', 'codex',
+                                 '--allow-model', '--stage', 'decompose', '--report', str(Path(tmp, 'r.json'))])
+            self.assertEqual(code, 3)
+            self.assertIn('--report 없이', err.getvalue())
+            self.assertFalse(Path(tmp, 'r.json').exists())
+
+    def test_screen_unticking_the_missing_check_clears_the_selection(self):
+        script = (Path(__file__).resolve().parents[1] / 'src/clearwrite/web/app.js').read_text(encoding='utf-8')
+        self.assertIn('state.revive.selection=null; state.revive.keep=new Set(); drawRevive();', script)
+        self.assertNotIn('고르기 전에는 결과에 넣지 않습니다', script)
+
+
 if __name__ == '__main__':
     unittest.main()

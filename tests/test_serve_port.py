@@ -7,6 +7,7 @@ from pathlib import Path
 import socket
 import sys
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
@@ -59,7 +60,9 @@ class FixedPortTests(unittest.TestCase):
             if port < 1024:
                 self.skipTest('ephemeral port below the CLI range')
             err = io.StringIO()
-            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            # If a regression let the server bind, serve_forever would block the suite; fail instead.
+            with mock.patch.object(Server, 'serve_forever', side_effect=AssertionError('served on a busy port')), \
+                    contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
                 code = cli.main(['serve', '--port', str(port)])
             self.assertEqual(code, 3)
             self.assertIn(f'{port}번 포트', err.getvalue())

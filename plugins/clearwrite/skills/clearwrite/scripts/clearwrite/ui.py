@@ -243,6 +243,9 @@ def validate_revive_request(data: dict) -> None:
     if set(data) - REVIVE_KEYS or not isinstance(data.get('text'), str):
         raise InputError('요청 형식이 올바르지 않습니다.')
     checked_text(data['text'])
+    if any(data.get(k) is not None and not isinstance(data[k], str)
+           for k in ('source', 'genre', 'strength', 'backend', 'check_backend')):
+        raise InputError('요청 형식이 올바르지 않습니다.')
     rv.resolve_settings(data.get('source'), data.get('genre'), data.get('strength') or 'auto')
     if data.get('backend') not in {'codex', 'claude'} or data.get('allow_model') is not True:
         raise InputError('모델을 선택하고 원문 전송에 동의하세요.')
@@ -278,7 +281,8 @@ def revive_select(data: dict) -> dict:
     return {**view, 'model_requests': 0}
 
 class PortInUse(InputError):
-    """A fixed port that another program already holds. Port 0 (automatic) never raises this."""
+    """A fixed port that another program already holds, or that this machine refuses (EACCES, e.g. an
+    excluded or privileged range). Port 0 (automatic) never raises this."""
 
 # Windows lets a second socket share a port when both ask for SO_REUSEADDR, so the editor
 # could start "successfully" while another program answered its requests. Bind exclusively there.

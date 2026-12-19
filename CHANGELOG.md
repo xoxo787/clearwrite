@@ -14,6 +14,7 @@
 - Revive AI drafts now also mix long running sentences and very short ones inside the rewritten body, not only in additions (`revive.BODY_RHYTHM_RULE`, by strength, and `revive.BODY_RHYTHM_LIMITS`): at least one long spoken sentence and one sentence of 15 characters or fewer per paragraph, joining only content already in the source. Human texts, blocked genres, length floors, addition marking and the core check are unchanged.
 - Added `scripts/revive_repeat.py`, which compares repeated revive runs per condition (mean, standard deviation, range, exact permutation test) to tell prompt effects from run-to-run variation. `--name` sets the output file stem.
 - Added `scripts/revive_compare.py` and live Claude (sonnet) revive examples in `examples/revive/` with metrics in `reports/revive/`.
+- Pre-push review fixes: output paths that differ only in letter case now count as the same file on Windows (all commands); screen revive requests with non-string choices are an input error instead of a dropped connection; `revive --stage decompose` refuses `--report`, which it never wrote; unticking the missing-ending check clears the addition picks; the revive summary no longer contradicts preselected additions.
 
 ## 0.5.0 — 2026-12-18
 

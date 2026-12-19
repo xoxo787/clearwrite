@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import platform
 import shutil
 import sys
@@ -228,12 +229,18 @@ def doctor() -> dict[str, Any]:
             "live_inference_tested_by_doctor": False, "network_requests": 0}
 
 
+def _paths_collide(outputs: list[str]) -> bool:
+    """Two output paths that name the same file. normcase folds case on Windows, where a new
+    'Result.json' and 'result.json' are one file."""
+    return len({os.path.normcase(str(Path(x).expanduser().resolve())) for x in outputs}) != len(outputs)
+
+
 def run_revive_host(args: argparse.Namespace) -> int:
     """Skill path: build the next task or check the session model's stages. Never calls a model."""
     from . import revive as rv
     inputs = (args.input,) + tuple(x for x in (args.voice, args.core, args.draft, getattr(args, "check", None)) if x)
     outputs = [x for x in (args.output, getattr(args, "report", None)) if x]
-    if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+    if _paths_collide(outputs):
         raise InputError("결과 파일과 검수 파일에는 서로 다른 경로를 사용하세요.")
     for path in outputs:
         ensure_destination(path, force=args.force, inputs=inputs)
@@ -271,7 +278,7 @@ def run_revive(args: argparse.Namespace) -> int:
     if args.command == "revive-select":
         inputs = (args.report,)
         outputs = [x for x in (args.output, args.final_report) if x]
-        if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+        if _paths_collide(outputs):
             raise InputError("최종 글과 검수 파일에는 서로 다른 경로를 사용하세요.")
         for path in outputs:
             ensure_destination(path, force=args.force, inputs=inputs)
@@ -286,7 +293,7 @@ def run_revive(args: argparse.Namespace) -> int:
         return 0
     inputs = (args.input,) + tuple(x for x in (args.voice, args.core) if x)
     outputs = [x for x in (args.output, args.report) if x]
-    if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+    if _paths_collide(outputs):
         raise InputError("결과 파일과 검수 파일에는 서로 다른 경로를 사용하세요.")
     for path in outputs:
         ensure_destination(path, force=args.force, inputs=inputs)
@@ -306,6 +313,8 @@ def run_revive(args: argparse.Namespace) -> int:
     if args.stage == "decompose":
         if args.core:
             raise InputError("--stage decompose와 --core는 함께 쓸 수 없습니다.")
+        if args.report:
+            raise InputError("--stage decompose는 검수 파일을 만들지 않습니다. --report 없이 -o로 핵심 목록을 저장하세요.")
         core = rv.decompose(text, **common)
         emit(core, args.output, args.force, inputs)
         print(f'핵심 {len(core["items"])}개를 뽑았습니다. 확인·수정한 뒤 --core로 넘기세요.', file=sys.stderr)
@@ -372,7 +381,7 @@ def main(argv: list[str] | None = None) -> int:
         if getattr(args, "candidate", None) and args.command == "detect":
             inputs += (args.candidate,)
         outputs = [x for x in (args.output, getattr(args, "report", None)) if x]
-        if len({str(Path(x).expanduser().resolve()) for x in outputs}) != len(outputs):
+        if _paths_collide(outputs):
             raise InputError("결과 파일과 검수 파일에는 서로 다른 경로를 사용하세요.")
         for path in outputs:
             ensure_destination(path, force=args.force, inputs=inputs)
