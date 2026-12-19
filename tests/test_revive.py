@@ -70,7 +70,7 @@ class SettingsTests(unittest.TestCase):
     def test_genre_defaults_are_marked_uncalibrated(self):
         blog, essay, fiction = (rv.resolve_settings('ai', g) for g in ('blog', 'essay', 'fiction'))
         self.assertEqual([s['strength'] for s in (blog, essay, fiction)], ['weak', 'strong', 'strong'])
-        self.assertEqual([s['addition_limit'] for s in (blog, essay, fiction)], [.10, .25, .40])
+        self.assertEqual([s['addition_limit'] for s in (blog, essay, fiction)], [.20, .30, .40])
         self.assertEqual([s['additions_default_selected'] for s in (blog, essay, fiction)], [False, False, True])
         self.assertEqual(essay['rhythm_target'], {'sentence_len_cv': [.5, .65], 'short_share': [.15, .25]})
         for s in (blog, essay, fiction):
@@ -315,6 +315,27 @@ class PromptTests(unittest.TestCase):
         _, fake = run('essay', source='human')
         self.assertNotIn(rv.RHYTHM_RULE, fake.calls[1]['instruction'])
 
+    def test_long_commentary_is_allowed_for_blog_and_essay_only(self):
+        for genre in ('blog', 'essay'):
+            _, fake = run(genre)
+            self.assertIn(rv.COMMENTARY_RULE, fake.calls[1]['instruction'])
+        for phrase in ('addition_kind=commentary', '길게 이어지는 입말', '말높이', '사용자가 고를 때만'):
+            self.assertIn(phrase, rv.COMMENTARY_RULE)
+        _, fake = run('fiction')
+        self.assertNotIn(rv.COMMENTARY_RULE, fake.calls[1]['instruction'])
+        _, fake = run('essay', source='human')
+        self.assertNotIn(rv.COMMENTARY_RULE, fake.calls[1]['instruction'])
+
+    def test_commentary_additions_stay_unselected_in_blog_and_essay(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][1] = seg('손끝이 시린 건 둘째 치고 이 시간에 정류장에 서 있으면 하루가 길었다는 생각부터 드는데 그래도 버스는 오니까 다행이지요.',
+                                   'added', kind='commentary')
+        for genre in ('blog', 'essay'):
+            report, _ = run(genre, fake=FakeModel(draft=draft))
+            self.assertEqual(report['additions'][0]['kind'], 'commentary')
+            self.assertFalse(report['additions'][0]['default_selected'])
+            self.assertEqual(report['default_selected_additions'], [])
+
     def test_blog_and_essay_length_floor_is_085(self):
         self.assertEqual(rv.resolve_settings('ai', 'blog')['length_range'], [.85, 1.2])
         self.assertEqual(rv.resolve_settings('ai', 'essay')['length_range'], [.85, 1.4])
@@ -498,6 +519,29 @@ class APITests(unittest.TestCase):
         self.assertEqual(status, 200, body)
         self.assertEqual((body['selected_additions'], body['model_requests']), ([2], 0))
         self.assertNotIn('손끝', body['text'])
+
+
+class RepeatAnalysisTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        spec = importlib.util.spec_from_file_location('revive_repeat', ROOT / 'scripts/revive_repeat.py')
+        cls.RR = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.RR)
+
+    def test_exact_permutation_test(self):
+        # Fully separated groups of 3: only 2 of the 20 splits are as extreme, so p = 0.1.
+        self.assertEqual(self.RR.permutation_p([1, 2, 3], [7, 8, 9]), .1)
+        self.assertEqual(self.RR.permutation_p([1, 1], [1, 1]), 1.0)
+
+    def test_speech_level(self):
+        self.assertEqual(self.RR.dominant_level('물을 줬습니다. 잘 자랐습니다. 좋아요.'), 'hamnida')
+        self.assertEqual(self.RR.level_match('물을 줬습니다. 잘 자랐다.', 'hamnida'), .5)
+
+    def test_verdict_needs_both_significance_and_size(self):
+        a = {'mean': 0.3, 'sd': 0.02, 'min': 0.28, 'max': 0.32}
+        b = {'mean': 0.45, 'sd': 0.03, 'min': 0.41, 'max': 0.49}
+        self.assertTrue(self.RR.verdict(a, b, .008).startswith('흔들림보다 큼'))
+        self.assertEqual(self.RR.verdict(a, b, .2), '흔들림 안(불분명)')
 
 
 class SharedSignalTests(unittest.TestCase):

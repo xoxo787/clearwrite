@@ -99,14 +99,16 @@ GENRES: dict[str, Genre] = {g.id: g for g in (
           "기술 글에는 살리기를 쓸 수 없습니다. 원문에 없는 내용이 섞이면 안 되는 글입니다. 다듬기(rewrite --mode technical)를 쓰세요."),
     Genre("academic", "학술 글", "blocked",
           "학술 글에는 살리기를 쓸 수 없습니다. 원문에 없는 내용을 덧붙이면 연구 윤리 문제가 생깁니다. 다듬기(rewrite --mode academic)를 쓰세요."),
-    Genre("blog", "블로그", "weak", cv_target=(.40, None), short_target=(.08, None), addition_limit=.10,
+    Genre("blog", "블로그", "weak", cv_target=(.40, None), short_target=(.08, None), addition_limit=.20,
           default_selected=False, axes="서술 뼈대 위주로 쓴다. 입말 숨결은 필자 논평에만 쓴다.", length_range=(.85, 1.2)),
-    Genre("essay", "에세이", "strong", cv_target=(.50, .65), short_target=(.15, .25), addition_limit=.25,
+    Genre("essay", "에세이", "strong", cv_target=(.50, .65), short_target=(.15, .25), addition_limit=.30,
           default_selected=False, axes="서술 뼈대와 입말 숨결을 반반 섞는다.", length_range=(.85, 1.4)),
     Genre("fiction", "소설", "strong", cv_target=(.50, .65), short_target=(.15, .25), addition_limit=.40,
           default_selected=True, axes="서술과 묘사는 서술 뼈대로, 인물의 속말과 대화는 입말 숨결로 쓴다.",
           length_range=(.9, 1.6)),
 )}
+# Cap for a strong-by-default genre run at --strength weak. A genre whose own default is weak
+# (blog) keeps its own limit, which leaves room for long commentary (2026-12-19).
 WEAK_ADDITION_LIMIT = .10
 WEAK_LENGTH_MAX = 1.2
 
@@ -124,6 +126,15 @@ RHYTHM_RULE = ("리듬 규칙: 서술과 묘사는 짧게 끊는다(대개 15자
                "연결어미(~는데, ~고, ~지만, ~니까)로 길게 이어 쓴다(대개 40자 넘게, 쉼표 없이 숨이 이어지게). "
                "짧은 서술 두세 문장 뒤에 길게 이어지는 문장 하나가 오도록 번갈아 쓴다. 모든 문장을 짧게 자르지 않는다. "
                "긴 문장도 길이만 늘린 번역투가 되면 안 된다. 말높이(합니다체·해요체·해라체)는 원문 그대로 둔다.")
+# Long writer commentary (owner decision 2026-12-19): blogs and essays have little inner speech,
+# so the long side of the rhythm rule comes from commentary additions. They stay marked and
+# unselected by default; first-person experience follows FIRST_PERSON_POLICY.
+COMMENTARY_GENRES = ("blog", "essay")
+COMMENTARY_RULE = ("긴 필자 논평: 이 글 종류에서는 덧붙임 한도 안에서 필자 논평 덧붙임(addition_kind=commentary)을 제안한다. "
+                   "적어도 하나, 많아야 문단마다 하나다. 원문 흐름을 해치는 문단은 건너뛴다. "
+                   "논평은 연결어미(~는데, ~고, ~지만, ~니까)로 길게 이어지는 입말 한 문장(대개 40자 넘게)으로 쓰고, "
+                   "짧게 끊은 서술 뒤에 둔다. 원문의 주장과 확신 강도를 바꾸지 않고 새 숫자·이름·출처를 넣지 않는다. "
+                   "말높이(합니다체·해요체·해라체)는 원문 그대로 둔다. 논평은 덧붙임 조각으로 따로 내며 사용자가 고를 때만 들어간다.")
 VOICE_DONTS = ("하지 않는 것: 실존 작가의 문장이나 문체 흉내, 사투리·고어·억지 토속어, 원문에 없는 숫자·고유명사·인용·출처, "
                 "실존 인물에게 대사를 지어 붙이기.")
 HUMAN_RULES = ("필자 문체 증폭: 아래 문체 통계와 원문에서 필자의 특징 3~6개를 찾아 voice_features에 원문 인용과 함께 적는다. "
@@ -131,7 +142,7 @@ HUMAN_RULES = ("필자 문체 증폭: 아래 문체 통계와 원문에서 필�
                "필자에게 없는 말투를 들여오지 않는다. 서술 뼈대·입말 숨결 같은 소설가 목소리 규칙을 쓰지 않는다.")
 STRENGTH_RULES = {
     "weak": ("강도 약하게: 원문의 문단과 사건 순서를 그대로 둔다. 문장 길이와 리듬, 번역투를 고치는 데 집중한다. "
-             "덧붙임은 연결(transition)·감각 디테일(detail)·필자 논평(commentary) 정도로 아낀다."),
+             "덧붙임은 연결(transition)·감각 디테일(detail)·필자 논평(commentary)으로 한정한다."),
     "strong": ("강도 강하게: 문단 안의 순서와 문장 경계를 자유롭게 바꿀 수 있다. 장면·속말·대화를 덧붙일 수 있다. "
                "핵심의 사건 순서와 결말은 바꾸지 않는다."),
 }
@@ -165,7 +176,9 @@ def resolve_settings(source: str, genre: str, strength: str = "auto") -> dict[st
     effective = g.auto if strength == "auto" else strength
     if effective == "off":
         raise ReviveBlocked("강도 off: 살리기를 하지 않았습니다. 원문을 그대로 두거나 다듬기(rewrite)를 쓰세요.")
-    limit = g.addition_limit if effective == "strong" else min(g.addition_limit, WEAK_ADDITION_LIMIT)
+    limit = g.addition_limit
+    if effective == "weak" and g.auto != "weak":
+        limit = min(limit, WEAK_ADDITION_LIMIT)
     low, high = g.length_range
     if effective == "weak":
         high = min(high, WEAK_LENGTH_MAX)
@@ -553,7 +566,8 @@ def rewrite_task(text: str, core: dict[str, Any], settings: dict[str, Any], *, v
         voice = (f"목소리: {VOICE['label']}({VOICE['description']}). "
                  "실존 작가가 아니며 누구의 문체도 흉내 내지 않는다. "
                  "두 축으로 쓴다. " + VOICE_AXES["skeleton"] + " " + VOICE_AXES["breath"] + " "
-                 "섞는 규칙: " + settings["axes"] + " " + RHYTHM_RULE + " " + VOICE_DONTS)
+                 "섞는 규칙: " + settings["axes"] + " " + RHYTHM_RULE + " "
+                 + (COMMENTARY_RULE + " " if settings["genre"] in COMMENTARY_GENRES else "") + VOICE_DONTS)
     else:
         voice = HUMAN_RULES
     addition_rule = (f"덧붙임(origin=added)은 원문에 없는 장면·속말·디테일·대화·연결·논평이다. 덧붙임은 반드시 별도 조각으로 내고 "
