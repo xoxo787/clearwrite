@@ -1,0 +1,2163 @@
+{
+  "disclaimer": "휴리스틱 표현 지표입니다. AI 작성 확률, 사람다움 점수, 품질 증명이 아닙니다. 목표 범위는 사람 글 9편에서 잰 참고값이며 미검증 초기값입니다. 순열 검정은 실행 횟수가 적어 검정력이 낮습니다.",
+  "conditions": [
+    "before",
+    "current"
+  ],
+  "examples": {
+    "blog_garden": {
+      "genre": "blog",
+      "speech_level": "hamnida",
+      "target": {
+        "sentence_len_cv": [
+          0.4,
+          null
+        ],
+        "short_share": [
+          0.08,
+          null
+        ]
+      },
+      "original": {
+        "sentence_len_cv": 0.238,
+        "short_share": 0.0,
+        "translationese": 14.08,
+        "length_ratio": 1.0,
+        "speech_level_match": 1.0,
+        "core_missing": 0,
+        "core_changed": 0,
+        "numbers_kept": 1.0
+      },
+      "conditions": {
+        "before": {
+          "runs": 5,
+          "none": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.287,
+              "sd": 0.02,
+              "min": 0.264,
+              "max": 0.305
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.083,
+              "sd": 0.0,
+              "min": 0.083,
+              "max": 0.083
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 2.71,
+              "sd": 1.517,
+              "min": 0.0,
+              "max": 3.45
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.837,
+              "sd": 0.02,
+              "min": 0.817,
+              "max": 0.859
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "all": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.284,
+              "sd": 0.019,
+              "min": 0.264,
+              "max": 0.305
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.082,
+              "sd": 0.003,
+              "min": 0.077,
+              "max": 0.083
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 2.654,
+              "sd": 1.487,
+              "min": 0.0,
+              "max": 3.45
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.851,
+              "sd": 0.026,
+              "min": 0.817,
+              "max": 0.887
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 0.985,
+              "sd": 0.034,
+              "min": 0.923,
+              "max": 1.0
+            }
+          },
+          "additions": {
+            "count": {
+              "n": 5,
+              "mean": 0.2,
+              "sd": 0.447,
+              "min": 0,
+              "max": 1
+            },
+            "commentary": {
+              "n": 5,
+              "mean": 0.2,
+              "sd": 0.447,
+              "min": 0,
+              "max": 1
+            },
+            "first_person": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "mean_chars": {
+              "n": 5,
+              "mean": 5.0,
+              "sd": 11.18,
+              "min": 0.0,
+              "max": 25
+            },
+            "share": {
+              "n": 5,
+              "mean": 0.014,
+              "sd": 0.031,
+              "min": 0.0,
+              "max": 0.07
+            }
+          },
+          "per_run": [
+            {
+              "none": {
+                "sentence_len_cv": 0.305,
+                "short_share": 0.083,
+                "translationese": 0.0,
+                "length_ratio": 0.856,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.305,
+                "short_share": 0.083,
+                "translationese": 0.0,
+                "length_ratio": 0.856,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.301,
+                "short_share": 0.083,
+                "translationese": 3.45,
+                "length_ratio": 0.817,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.288,
+                "short_share": 0.077,
+                "translationese": 3.17,
+                "length_ratio": 0.887,
+                "speech_level_match": 0.923,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 1,
+                "first_person": 0,
+                "mean_chars": 25,
+                "share": 0.07
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.264,
+                "short_share": 0.083,
+                "translationese": 3.37,
+                "length_ratio": 0.837,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.264,
+                "short_share": 0.083,
+                "translationese": 3.37,
+                "length_ratio": 0.837,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.265,
+                "short_share": 0.083,
+                "translationese": 3.45,
+                "length_ratio": 0.817,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.265,
+                "short_share": 0.083,
+                "translationese": 3.45,
+                "length_ratio": 0.817,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.298,
+                "short_share": 0.083,
+                "translationese": 3.28,
+                "length_ratio": 0.859,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.298,
+                "short_share": 0.083,
+                "translationese": 3.28,
+                "length_ratio": 0.859,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            }
+          ]
+        },
+        "current": {
+          "runs": 5,
+          "none": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.301,
+              "sd": 0.009,
+              "min": 0.291,
+              "max": 0.312
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.083,
+              "sd": 0.0,
+              "min": 0.083,
+              "max": 0.083
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 5.142,
+              "sd": 1.79,
+              "min": 3.18,
+              "max": 6.62
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.878,
+              "sd": 0.015,
+              "min": 0.851,
+              "max": 0.89
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "all": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.319,
+              "sd": 0.011,
+              "min": 0.302,
+              "max": 0.329
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.076,
+              "sd": 0.003,
+              "min": 0.071,
+              "max": 0.077
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 4.426,
+              "sd": 1.502,
+              "min": 2.79,
+              "max": 5.76
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 1.017,
+              "sd": 0.046,
+              "min": 0.977,
+              "max": 1.096
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 0.985,
+              "sd": 0.034,
+              "min": 0.923,
+              "max": 1.0
+            }
+          },
+          "additions": {
+            "count": {
+              "n": 5,
+              "mean": 1.2,
+              "sd": 0.447,
+              "min": 1,
+              "max": 2
+            },
+            "commentary": {
+              "n": 5,
+              "mean": 1.2,
+              "sd": 0.447,
+              "min": 1,
+              "max": 2
+            },
+            "first_person": {
+              "n": 5,
+              "mean": 0.2,
+              "sd": 0.447,
+              "min": 0,
+              "max": 1
+            },
+            "mean_chars": {
+              "n": 5,
+              "mean": 42.1,
+              "sd": 3.471,
+              "min": 36.5,
+              "max": 45
+            },
+            "share": {
+              "n": 5,
+              "mean": 0.139,
+              "sd": 0.038,
+              "min": 0.118,
+              "max": 0.206
+            }
+          },
+          "per_run": [
+            {
+              "none": {
+                "sentence_len_cv": 0.307,
+                "short_share": 0.083,
+                "translationese": 6.33,
+                "length_ratio": 0.89,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.302,
+                "short_share": 0.071,
+                "translationese": 5.14,
+                "length_ratio": 1.096,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 2,
+                "first_person": 0,
+                "mean_chars": 36.5,
+                "share": 0.206
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.312,
+                "short_share": 0.083,
+                "translationese": 6.39,
+                "length_ratio": 0.882,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.326,
+                "short_share": 0.077,
+                "translationese": 5.63,
+                "length_ratio": 1.0,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 1,
+                "first_person": 1,
+                "mean_chars": 42,
+                "share": 0.118
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.296,
+                "short_share": 0.083,
+                "translationese": 3.19,
+                "length_ratio": 0.882,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.326,
+                "short_share": 0.077,
+                "translationese": 2.79,
+                "length_ratio": 1.008,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 1,
+                "first_person": 0,
+                "mean_chars": 45,
+                "share": 0.127
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.291,
+                "short_share": 0.083,
+                "translationese": 6.62,
+                "length_ratio": 0.851,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.329,
+                "short_share": 0.077,
+                "translationese": 5.76,
+                "length_ratio": 0.977,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 1,
+                "first_person": 0,
+                "mean_chars": 45,
+                "share": 0.127
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.298,
+                "short_share": 0.083,
+                "translationese": 3.18,
+                "length_ratio": 0.885,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.314,
+                "short_share": 0.077,
+                "translationese": 2.81,
+                "length_ratio": 1.003,
+                "speech_level_match": 0.923,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 1,
+                "first_person": 0,
+                "mean_chars": 42,
+                "share": 0.118
+              }
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "none": {
+          "sentence_len_cv": {
+            "diff": 0.014,
+            "p": 0.2619,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "short_share": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "translationese": {
+            "diff": 2.432,
+            "p": 0.119,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "core_missing": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_changed": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "numbers_kept": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "length_ratio": {
+            "diff": 0.041,
+            "p": 0.0238,
+            "verdict": "흔들림보다 큼"
+          },
+          "speech_level_match": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          }
+        },
+        "all": {
+          "sentence_len_cv": {
+            "diff": 0.035,
+            "p": 0.0159,
+            "verdict": "흔들림보다 큼"
+          },
+          "short_share": {
+            "diff": -0.006,
+            "p": 0.0397,
+            "verdict": "흔들림보다 큼"
+          },
+          "translationese": {
+            "diff": 1.772,
+            "p": 0.119,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "core_missing": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_changed": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "numbers_kept": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "length_ratio": {
+            "diff": 0.166,
+            "p": 0.0079,
+            "verdict": "흔들림보다 큼 (범위 안 겹침)"
+          },
+          "speech_level_match": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          }
+        }
+      }
+    },
+    "essay_walk": {
+      "genre": "essay",
+      "speech_level": "hamnida",
+      "target": {
+        "sentence_len_cv": [
+          0.5,
+          0.65
+        ],
+        "short_share": [
+          0.15,
+          0.25
+        ]
+      },
+      "original": {
+        "sentence_len_cv": 0.303,
+        "short_share": 0.0,
+        "translationese": 10.58,
+        "length_ratio": 1.0,
+        "speech_level_match": 1.0,
+        "core_missing": 0,
+        "core_changed": 0,
+        "numbers_kept": 1.0
+      },
+      "conditions": {
+        "before": {
+          "runs": 5,
+          "none": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.302,
+              "sd": 0.036,
+              "min": 0.253,
+              "max": 0.343
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.144,
+              "sd": 0.049,
+              "min": 0.077,
+              "max": 0.214
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0.6,
+              "sd": 0.548,
+              "min": 0,
+              "max": 1
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.877,
+              "sd": 0.039,
+              "min": 0.82,
+              "max": 0.918
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 0.942,
+              "sd": 0.064,
+              "min": 0.846,
+              "max": 1.0
+            }
+          },
+          "all": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.299,
+              "sd": 0.036,
+              "min": 0.253,
+              "max": 0.338
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.137,
+              "sd": 0.044,
+              "min": 0.077,
+              "max": 0.2
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0.6,
+              "sd": 0.548,
+              "min": 0,
+              "max": 1
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.913,
+              "sd": 0.067,
+              "min": 0.862,
+              "max": 1.029
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 0.928,
+              "sd": 0.055,
+              "min": 0.846,
+              "max": 1.0
+            }
+          },
+          "additions": {
+            "count": {
+              "n": 5,
+              "mean": 0.6,
+              "sd": 0.894,
+              "min": 0,
+              "max": 2
+            },
+            "commentary": {
+              "n": 5,
+              "mean": 0.4,
+              "sd": 0.548,
+              "min": 0,
+              "max": 1
+            },
+            "first_person": {
+              "n": 5,
+              "mean": 0.2,
+              "sd": 0.447,
+              "min": 0,
+              "max": 1
+            },
+            "mean_chars": {
+              "n": 5,
+              "mean": 9.4,
+              "sd": 12.992,
+              "min": 0.0,
+              "max": 26
+            },
+            "share": {
+              "n": 5,
+              "mean": 0.036,
+              "sd": 0.051,
+              "min": 0.0,
+              "max": 0.111
+            }
+          },
+          "per_run": [
+            {
+              "none": {
+                "sentence_len_cv": 0.343,
+                "short_share": 0.154,
+                "translationese": 0.0,
+                "length_ratio": 0.918,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.338,
+                "short_share": 0.133,
+                "translationese": 0.0,
+                "length_ratio": 1.029,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 1,
+                "first_person": 1,
+                "mean_chars": 21,
+                "share": 0.111
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.291,
+                "short_share": 0.077,
+                "translationese": 0.0,
+                "length_ratio": 0.862,
+                "speech_level_match": 0.846,
+                "core_missing": 0,
+                "core_changed": 1,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.291,
+                "short_share": 0.077,
+                "translationese": 0.0,
+                "length_ratio": 0.862,
+                "speech_level_match": 0.846,
+                "core_missing": 0,
+                "core_changed": 1,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.253,
+                "short_share": 0.143,
+                "translationese": 0.0,
+                "length_ratio": 0.876,
+                "speech_level_match": 0.929,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.253,
+                "short_share": 0.143,
+                "translationese": 0.0,
+                "length_ratio": 0.876,
+                "speech_level_match": 0.929,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.333,
+                "short_share": 0.133,
+                "translationese": 0.0,
+                "length_ratio": 0.907,
+                "speech_level_match": 0.933,
+                "core_missing": 0,
+                "core_changed": 1,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.333,
+                "short_share": 0.133,
+                "translationese": 0.0,
+                "length_ratio": 0.907,
+                "speech_level_match": 0.933,
+                "core_missing": 0,
+                "core_changed": 1,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 0,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 0.0,
+                "share": 0.0
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.291,
+                "short_share": 0.214,
+                "translationese": 0.0,
+                "length_ratio": 0.82,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 1,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.281,
+                "short_share": 0.2,
+                "translationese": 0.0,
+                "length_ratio": 0.889,
+                "speech_level_match": 0.933,
+                "core_missing": 0,
+                "core_changed": 1,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 1,
+                "first_person": 0,
+                "mean_chars": 26,
+                "share": 0.069
+              }
+            }
+          ]
+        },
+        "current": {
+          "runs": 5,
+          "none": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.322,
+              "sd": 0.033,
+              "min": 0.264,
+              "max": 0.346
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.076,
+              "sd": 0.048,
+              "min": 0.0,
+              "max": 0.133
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 1.646,
+              "sd": 2.438,
+              "min": 0.0,
+              "max": 5.43
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.933,
+              "sd": 0.04,
+              "min": 0.865,
+              "max": 0.974
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "all": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.385,
+              "sd": 0.022,
+              "min": 0.36,
+              "max": 0.41
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.065,
+              "sd": 0.042,
+              "min": 0.0,
+              "max": 0.118
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 1.244,
+              "sd": 1.891,
+              "min": 0.0,
+              "max": 4.27
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 1.22,
+              "sd": 0.093,
+              "min": 1.108,
+              "max": 1.36
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 0.951,
+              "sd": 0.05,
+              "min": 0.882,
+              "max": 1.0
+            }
+          },
+          "additions": {
+            "count": {
+              "n": 5,
+              "mean": 2.2,
+              "sd": 0.447,
+              "min": 2,
+              "max": 3
+            },
+            "commentary": {
+              "n": 5,
+              "mean": 2.2,
+              "sd": 0.447,
+              "min": 2,
+              "max": 3
+            },
+            "first_person": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "mean_chars": {
+              "n": 5,
+              "mean": 49.06,
+              "sd": 3.386,
+              "min": 45,
+              "max": 52.3
+            },
+            "share": {
+              "n": 5,
+              "mean": 0.287,
+              "sd": 0.073,
+              "min": 0.238,
+              "max": 0.415
+            }
+          },
+          "per_run": [
+            {
+              "none": {
+                "sentence_len_cv": 0.264,
+                "short_share": 0.133,
+                "translationese": 0.0,
+                "length_ratio": 0.942,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.408,
+                "short_share": 0.118,
+                "translationese": 0.0,
+                "length_ratio": 1.217,
+                "speech_level_match": 0.882,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 2,
+                "first_person": 0,
+                "mean_chars": 52,
+                "share": 0.275
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.332,
+                "short_share": 0.077,
+                "translationese": 0.0,
+                "length_ratio": 0.939,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.36,
+                "short_share": 0.067,
+                "translationese": 0.0,
+                "length_ratio": 1.177,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 2,
+                "first_person": 0,
+                "mean_chars": 45,
+                "share": 0.238
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.341,
+                "short_share": 0.077,
+                "translationese": 2.8,
+                "length_ratio": 0.944,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.41,
+                "short_share": 0.062,
+                "translationese": 1.95,
+                "length_ratio": 1.36,
+                "speech_level_match": 0.938,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 3,
+                "commentary": 3,
+                "first_person": 0,
+                "mean_chars": 52.3,
+                "share": 0.415
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.346,
+                "short_share": 0.091,
+                "translationese": 0.0,
+                "length_ratio": 0.865,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.375,
+                "short_share": 0.077,
+                "translationese": 0.0,
+                "length_ratio": 1.108,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 2,
+                "first_person": 0,
+                "mean_chars": 46,
+                "share": 0.243
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.327,
+                "short_share": 0.0,
+                "translationese": 5.43,
+                "length_ratio": 0.974,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.373,
+                "short_share": 0.0,
+                "translationese": 4.27,
+                "length_ratio": 1.238,
+                "speech_level_match": 0.933,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 2,
+                "first_person": 0,
+                "mean_chars": 50,
+                "share": 0.265
+              }
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "none": {
+          "sentence_len_cv": {
+            "diff": 0.02,
+            "p": 0.3968,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "short_share": {
+            "diff": -0.068,
+            "p": 0.0794,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "translationese": {
+            "diff": 1.646,
+            "p": 0.4444,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "core_missing": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_changed": {
+            "diff": -0.6,
+            "p": 0.1667,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "numbers_kept": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "length_ratio": {
+            "diff": 0.056,
+            "p": 0.0556,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "speech_level_match": {
+            "diff": 0.058,
+            "p": 0.1667,
+            "verdict": "흔들림 안(불분명)"
+          }
+        },
+        "all": {
+          "sentence_len_cv": {
+            "diff": 0.086,
+            "p": 0.0079,
+            "verdict": "흔들림보다 큼 (범위 안 겹침)"
+          },
+          "short_share": {
+            "diff": -0.072,
+            "p": 0.0238,
+            "verdict": "흔들림보다 큼"
+          },
+          "translationese": {
+            "diff": 1.244,
+            "p": 0.4444,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "core_missing": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_changed": {
+            "diff": -0.6,
+            "p": 0.1667,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "numbers_kept": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "length_ratio": {
+            "diff": 0.307,
+            "p": 0.0079,
+            "verdict": "흔들림보다 큼 (범위 안 겹침)"
+          },
+          "speech_level_match": {
+            "diff": 0.023,
+            "p": 0.4683,
+            "verdict": "흔들림 안(불분명)"
+          }
+        }
+      }
+    },
+    "fiction_bus": {
+      "genre": "fiction",
+      "speech_level": "plain",
+      "target": {
+        "sentence_len_cv": [
+          0.5,
+          0.65
+        ],
+        "short_share": [
+          0.15,
+          0.25
+        ]
+      },
+      "original": {
+        "sentence_len_cv": 0.341,
+        "short_share": 0.0,
+        "translationese": 6.99,
+        "length_ratio": 1.0,
+        "speech_level_match": 1.0,
+        "core_missing": 0,
+        "core_changed": 0,
+        "numbers_kept": 1.0
+      },
+      "conditions": {
+        "before": {
+          "runs": 5,
+          "none": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.266,
+              "sd": 0.057,
+              "min": 0.201,
+              "max": 0.33
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.244,
+              "sd": 0.171,
+              "min": 0.091,
+              "max": 0.5
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.871,
+              "sd": 0.044,
+              "min": 0.818,
+              "max": 0.92
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "all": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.32,
+              "sd": 0.041,
+              "min": 0.277,
+              "max": 0.384
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.311,
+              "sd": 0.151,
+              "min": 0.2,
+              "max": 0.529
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 1.011,
+              "sd": 0.057,
+              "min": 0.955,
+              "max": 1.101
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "additions": {
+            "count": {
+              "n": 5,
+              "mean": 2.2,
+              "sd": 1.095,
+              "min": 1,
+              "max": 3
+            },
+            "commentary": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "first_person": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "mean_chars": {
+              "n": 5,
+              "mean": 18.52,
+              "sd": 3.451,
+              "min": 15,
+              "max": 24
+            },
+            "share": {
+              "n": 5,
+              "mean": 0.14,
+              "sd": 0.067,
+              "min": 0.052,
+              "max": 0.199
+            }
+          },
+          "per_run": [
+            {
+              "none": {
+                "sentence_len_cv": 0.301,
+                "short_share": 0.5,
+                "translationese": 0.0,
+                "length_ratio": 0.92,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.294,
+                "short_share": 0.529,
+                "translationese": 0.0,
+                "length_ratio": 0.972,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 15,
+                "share": 0.052
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.285,
+                "short_share": 0.231,
+                "translationese": 0.0,
+                "length_ratio": 0.871,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.277,
+                "short_share": 0.214,
+                "translationese": 0.0,
+                "length_ratio": 0.955,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 1,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 24,
+                "share": 0.084
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.212,
+                "short_share": 0.091,
+                "translationese": 0.0,
+                "length_ratio": 0.839,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.333,
+                "short_share": 0.2,
+                "translationese": 0.0,
+                "length_ratio": 1.01,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 3,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 16.3,
+                "share": 0.171
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.33,
+                "short_share": 0.308,
+                "translationese": 0.0,
+                "length_ratio": 0.909,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.384,
+                "short_share": 0.412,
+                "translationese": 0.0,
+                "length_ratio": 1.101,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 3,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 18.3,
+                "share": 0.192
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.201,
+                "short_share": 0.091,
+                "translationese": 0.0,
+                "length_ratio": 0.818,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.311,
+                "short_share": 0.2,
+                "translationese": 0.0,
+                "length_ratio": 1.017,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 3,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 19,
+                "share": 0.199
+              }
+            }
+          ]
+        },
+        "current": {
+          "runs": 5,
+          "none": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.322,
+              "sd": 0.046,
+              "min": 0.285,
+              "max": 0.39
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.364,
+              "sd": 0.025,
+              "min": 0.333,
+              "max": 0.4
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 0.929,
+              "sd": 0.009,
+              "min": 0.92,
+              "max": 0.937
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "all": {
+            "sentence_len_cv": {
+              "n": 5,
+              "mean": 0.414,
+              "sd": 0.083,
+              "min": 0.311,
+              "max": 0.536
+            },
+            "short_share": {
+              "n": 5,
+              "mean": 0.313,
+              "sd": 0.014,
+              "min": 0.294,
+              "max": 0.333
+            },
+            "translationese": {
+              "n": 5,
+              "mean": 0.0,
+              "sd": 0.0,
+              "min": 0.0,
+              "max": 0.0
+            },
+            "core_missing": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "core_changed": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "numbers_kept": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            },
+            "length_ratio": {
+              "n": 5,
+              "mean": 1.225,
+              "sd": 0.105,
+              "min": 1.119,
+              "max": 1.399
+            },
+            "speech_level_match": {
+              "n": 5,
+              "mean": 1.0,
+              "sd": 0.0,
+              "min": 1.0,
+              "max": 1.0
+            }
+          },
+          "additions": {
+            "count": {
+              "n": 5,
+              "mean": 2.4,
+              "sd": 0.548,
+              "min": 2,
+              "max": 3
+            },
+            "commentary": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "first_person": {
+              "n": 5,
+              "mean": 0,
+              "sd": 0.0,
+              "min": 0,
+              "max": 0
+            },
+            "mean_chars": {
+              "n": 5,
+              "mean": 35.1,
+              "sd": 8.795,
+              "min": 26,
+              "max": 45.7
+            },
+            "share": {
+              "n": 5,
+              "mean": 0.296,
+              "sd": 0.11,
+              "min": 0.182,
+              "max": 0.479
+            }
+          },
+          "per_run": [
+            {
+              "none": {
+                "sentence_len_cv": 0.39,
+                "short_share": 0.357,
+                "translationese": 0.0,
+                "length_ratio": 0.937,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.374,
+                "short_share": 0.312,
+                "translationese": 0.0,
+                "length_ratio": 1.119,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 26,
+                "share": 0.182
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.285,
+                "short_share": 0.333,
+                "translationese": 0.0,
+                "length_ratio": 0.93,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.441,
+                "short_share": 0.294,
+                "translationese": 0.0,
+                "length_ratio": 1.217,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 41,
+                "share": 0.287
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.35,
+                "short_share": 0.357,
+                "translationese": 0.0,
+                "length_ratio": 0.92,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.407,
+                "short_share": 0.312,
+                "translationese": 0.0,
+                "length_ratio": 1.175,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 2,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 36.5,
+                "share": 0.255
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.295,
+                "short_share": 0.4,
+                "translationese": 0.0,
+                "length_ratio": 0.92,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.536,
+                "short_share": 0.333,
+                "translationese": 0.0,
+                "length_ratio": 1.399,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 3,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 45.7,
+                "share": 0.479
+              }
+            },
+            {
+              "none": {
+                "sentence_len_cv": 0.291,
+                "short_share": 0.375,
+                "translationese": 0.0,
+                "length_ratio": 0.937,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "all": {
+                "sentence_len_cv": 0.311,
+                "short_share": 0.316,
+                "translationese": 0.0,
+                "length_ratio": 1.213,
+                "speech_level_match": 1.0,
+                "core_missing": 0,
+                "core_changed": 0,
+                "numbers_kept": 1.0
+              },
+              "additions": {
+                "count": 3,
+                "commentary": 0,
+                "first_person": 0,
+                "mean_chars": 26.3,
+                "share": 0.276
+              }
+            }
+          ]
+        }
+      },
+      "comparisons": {
+        "none": {
+          "sentence_len_cv": {
+            "diff": 0.056,
+            "p": 0.1429,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "short_share": {
+            "diff": 0.12,
+            "p": 0.1587,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "translationese": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_missing": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_changed": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "numbers_kept": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "length_ratio": {
+            "diff": 0.058,
+            "p": 0.0238,
+            "verdict": "흔들림보다 큼"
+          },
+          "speech_level_match": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          }
+        },
+        "all": {
+          "sentence_len_cv": {
+            "diff": 0.094,
+            "p": 0.0556,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "short_share": {
+            "diff": 0.002,
+            "p": 0.9762,
+            "verdict": "흔들림 안(불분명)"
+          },
+          "translationese": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_missing": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "core_changed": {
+            "diff": 0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "numbers_kept": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          },
+          "length_ratio": {
+            "diff": 0.214,
+            "p": 0.0079,
+            "verdict": "흔들림보다 큼 (범위 안 겹침)"
+          },
+          "speech_level_match": {
+            "diff": 0.0,
+            "p": 1.0,
+            "verdict": "차이 없음"
+          }
+        }
+      }
+    }
+  }
+}

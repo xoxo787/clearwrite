@@ -6,7 +6,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from .core import InputError, MAX_CHARS, checked_text
 
@@ -105,3 +105,34 @@ def write_bytes(path: str, data: bytes, *, force: bool = False, inputs: tuple[st
     finally:
         if os.path.exists(temporary):
             os.unlink(temporary)
+
+
+def write_text_then(path: str, text: str, then: Callable[[], None], *, force: bool = False,
+                    inputs: tuple[str, ...] = ()) -> None:
+    """Write `path`, then run `then` (the second output). If `then` fails, undo the first write:
+    remove a file this call created, or put back the file it replaced with --force. The undo only
+    touches the path while it still names the file written here."""
+    p = ensure_destination(path, force=force, inputs=inputs)
+    previous = p.read_bytes() if force and p.is_file() else None
+    write_text(path, text, force=force, inputs=inputs)
+    written = os.stat(p, follow_symlinks=False)
+    try:
+        then()
+    except BaseException:
+        try:
+            now = os.stat(p, follow_symlinks=False)
+            if (now.st_dev, now.st_ino) == (written.st_dev, written.st_ino):
+                if previous is None:
+                    os.unlink(p)
+                else:
+                    fd, temporary = tempfile.mkstemp(prefix=".clearwrite-", dir=p.parent)
+                    try:
+                        with os.fdopen(fd, "wb") as f:
+                            f.write(previous)
+                        os.replace(temporary, p)
+                    finally:
+                        if os.path.exists(temporary):
+                            os.unlink(temporary)
+        except OSError:
+            pass
+        raise

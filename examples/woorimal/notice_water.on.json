@@ -1,0 +1,785 @@
+{
+  "schema_version": "1.0",
+  "status": "edited",
+  "text": "입주민 여러분께 안내 말씀을 드립니다. 관리사무소에서는 노후 배관을 교체하는 공사를 하기 위해 단수할 예정입니다.\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 약 6시간 동안 계속됩니다. 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. 공사가 진행되는 상황에 따라 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 미리 확보해 두셔야 합니다. 단수 해제 직후에는 배관 내부의 이물질 때문에 탁한 물이 나올 수 있으므로, 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. 공사에 관해 궁금한 점은 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+  "proposed_plan": {
+    "schema_version": "1.0",
+    "source_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "edits": [
+      {
+        "start": 9,
+        "end": 68,
+        "original": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.",
+        "replacement": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관을 교체하는 공사를 하기 위해 단수할 예정입니다.",
+        "reason": "'공사의 진행', '조치를 실시' 같은 명사화 표현을 본동사로 풀었습니다.",
+        "rule": "한자어 명사화"
+      },
+      {
+        "start": 102,
+        "end": 118,
+        "original": "약 6시간 동안 이루어집니다.",
+        "replacement": "약 6시간 동안 계속됩니다.",
+        "reason": "뜻 없이 붙은 '이루어지다'를 쉬운 동사로 바꿨습니다.",
+        "rule": "한자어 명사화"
+      },
+      {
+        "start": 148,
+        "end": 167,
+        "original": "수돗물의 사용이 불가능하게 됩니다.",
+        "replacement": "수돗물을 사용할 수 없습니다.",
+        "reason": "'~의 ~이 ~하게 되다' 구조를 풀어 주어와 서술어를 가깝게 했습니다. 불가능의 뜻은 그대로입니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 168,
+        "end": 180,
+        "original": "공사 진행 상황에 따라",
+        "replacement": "공사가 진행되는 상황에 따라",
+        "reason": "명사 연쇄를 풀었습니다.",
+        "rule": "한자어 명사화"
+      },
+      {
+        "start": 238,
+        "end": 258,
+        "original": "미리 확보해 주시는 것이 필요합니다.",
+        "replacement": "미리 확보해 두셔야 합니다.",
+        "reason": "'~하는 것이 필요하다'를 '~해야 한다'로 풀었습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 270,
+        "end": 300,
+        "original": "배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로",
+        "replacement": "배관 내부의 이물질 때문에 탁한 물이 나올 수 있으므로",
+        "reason": "'~로 인해'를 우리말 표현으로 바꿨습니다.",
+        "rule": "번역투"
+      },
+      {
+        "start": 334,
+        "end": 359,
+        "original": "공사와 관련된 문의 사항에 대해서는 관리사무소",
+        "replacement": "공사에 관해 궁금한 점은 관리사무소",
+        "reason": "'~와 관련된', '~에 대해서는'을 풀어 간결하게 했습니다.",
+        "rule": "번역투"
+      }
+    ],
+    "notes": []
+  },
+  "applied_edits": [
+    {
+      "start": 9,
+      "end": 68,
+      "original": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.",
+      "replacement": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관을 교체하는 공사를 하기 위해 단수할 예정입니다.",
+      "reason": "'공사의 진행', '조치를 실시' 같은 명사화 표현을 본동사로 풀었습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "start": 102,
+      "end": 118,
+      "original": "약 6시간 동안 이루어집니다.",
+      "replacement": "약 6시간 동안 계속됩니다.",
+      "reason": "뜻 없이 붙은 '이루어지다'를 쉬운 동사로 바꿨습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "start": 168,
+      "end": 180,
+      "original": "공사 진행 상황에 따라",
+      "replacement": "공사가 진행되는 상황에 따라",
+      "reason": "명사 연쇄를 풀었습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "start": 238,
+      "end": 258,
+      "original": "미리 확보해 주시는 것이 필요합니다.",
+      "replacement": "미리 확보해 두셔야 합니다.",
+      "reason": "'~하는 것이 필요하다'를 '~해야 한다'로 풀었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 270,
+      "end": 300,
+      "original": "배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로",
+      "replacement": "배관 내부의 이물질 때문에 탁한 물이 나올 수 있으므로",
+      "reason": "'~로 인해'를 우리말 표현으로 바꿨습니다.",
+      "rule": "번역투"
+    },
+    {
+      "start": 334,
+      "end": 359,
+      "original": "공사와 관련된 문의 사항에 대해서는 관리사무소",
+      "replacement": "공사에 관해 궁금한 점은 관리사무소",
+      "reason": "'~와 관련된', '~에 대해서는'을 풀어 간결하게 했습니다.",
+      "rule": "번역투"
+    }
+  ],
+  "rejected_edits": [
+    {
+      "edit": {
+        "start": 148,
+        "end": 167,
+        "original": "수돗물의 사용이 불가능하게 됩니다.",
+        "replacement": "수돗물을 사용할 수 없습니다.",
+        "reason": "'~의 ~이 ~하게 되다' 구조를 풀어 주어와 서술어를 가깝게 했습니다. 불가능의 뜻은 그대로입니다.",
+        "rule": "번역투"
+      },
+      "reason": "scope_negation_or_modality_changed"
+    }
+  ],
+  "notes": [],
+  "verification": {
+    "passed": true,
+    "failures": [],
+    "warnings": [
+      "검사 통과는 의미·사실 보존의 증명이 아닙니다. 주체, 인과, 예외를 최종 대조하세요."
+    ],
+    "character_change_rate": 0.083117,
+    "change_rate_method": "SequenceMatcher; autojunk for >4000 chars",
+    "visible_characters_before": 297,
+    "visible_characters_after": 287,
+    "visible_length_ratio": 0.96633,
+    "required_length_ratio": 0.85,
+    "filler_adjusted_length_ratio": 0.96633,
+    "length_policy": "Whitespace-excluded characters, heuristic; not semantic validation",
+    "numbers_before": [
+      "12월",
+      "27일",
+      "9시",
+      "3시",
+      "6시간",
+      "101",
+      "102",
+      "1시간",
+      "5분",
+      "031-000",
+      "0000"
+    ],
+    "numbers_after": [
+      "12월",
+      "27일",
+      "9시",
+      "3시",
+      "6시간",
+      "101",
+      "102",
+      "1시간",
+      "5분",
+      "031-000",
+      "0000"
+    ],
+    "semantic_equivalence": "not_established",
+    "original_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "candidate_sha256": "31eec3d339f2c78fe0140522ad5d5c9977a3721ce0154b1f62f5fc9f8ad25da3"
+  },
+  "before": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 392,
+      "prose_tokens": 106,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 13.25,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "after": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "31eec3d339f2c78fe0140522ad5d5c9977a3721ce0154b1f62f5fc9f8ad25da3",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 378,
+      "prose_tokens": 102,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 12.75,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다.",
+  "source_text": "입주민 여러분께 안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 약 6시간 동안 이루어집니다. 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. 공사 진행 상황에 따라 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 미리 확보해 주시는 것이 필요합니다. 단수 해제 직후에는 배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로, 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. 공사와 관련된 문의 사항에 대해서는 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+  "backend": "claude",
+  "mode": "personal",
+  "persona": {
+    "id": "pakhun",
+    "label": "박훈(한국적 표현)",
+    "intensity": "strong",
+    "intensity_label": "적극적으로",
+    "changes_voice": true,
+    "max_change": 0.5,
+    "policy": "safe-subset",
+    "summary": "가상의 한국 소설가 박훈의 눈으로 번역투와 한자어 명사화를 우리말 어순·동사로 풉니다. 정보·종결어미·분량은 그대로 둡니다.",
+    "default_style": "keep",
+    "restructure": false,
+    "min_retention": null
+  },
+  "edit_budget": {
+    "max_change": 0.5,
+    "policy": "safe-subset"
+  },
+  "gates": {
+    "min_retention": 0.85,
+    "local_compression": true
+  },
+  "style": {
+    "id": "keep",
+    "label": "원문 종결어미 유지",
+    "example": ""
+  },
+  "before_segments": [
+    {
+      "text": "입주민 여러분께 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 1,
+      "kind": "insertion_marker"
+    },
+    {
+      "text": " 교체",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 1,
+      "kind": "insertion_marker"
+    },
+    {
+      "text": " 공사",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "의",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "진행을",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 위해 단수",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 조치를 실시",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": "할 예정입니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "약 6시간 동안 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "이루어집",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "공사",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 3,
+      "kind": "insertion_marker"
+    },
+    {
+      "text": " 진행",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 3,
+      "kind": "insertion_marker"
+    },
+    {
+      "text": " 상황에 따라",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "미리 확보해 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "주시는",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "것이 필요",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": "합니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 단수 해제 직후에는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "배관 내부의 이물질",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "로",
+      "change_id": 5,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "인해",
+      "change_id": 5,
+      "kind": "removed"
+    },
+    {
+      "text": " 탁한 물이 나올 수 있으므로",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ", 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "공사",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "와",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": " 관",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "련된",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "문의",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "사항에 대해서는",
+      "change_id": 6,
+      "kind": "removed"
+    },
+    {
+      "text": " 관리사무소",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "after_segments": [
+    {
+      "text": "입주민 여러분께 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "을",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 교체",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "하는",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 공사",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "를",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "하기",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 위해 단수",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 1,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "할 예정입니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "약 6시간 동안 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "계속됩",
+      "change_id": 2,
+      "kind": "added"
+    },
+    {
+      "text": "니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "공사",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "가",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " 진행",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "되는",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " 상황에 따라",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "미리 확보해 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "두셔야",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 4,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "합니다.",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 단수 해제 직후에는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "배관 내부의 이물질",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 5,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "때문에",
+      "change_id": 5,
+      "kind": "added"
+    },
+    {
+      "text": " 탁한 물이 나올 수 있으므로",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ", 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "공사",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에",
+      "change_id": 6,
+      "kind": "added"
+    },
+    {
+      "text": " 관",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "해",
+      "change_id": 6,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "궁금한",
+      "change_id": 6,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "점은",
+      "change_id": 6,
+      "kind": "added"
+    },
+    {
+      "text": " 관리사무소",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "changes": [
+    {
+      "id": 1,
+      "start": 9,
+      "end": 68,
+      "output_start": 9,
+      "output_end": 63,
+      "original": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.",
+      "replacement": "안내 말씀을 드립니다. 관리사무소에서는 노후 배관을 교체하는 공사를 하기 위해 단수할 예정입니다.",
+      "reason": "'공사의 진행', '조치를 실시' 같은 명사화 표현을 본동사로 풀었습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "id": 2,
+      "start": 102,
+      "end": 118,
+      "output_start": 97,
+      "output_end": 112,
+      "original": "약 6시간 동안 이루어집니다.",
+      "replacement": "약 6시간 동안 계속됩니다.",
+      "reason": "뜻 없이 붙은 '이루어지다'를 쉬운 동사로 바꿨습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "id": 3,
+      "start": 168,
+      "end": 180,
+      "output_start": 162,
+      "output_end": 177,
+      "original": "공사 진행 상황에 따라",
+      "replacement": "공사가 진행되는 상황에 따라",
+      "reason": "명사 연쇄를 풀었습니다.",
+      "rule": "한자어 명사화"
+    },
+    {
+      "id": 4,
+      "start": 238,
+      "end": 258,
+      "output_start": 235,
+      "output_end": 250,
+      "original": "미리 확보해 주시는 것이 필요합니다.",
+      "replacement": "미리 확보해 두셔야 합니다.",
+      "reason": "'~하는 것이 필요하다'를 '~해야 한다'로 풀었습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 5,
+      "start": 270,
+      "end": 300,
+      "output_start": 262,
+      "output_end": 292,
+      "original": "배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로",
+      "replacement": "배관 내부의 이물질 때문에 탁한 물이 나올 수 있으므로",
+      "reason": "'~로 인해'를 우리말 표현으로 바꿨습니다.",
+      "rule": "번역투"
+    },
+    {
+      "id": 6,
+      "start": 334,
+      "end": 359,
+      "output_start": 326,
+      "output_end": 345,
+      "original": "공사와 관련된 문의 사항에 대해서는 관리사무소",
+      "replacement": "공사에 관해 궁금한 점은 관리사무소",
+      "reason": "'~와 관련된', '~에 대해서는'을 풀어 간결하게 했습니다.",
+      "rule": "번역투"
+    }
+  ],
+  "change_statistics": {
+    "removed_characters": 39,
+    "added_characters": 25,
+    "original_characters": 392,
+    "result_characters": 378,
+    "rate_percent": 8.3117,
+    "method": "(removed + added) / (original + result) * 100; applied edit character diffs",
+    "includes_whitespace": true,
+    "unit": "unicode_codepoints"
+  },
+  "offset_unit": "unicode_codepoints"
+}

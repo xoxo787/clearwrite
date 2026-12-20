@@ -4,7 +4,8 @@
   const token = document.querySelector('meta[name="clearwrite-token"]').content;
   const state = {generation:0, result:null, generatedAt:-1, selected:0, busy:false, job:null,
     backends:[], style:null, editing:true, stopped:false, checking:false, checked:false, models:{}, lastBackend:'codex',
-    basePlan:null, selectedIds:new Set(), initialRejected:[], disclosure:null, disclosureSeq:0, disclosureActive:false};
+    basePlan:null, selectedIds:new Set(), initialRejected:[], disclosure:null, disclosureSeq:0, disclosureActive:false,
+    feature:'polish', revive:null};
   const label = {codex:'Codex', claude:'Claude Code', demo:'예시', preserve:'원문 보존 · 모델 요청 없음', local:'로컬 재적용'};
   const errors = {
     numbers_units_or_order_changed:'숫자·단위 변경',
@@ -25,6 +26,18 @@
     glossary_term_changed:'보호 용어 변경',
     empty_output:'빈 결과',
   };
+  // Revive (살리기): additions are marked, never final until picked; the engine re-assembles locally.
+  const kinds = {scene:'장면', inner_speech:'속말', detail:'디테일', dialogue:'대화', transition:'연결', commentary:'논평'};
+  const verdicts = {kept:'지킴', changed:'바뀜', missing:'빠짐', needs_review:'확인 필요'};
+  const emptyResult = Array.from($('result').childNodes).map(node => node.cloneNode(true));
+  const emptyChanges = Array.from($('changes').childNodes).map(node => node.cloneNode(true));
+  const genreOption = () => $('revive-genre').selectedOptions[0];
+  const reviveBlocked = () => !!genreOption().dataset.blocked;
+  const strengthNames = {weak:'약하게', strong:'강하게'};
+  // 'auto' follows the genre's default; the engine resolves the same value (revive.resolve_settings).
+  const reviveStrength = () => $('revive-strength').value==='auto' ? genreOption().dataset.strength : $('revive-strength').value;
+  const reviveCurrent = () => state.feature==='revive' && state.revive && state.revive.generation===state.generation &&
+    state.revive.report.source_text===$('input').value;
   const count = text => Array.from(text).length;
   const parseTerms = () => $('terms').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const current = () => state.result && state.generatedAt === state.generation && state.result.source_text === $('input').value;
@@ -42,7 +55,12 @@
     return result;
   }
   function actions() {
-    $('rewrite').disabled=state.busy || state.stopped || ($('mode').value!=='preserve' && !ready());
+    const revive=state.feature==='revive';
+    $('rewrite').disabled=state.busy || state.stopped || (revive?(!ready() || reviveBlocked()):($('mode').value!=='preserve' && !ready()));
+    for (const radio of document.querySelectorAll('input[name="feature"]')) radio.disabled=state.busy || state.stopped;
+    $('revive-genre').disabled=state.busy || state.stopped;
+    $('revive-source').disabled=state.busy || state.stopped;
+    $('revive-strength').disabled=state.busy || state.stopped || reviveBlocked();
     $('analyze').disabled=state.busy || state.stopped;
     $('example').disabled=state.busy || state.stopped;
     $('backend').disabled=state.busy || state.stopped;
@@ -56,13 +74,26 @@
     $('model-choice').disabled=$('model').disabled;
     $('cancel').hidden=!state.busy;
     $('style-analyze').disabled=state.busy || state.stopped || !ready();
-    const hasResult=!!current() && !state.busy;
-    for (const id of ['copy','save-text','export-html','export-docx','generate-disclosure']) $(id).disabled=!hasResult;
-    $('save-report').disabled=state.busy || !(current() || currentStyle());
+    const hasResult=!revive && !!current() && !state.busy;
+    const hasRevive=revive && !!reviveCurrent() && !state.busy;
+    const picked=hasRevive && !!state.revive.selection;
+    for (const id of ['copy','save-text']) $(id).disabled=!(hasResult || picked);
+    for (const id of ['export-html','export-docx','generate-disclosure']) $(id).disabled=!hasResult;
+    $('save-report').disabled=state.busy || !(revive?hasRevive:(current() || currentStyle()));
+    if (revive) {
+      const pickable=picked && state.revive.report.additions.some(item => item.selectable!==false);
+      for (const id of ['select-all-edits','clear-all-edits']) $(id).disabled=!pickable;
+      for (const id of ['previous-change','next-change']) $(id).disabled=true;
+      for (const box of document.querySelectorAll('#changes .addition-item input'))
+        box.disabled=!picked || box.dataset.locked==='1';
+      return;
+    }
     const navigable=hasResult && state.result.changes.length>0;
     $('previous-change').disabled=!navigable;
     $('next-change').disabled=!navigable;
     const hasBase=hasResult && state.basePlan && state.basePlan.edits.length>0;
+    // A dimmed (stale) result keeps its cards for reading, but its picks cannot change.
+    for (const box of document.querySelectorAll('#changes .edit-toggle')) box.disabled=!hasResult;
     $('select-all-edits').disabled=!hasBase;
     $('clear-all-edits').disabled=!hasBase;
   }
@@ -276,10 +307,20 @@
     }
     resetStyle();
     resetDisclosure();
-    $('result').classList.remove('stale');
+    paintPolish();
+    const dropped=state.initialRejected.length, totalBase=state.basePlan?state.basePlan.edits.length:result.changes.length;
+    message(result.status==='blocked'?'보존 검사에 걸려 원문을 유지했습니다. 수정 제안과 차단 이유를 확인하세요.':
+      (result.changes.length?`${result.changes.length}곳을 적용했습니다.${dropped?` 다른 제안 ${dropped}곳은 보존 검사에 걸려 제외되었습니다.`:''} 카드 체크박스로 수정을 하나씩 켜고 끌 수 있습니다.`:(totalBase?'모든 수정을 해제해 원문을 유지했습니다.':'수정할 필요가 없는 글로 판단해 원문을 유지했습니다.')),result.status==='blocked'?'error':'success');
+    actions(); if (result.changes.length) selectChange(result.changes[0].id);
+  }
+  function paintPolish() {
+    // Draws the last polish result into the shared panes; also used when switching back from revive.
+    const result=state.result, fresh=!!current();
+    $('result').classList.toggle('stale',!fresh);
+    $('demo-badge').textContent='예시 · 저장된 편집안 · 모델 요청 없음';
     $('demo-badge').hidden=!result.demonstration;
     segments($('original-diff'),result.before_segments); segments($('result'),result.after_segments);
-    reasons(result); renderAuxPanels(result); $('edit-toggle').hidden=false; showOriginal(false);
+    reasons(result); renderAuxPanels(result); $('edit-toggle').hidden=!fresh; showOriginal(!fresh);
     $('result-count').textContent=`${count(result.text).toLocaleString()}자 · ${label[result.backend]||'로컬 검사'}${result.persona&&result.backend!=='preserve'?' · '+result.persona.label:''}`;
     const dropped=state.initialRejected.length;
     const fit=result.style_conformance&&result.style_conformance.after;
@@ -295,9 +336,6 @@
       `적용 차단 · ${verification.failures.map(code=>errors[code]||code).join(' · ')} · 원문을 유지했습니다.`;
     $('details').textContent=JSON.stringify(result,null,2);
     $('analysis-summary').textContent=`로컬 규칙 후보 점수 ${result.before.ai_style_score} → ${result.after.ai_style_score} / 100. 모델 문체 점수와 별개의 편집 후보 지표입니다.`;
-    message(result.status==='blocked'?'보존 검사에 걸려 원문을 유지했습니다. 수정 제안과 차단 이유를 확인하세요.':
-      (result.changes.length?`${result.changes.length}곳을 적용했습니다.${dropped?` 다른 제안 ${dropped}곳은 보존 검사에 걸려 제외되었습니다.`:''} 카드 체크박스로 수정을 하나씩 켜고 끌 수 있습니다.`:(totalBase?'모든 수정을 해제해 원문을 유지했습니다.':'수정할 필요가 없는 글로 판단해 원문을 유지했습니다.')),result.status==='blocked'?'error':'success');
-    actions(); if (result.changes.length) selectChange(result.changes[0].id);
   }
   function resetStyle() {
     state.style=null;
@@ -338,15 +376,239 @@
   }
   $('input').placeholder=$('input').placeholder.replace(/\\n/g,'\n');
   $('input').addEventListener('input',() => {
-    state.generation++; state.basePlan=null; state.selectedIds.clear(); state.initialRejected=[];
+    // The old result and its picks stay visible (dimmed) until a new run; every action on them checks current().
+    state.generation++;
     $('input-count').textContent=`${count($('input').value).toLocaleString()}자`;
-    resetStyle(); resetDisclosure(); $('notes-panel').hidden=true; $('rejected-panel').hidden=true;
+    resetStyle(); resetDisclosure(); $('notes-panel').hidden=true; $('rejected-panel').hidden=true; $('revive-panel').hidden=true;
     $('change-rate').textContent='—'; $('change-rate-detail').textContent='원문이 바뀌었습니다. 다시 윤문하면 계산합니다.'; $('demo-badge').hidden=true;
-    if (state.result) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 이전 결과를 복사하려면 원문을 되돌리거나 다시 윤문하세요.'); }
-    else message($('input').value.trim()?'모델을 선택하고 전송 동의 후 윤문하세요.':'글을 붙여 넣거나 예시를 열어 시작하세요.');
+    if (state.feature==='polish' && state.result) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 이전 결과를 복사하려면 원문을 되돌리거나 다시 윤문하세요.'); }
+    else if (state.feature==='revive' && state.revive) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 다시 살리거나 원문을 되돌리세요.'); }
+    else message($('input').value.trim()?(state.feature==='revive'?'글 종류를 고르고 전송 동의 후 살리세요.':'모델을 선택하고 전송 동의 후 윤문하세요.'):'글을 붙여 넣거나 예시를 열어 시작하세요.');
     $('edit-toggle').hidden=true; showOriginal(true); actions();
     if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
   });
+  function emptyPanes() {
+    // Empty shared panes for the current feature. Results stay in state.result / state.revive.
+    for (const id of ['notes-panel','rejected-panel','revive-panel']) $(id).hidden=true;
+    $('result').classList.remove('stale'); $('result').replaceChildren(...emptyResult.map(node=>node.cloneNode(true)));
+    $('changes').replaceChildren(...emptyChanges.map(node=>node.cloneNode(true)));
+    if (state.feature==='revive') {
+      $('result').querySelector('.empty-state p').textContent='살린 글이 여기에 표시됩니다.';
+      $('result').querySelector('.empty-state small').textContent='원문에 없는 덧붙임은 모두 표시되고, 고른 것만 글에 들어갑니다.';
+      $('changes').querySelector('.empty-reasons').textContent='원문에 없는 덧붙임이 여기에 쌓입니다. 하나씩 골라 넣거나 빼세요.';
+    }
+    $('result-count').textContent='—'; $('change-count').textContent='0곳'; $('demo-badge').hidden=true;
+    $('verification').textContent=state.feature==='revive'?'살리기 결과가 나오면 핵심 보존(사건·결말·주장·숫자)과 분량을 원문과 대조해 보여 줍니다.':'숫자·인용·변경량을 적용 전에 검사합니다.';
+    $('details').textContent='';
+    $('edit-toggle').hidden=true; showOriginal(true);
+  }
+  function restoreFeature() {
+    // Owner decision 2026-12-19: each feature keeps its last result (and its picks) across switches.
+    emptyPanes();
+    if (state.feature==='revive' && state.revive) {
+      drawRevive();
+      message(reviveCurrent()?'이전 살리기 결과입니다. 고른 덧붙임도 그대로입니다.':'이전 살리기 결과입니다. 원문이 바뀌어 흐리게 표시합니다. 다시 살리거나 원문을 되돌리세요.', reviveCurrent()?'success':'');
+      return;
+    }
+    if (state.feature==='polish' && state.result) {
+      paintPolish(); actions();
+      if (current() && state.result.changes.length) selectChange(state.selected||state.result.changes[0].id);
+      message(current()?'이전 다듬기 결과입니다. 고른 수정도 그대로입니다.':'이전 다듬기 결과입니다. 원문이 바뀌어 흐리게 표시합니다. 다시 윤문하거나 원문을 되돌리세요.', current()?'success':'');
+      return;
+    }
+    message(state.feature==='revive'?'살리기: 글 종류와 원문 종류를 고르고 모델 전송에 동의한 뒤 [살리기]를 누르세요. [예시 체험]은 저장된 결과를 보여 주며 모델 요청이 없습니다.':
+      ($('input').value.trim()?'모델을 선택하고 전송 동의 후 윤문하세요.':'글을 붙여 넣거나 예시를 열어 시작하세요.'));
+  }
+  function reviveSummary() {
+    const option=genreOption(), summary=$('revive-summary'); summary.replaceChildren();
+    const name=document.createElement('strong');
+    $('revive-strength').options[0].textContent=option.dataset.blocked?'글 종류 기본값':`글 종류 기본값 · ${strengthNames[option.dataset.strength]}`;
+    if (option.dataset.blocked) {
+      summary.classList.add('blocked'); name.textContent='살리기를 쓰지 않는 글';
+      summary.append(name,document.createTextNode(` — ${option.dataset.blocked} 화면에서는 위의 [다듬기]를 고르세요.`));
+      return;
+    }
+    summary.classList.remove('blocked');
+    const effective=reviveStrength(), strong=effective==='strong', changed=effective!==option.dataset.strength;
+    name.textContent=option.textContent.split(' · ')[0]+' · '+strengthNames[effective]+(changed?` (기본 ${strengthNames[option.dataset.strength]}에서 바꿈)`:'');
+    const voice=$('revive-source').value==='ai'?`${$('revive-source').selectedOptions[0].textContent.split(' · ')[1]}로 다시 씁니다.`:'필자의 문체 특징(문체 예시가 있으면 함께)을 살려 다시 씁니다.';
+    const defaults=option.textContent.includes('기본 선택')?'덧붙임은 넣은 상태로 시작하고, 하나씩 뺄 수 있습니다.':'덧붙임은 모두 뺀 상태로 시작하고, 원하는 것만 골라 넣습니다.';
+    summary.append(name,document.createTextNode(` — ${voice} ${strong?'문장을 다시 짜고 장면·속말·논평을 덧붙일 수 있습니다.':'문단 순서는 두고 문장을 다듬으며, 덧붙임은 적게 냅니다.'}${changed&&!strong?' 덧붙임 한도와 분량 상한도 약하게 기준으로 줄어듭니다.':''} 원문에 없는 내용은 모두 표시하고, 고른 것만 결과에 들어갑니다. ${defaults} 숫자·결말·주장은 원문과 대조합니다.`));
+  }
+  function applyFeature() {
+    state.feature=document.querySelector('input[name="feature"]:checked').value;
+    const revive=state.feature==='revive';
+    document.querySelectorAll('[data-feature]').forEach(element => { element.hidden=element.dataset.feature!==state.feature; });
+    $('step-label').textContent=revive?'01 / 글 살리기':'01 / 글 다듬기';
+    $('run-label').textContent=revive?'살리기':'윤문하기';
+    $('result-title').firstChild.nodeValue=revive?'살린 글 ':'수정본 ';
+    $('changes-heading').textContent=revive?'덧붙임 고르기':'어떻게, 왜?';
+    $('select-all-edits').title=revive?'고를 수 있는 덧붙임 모두 넣기':'모든 제안 적용';
+    $('clear-all-edits').title=revive?'덧붙임 모두 빼기':'모든 제안 원문 유지';
+    reviveSummary(); personaSummary(); restoreFeature();
+    actions();
+  }
+  for (const radio of document.querySelectorAll('input[name="feature"]')) radio.addEventListener('change',applyFeature);
+  $('revive-genre').onchange=() => { reviveSummary(); actions(); };
+  $('revive-source').onchange=reviveSummary;
+  $('revive-strength').onchange=reviveSummary;
+  async function reviveRun() {
+    if (!$('input').value.trim()) { message('먼저 살릴 글을 넣어 주세요.','error'); $('input').focus(); return; }
+    if (reviveBlocked()) { message(genreOption().dataset.blocked,'error'); return; }
+    if (!$('model-consent').checked) {
+      $('permission').classList.add('attention'); message('원문을 보낼 모델 서비스를 확인하고 전송에 동의해 주세요.','error'); $('model-consent').focus(); return;
+    }
+    const generation=state.generation, source=$('revive-source').value;
+    message(`${label[$('backend').value]}에서 글을 살리고 있습니다. 모델 요청은 2~3번입니다(핵심 뽑기 · 다시 쓰기 · 핵심 대조).`,'loading');
+    const data={action:'revive',text:$('input').value,source,genre:$('revive-genre').value,strength:$('revive-strength').value,backend:$('backend').value,
+      model:$('model').value.trim(),terms:parseTerms(),allow_model:true};
+    if (source==='human' && $('voice').value.trim()) data.voice=$('voice').value;
+    await job(data,generation,result=>renderRevive(result,generation));
+    $('model-consent').checked=false;
+  }
+  function renderRevive(report, generation) {
+    if (generation!==state.generation || report.source_text!==$('input').value) return;
+    state.revive={report, generation, selection:report.selection, acknowledged:false,
+      keep:new Set(report.selection?report.selection.selected_additions:[])};
+    drawRevive();
+    const total=report.additions.length, picked=state.revive.keep.size;
+    message(report.status==='unconfirmable'?'결말이나 주장이 빠진 결과입니다. 아래 검사 결과를 확인하고, 확인했다고 표시해야 덧붙임을 고를 수 있습니다.':
+      `살렸습니다. 덧붙임 ${total}곳 가운데 ${picked}곳이 들어가 있습니다. 오른쪽에서 하나씩 넣거나 빼세요. 모델 요청 ${report.model_requests}번.`,
+      report.status==='unconfirmable'?'error':'success');
+    actions();
+  }
+  function reviveParagraphs(report) {
+    const element=$('result'); element.replaceChildren();
+    const byNumber=new Map(report.additions.map(item => [item.segment,item]));
+    report.segments.forEach((segment,index) => {
+      if (index) element.append(document.createTextNode(segment.starts_paragraph?'\n\n':' '));
+      const addition=segment.origin==='added'?byNumber.get(segment.n):null;
+      if (!addition) { element.append(document.createTextNode(segment.text)); return; }
+      const on=state.revive.keep.has(addition.number);
+      const mark=document.createElement('mark');
+      mark.className='revive-add '+(on?'on':'off'); mark.dataset.add=String(addition.number); mark.dataset.label='+'+addition.number;
+      mark.tabIndex=0; mark.setAttribute('role','button');
+      mark.setAttribute('aria-label',`덧붙임 ${addition.number}(${kinds[addition.kind]||addition.kind}) · ${on?'넣음':'뺌'}: ${addition.text}`);
+      mark.textContent=addition.text;
+      const focusCard=() => document.querySelector(`#changes [data-add="${addition.number}"]`)?.focus();
+      mark.addEventListener('click',focusCard);
+      mark.addEventListener('keydown',event => { if (event.key==='Enter' || event.key===' ') { event.preventDefault(); focusCard(); } });
+      element.append(mark);
+    });
+  }
+  function additionCards(report) {
+    $('changes').replaceChildren();
+    const locked=!state.revive.selection;
+    if (!report.additions.length) {
+      const paragraph=document.createElement('p'); paragraph.className='empty-reasons';
+      paragraph.textContent='원문에 없는 내용을 덧붙이지 않았습니다. 다시 쓴 본문만 있습니다.';
+      $('changes').append(paragraph); return;
+    }
+    for (const addition of report.additions) {
+      const on=state.revive.keep.has(addition.number), selectable=addition.selectable!==false;
+      const card=document.createElement('div'); card.className='change-item addition-item'+(on?'':' excluded');
+      card.tabIndex=0; card.dataset.add=String(addition.number);
+      const title=document.createElement('span'); title.className='change-title';
+      const pick=document.createElement('label'); pick.className='edit-pick';
+      const checkbox=document.createElement('input'); checkbox.type='checkbox'; checkbox.checked=on;
+      checkbox.dataset.locked=selectable?'0':'1'; checkbox.disabled=locked || !selectable || state.busy;
+      checkbox.setAttribute('aria-label',`덧붙임 ${addition.number} 넣기`);
+      checkbox.addEventListener('change',() => {
+        const next=new Set(state.revive.keep);
+        if (checkbox.checked) next.add(addition.number); else next.delete(addition.number);
+        pickAdditions(next);
+      });
+      pick.append(checkbox);
+      const number=document.createElement('span'); number.className='change-number'; number.textContent='+'+addition.number;
+      const kind=document.createElement('span'); kind.textContent=kinds[addition.kind]||addition.kind;
+      const tag=document.createElement('span'); tag.className='change-tag';
+      tag.textContent=!selectable?'고를 수 없음':on?'넣음':'뺌';
+      title.append(pick,number,kind,tag);
+      const body=document.createElement('span'); body.className='change-to'; const text=document.createElement('span'); text.textContent=addition.text; body.append(text);
+      const why=document.createElement('span'); why.className='change-why'; why.textContent=addition.reason;
+      card.append(title,body,why);
+      const flags=[];
+      if (addition.first_person_experience) flags.push('원문에 없는 1인칭 경험입니다. 실제 겪은 일이 아니면 넣지 마세요.');
+      for (const item of addition.new_fact_flags||[]) flags.push('새 사실 의심: '+item);
+      for (const item of addition.warnings||[]) if (!flags.includes(item)) flags.push(item);
+      for (const item of flags) { const warn=document.createElement('span'); warn.className='addition-warning'; warn.textContent=item; card.append(warn); }
+      $('changes').append(card);
+    }
+  }
+  function revivePanel(report) {
+    const summary=report.core_check.summary, settings=report.settings, selection=state.revive.selection;
+    const [low,high]=settings.length_range;
+    const ratio=selection?selection.length_ratio:report.metrics.length_ratio_base;
+    const metrics=$('revive-metrics'); metrics.replaceChildren();
+    const cell=(name,value,note,bad=false) => {
+      const box=document.createElement('div'); box.className='revive-metric'+(bad?' bad':'');
+      const head=document.createElement('span'); head.textContent=name;
+      const strong=document.createElement('strong'); strong.textContent=value;
+      const small=document.createElement('small'); small.textContent=note;
+      box.append(head,strong,small); metrics.append(box);
+    };
+    cell('핵심 보존',`지킴 ${summary.kept} · 바뀜 ${summary.changed} · 빠짐 ${summary.missing}`,
+      `확인 필요 ${summary.needs_review} · 덧붙임을 뺀 본문 기준`, summary.changed+summary.missing>0);
+    cell('분량(고른 덧붙임 포함)',`원문의 ${ratio.toFixed(2)}배`,`범위 ${low}~${high}배 · 덧붙임 모두 빼면 ${report.metrics.length_ratio_base.toFixed(2)}배`, ratio<low || ratio>high);
+    const target=settings.rhythm_target.sentence_len_cv, cv=(selection?selection.metrics:report.metrics.base).sentence_len_cv;
+    cell('문장 길이 들쭉날쭉(CV)',`${report.metrics.source.sentence_len_cv.toFixed(2)} → ${cv.toFixed(2)}`,
+      `사람 글 참고 범위 ${target[0]}${target[1]?'~'+target[1]:' 이상'} · 참고 지표, 품질 점수 아님`);
+    cell('덧붙임',`${state.revive.keep.size} / ${report.additions.length}곳 넣음`,`한도 원문의 ${Math.round(settings.addition_limit*100)}% · 초기값(미검증)`);
+    const warnings=$('revive-warnings'); warnings.replaceChildren();
+    const notes=[...report.warnings, ...(selection?selection.notices:[])];
+    if (report.status==='unconfirmable') {
+      const li=document.createElement('li'); const label=document.createElement('label'); label.className='check';
+      const box=document.createElement('input'); box.type='checkbox'; box.checked=state.revive.acknowledged;
+      box.addEventListener('change',() => {
+        state.revive.acknowledged=box.checked;
+        if (box.checked) { pickAdditions(new Set(report.default_selected_additions)); return; }
+        state.revive.selection=null; state.revive.keep=new Set(); drawRevive(); actions();
+      });
+      const span=document.createElement('span'); span.textContent='결말이나 주장이 빠진 것을 확인했습니다. 그래도 덧붙임을 고르겠습니다.';
+      label.append(box,span); li.append(label); warnings.append(li);
+    }
+    for (const note of notes) { const li=document.createElement('li'); const badge=document.createElement('span'); badge.className='aux-badge'; badge.textContent='확인'; li.append(badge,document.createTextNode(' '+note)); warnings.append(li); }
+    const core=$('revive-core'); core.replaceChildren();
+    const order={missing:0,changed:1,needs_review:2,kept:3};
+    const items=[...report.core_check.items].sort((a,b)=>order[a.verdict]-order[b.verdict]);
+    $('revive-core-count').textContent=`${items.length}개`;
+    for (const item of items) {
+      const li=document.createElement('li');
+      const badge=document.createElement('span'); badge.className='aux-badge'+(item.verdict==='kept'?' ok':' danger'); badge.textContent=verdicts[item.verdict]||item.verdict;
+      const text=document.createElement('p'); text.textContent=`${item.id} · ${item.summary}`;
+      const evidence=document.createElement('small'); evidence.textContent=[item.evidence,item.checker_note].filter(Boolean).join(' · ');
+      li.append(badge,text,evidence); core.append(li);
+    }
+    $('revive-panel').hidden=false;
+    $('verification').textContent=`핵심 지킴 ${summary.kept} · 바뀜 ${summary.changed} · 빠짐 ${summary.missing} · 확인 필요 ${summary.needs_review} · 분량 원문의 ${ratio.toFixed(2)}배(범위 ${low}~${high}) · ${report.disclaimer}`;
+  }
+  function drawRevive() {
+    const report=state.revive.report, selection=state.revive.selection;
+    reviveParagraphs(report); additionCards(report); revivePanel(report);
+    const who=report.demonstration?'예시':`${label[report.backend]||report.backend} · ${report.settings.voice_label}`;
+    $('result-count').textContent=`${selection?count(selection.text).toLocaleString()+'자':'고르기 전'} · ${who} · ${strengthNames[report.settings.strength]||report.settings.strength}`;
+    $('result').classList.toggle('stale',!reviveCurrent());
+    $('demo-badge').textContent='예시 · 저장된 살리기 결과 · 모델 요청 없음';
+    $('demo-badge').hidden=!report.demonstration;
+    $('change-count').textContent=`${state.revive.keep.size}/${report.additions.length}곳`;
+    $('details').textContent=JSON.stringify({...report, selection},null,2);
+    $('analysis-summary').textContent='살리기 검수 기록 전체입니다. 덧붙임마다 이유·경고·원문 겹침 비율이 있습니다.';
+    actions();
+  }
+  async function pickAdditions(next) {
+    if (!reviveCurrent()) return;
+    const report=state.revive.report, generation=state.generation;
+    busy(true);
+    try {
+      const selection=await api('/api/revive/select',{report, keep:Array.from(next).sort((a,b)=>a-b), acknowledge_missing:state.revive.acknowledged});
+      if (generation!==state.generation || !reviveCurrent()) return;
+      state.revive.keep=new Set(selection.selected_additions); state.revive.selection=selection;
+      drawRevive();
+      message(`덧붙임 ${selection.selected_additions.length}곳을 넣었습니다. 모델 요청 없이 다시 이어 붙였습니다.${selection.notices.length?' 확인할 점: '+selection.notices.join(' '):''}`, selection.notices.length?'error':'success');
+    } catch (error) {
+      if (generation===state.generation) { drawRevive(); message(error.message||'덧붙임을 고르지 못했습니다.','error'); }
+    } finally { busy(false); if (reviveCurrent()) additionCards(state.revive.report); }
+  }
   $('edit-toggle').onclick=() => showOriginal(!state.editing);
   $('backend').onchange=() => {
     $('model-consent').checked=false;
@@ -357,6 +619,9 @@
   $('persona').onchange=personaSummary;
   $('style').onchange=personaSummary;
   personaSummary();
+  reviveSummary();
+  // A reload can restore the radio choice; keep the screen in step with it.
+  if (document.querySelector('input[name="feature"]:checked').value!=='polish') applyFeature();
   $('model-consent').onchange=() => $('permission').classList.remove('attention');
   function connection() {
     const item=state.backends.find(item=>item.id===$('backend').value);
@@ -404,7 +669,7 @@
         if (generation!==state.generation) return;
         if (result.state==='completed') { onResult(result.result); return; }
         if (result.state==='failed' || result.state==='cancelled') throw Error(result.error||'요청을 완료하지 못했습니다.');
-        message(`${data.action==='style'?label[data.backend]+'에서 AI 문체 분석':data.mode==='preserve'?'로컬에서 원문 보존 검사':label[data.backend]+'에서 윤문'} 중… ${Math.floor((Date.now()-started)/1000)}초`,'loading');
+        message(`${data.action==='style'?label[data.backend]+'에서 AI 문체 분석':data.action==='revive'?label[data.backend]+'에서 살리기(핵심 뽑기 → 다시 쓰기 → 핵심 대조)':data.mode==='preserve'?'로컬에서 원문 보존 검사':label[data.backend]+'에서 윤문'} 중… ${Math.floor((Date.now()-started)/1000)}초`,'loading');
       }
     } catch (error) {
       if (generation===state.generation) message(error.message||'요청에 실패했습니다.','error');
@@ -414,6 +679,7 @@
     }
   }
   $('rewrite').onclick=async() => {
+    if (state.feature==='revive') { await reviveRun(); return; }
     if (!$('input').value.trim()) { message('먼저 다듬을 글을 넣어 주세요.','error'); $('input').focus(); return; }
     if ($('mode').value!=='preserve' && !$('model-consent').checked) {
       $('permission').classList.add('attention'); message('원문을 보낼 모델 서비스를 확인하고 전송에 동의해 주세요.','error'); $('model-consent').focus(); return;
@@ -433,6 +699,15 @@
   $('example').onclick=async() => {
     busy(true);
     try {
+      if (state.feature==='revive') {
+        const report=await api('/api/revive/example');
+        $('input').value=report.source_text; state.generation++; $('input-count').textContent=`${count(report.source_text)}자`;
+        $('model-consent').checked=false;
+        for (const option of $('revive-genre').options) option.selected=option.value===report.settings.genre;
+        $('revive-source').value=report.settings.source; $('revive-strength').value=report.settings.strength_requested||'auto'; reviveSummary();
+        renderRevive(report,state.generation);
+        return;
+      }
       const result=await api('/api/example');
       $('input').value=result.source_text; state.generation++; $('input-count').textContent=`${count(result.source_text)}자`;
       $('model-consent').checked=false; resetStyle();
@@ -467,10 +742,12 @@
     $('model-consent').checked=false;
   };
   $('select-all-edits').onclick=() => {
+    if (state.feature==='revive') { if (reviveCurrent()) pickAdditions(new Set(state.revive.report.additions.filter(item=>item.selectable!==false).map(item=>item.number))); return; }
     if (!state.basePlan) return;
     reapplySelected(new Set(state.basePlan.edits.map((_,i)=>i+1)));
   };
   $('clear-all-edits').onclick=() => {
+    if (state.feature==='revive') { if (reviveCurrent()) pickAdditions(new Set()); return; }
     if (!state.basePlan) return;
     reapplySelected(new Set());
   };
@@ -546,17 +823,25 @@
   }
   $('export-html').onclick=() => exportFile('html','clearwrite-proof.html');
   $('export-docx').onclick=() => exportFile('docx','clearwrite-tracked.docx');
+  const outputText = () => state.feature==='revive' ? (reviveCurrent() && state.revive.selection ? state.revive.selection.text : null)
+    : (current() ? state.result.text : null);
   $('copy').onclick=async() => {
-    if (!current()) return;
-    try { await navigator.clipboard.writeText(state.result.text); message('수정본을 복사했습니다.','success'); }
+    const text=outputText(), done=state.feature==='revive'?'고른 덧붙임만 넣은 글을 복사했습니다.':'수정본을 복사했습니다.';
+    if (text===null) return;
+    try { await navigator.clipboard.writeText(text); message(done,'success'); }
     catch { message('복사 권한이 없습니다. 수정본을 직접 선택해 복사해 주세요.','error'); }
   };
   function download(text,name,type) {
     const url=URL.createObjectURL(new Blob([text],{type})); const anchor=document.createElement('a');
     anchor.href=url; anchor.download=name; anchor.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  $('save-text').onclick=() => { if(current()) download(state.result.text,'clearwrite-edited.txt','text/plain;charset=utf-8'); };
+  $('save-text').onclick=() => { const text=outputText(); if (text!==null) download(text,state.feature==='revive'?'clearwrite-revived.txt':'clearwrite-edited.txt','text/plain;charset=utf-8'); };
   $('save-report').onclick=() => {
+    if (state.feature==='revive') {
+      // The saved report keeps every addition and records only what the user picked; it is not finalized.
+      if (reviveCurrent()) download(JSON.stringify({...state.revive.report, selection:state.revive.selection},null,2),'clearwrite-revive.json','application/json');
+      return;
+    }
     const report=current()?state.result:currentStyle()?{source_text:state.style.source_text,style_assessment:state.style}:null;
     if (report) download(JSON.stringify(report,null,2),'clearwrite-report.json','application/json');
   };

@@ -1,0 +1,557 @@
+{
+  "schema_version": "1.0",
+  "status": "edited",
+  "text": "그녀는 막차 시간인 밤 11시 40분에 맞춰 정류장에 도착했다. 그녀는 가방에서 휴대전화를 꺼내 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 표시되어 있었다.\n\n정류장에는 그녀 외에도 두 사람이 더 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었고, 다른 한 사람은 교복을 입은 학생이었다. 그녀는 학생이 추위에 어깨를 움츠린 모습을 바라보며 자신의 학창 시절을 떠올렸다.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 대고 난 뒤 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 가는 것을 바라보며, 그녀는 오늘 하루가 생각보다 나쁘지 않았다고 결론지었다.\n",
+  "proposed_plan": {
+    "schema_version": "1.0",
+    "source_sha256": "099d5ee2f89df925d9f835cafbd85867256be7f658585edda1ace2df4674726f",
+    "edits": [
+      {
+        "start": 121,
+        "end": 138,
+        "original": "두 명의 사람이 존재하고 있었다",
+        "replacement": "두 사람이 더 있었다",
+        "reason": "'존재하고 있었다'와 '두 명의 사람'은 불필요하게 늘어진 표현이다. 의미는 그대로 두고 간결하게 했다.",
+        "rule": "명사 나열·늘어진 표현 정리"
+      },
+      {
+        "start": 196,
+        "end": 249,
+        "original": "추위로 인해 어깨를 움츠리고 있는 모습을 바라보며, 자신의 학창 시절에 대한 생각을 하게 되었다",
+        "replacement": "추위에 어깨를 움츠린 모습을 바라보며 자신의 학창 시절을 떠올렸다",
+        "reason": "'~에 대한 생각을 하게 되었다'를 동사로 풀고 '추위로 인해'를 줄였다. 학생이 움츠린 사실과 그녀의 회상은 그대로다.",
+        "rule": "명사화 서술 풀기"
+      },
+      {
+        "start": 277,
+        "end": 301,
+        "original": "교통카드를 단말기에 접촉시키는 행위를 한 뒤",
+        "replacement": "교통카드를 단말기에 대고 난 뒤",
+        "reason": "'접촉시키는 행위를 한'은 딱딱하고 늘어진 표현이다.",
+        "rule": "명사화 서술 풀기"
+      },
+      {
+        "start": 345,
+        "end": 378,
+        "original": "오늘 하루가 생각보다 나쁘지 않았다는 결론에 도달하게 되었다",
+        "replacement": "오늘 하루가 생각보다 나쁘지 않았다고 결론지었다",
+        "reason": "'결론에 도달하게 되었다'를 간결한 동사로 바꿨다. 내용과 뉘앙스는 같다.",
+        "rule": "명사화 서술 풀기"
+      }
+    ],
+    "notes": []
+  },
+  "applied_edits": [
+    {
+      "start": 121,
+      "end": 138,
+      "original": "두 명의 사람이 존재하고 있었다",
+      "replacement": "두 사람이 더 있었다",
+      "reason": "'존재하고 있었다'와 '두 명의 사람'은 불필요하게 늘어진 표현이다. 의미는 그대로 두고 간결하게 했다.",
+      "rule": "명사 나열·늘어진 표현 정리"
+    },
+    {
+      "start": 196,
+      "end": 249,
+      "original": "추위로 인해 어깨를 움츠리고 있는 모습을 바라보며, 자신의 학창 시절에 대한 생각을 하게 되었다",
+      "replacement": "추위에 어깨를 움츠린 모습을 바라보며 자신의 학창 시절을 떠올렸다",
+      "reason": "'~에 대한 생각을 하게 되었다'를 동사로 풀고 '추위로 인해'를 줄였다. 학생이 움츠린 사실과 그녀의 회상은 그대로다.",
+      "rule": "명사화 서술 풀기"
+    },
+    {
+      "start": 277,
+      "end": 301,
+      "original": "교통카드를 단말기에 접촉시키는 행위를 한 뒤",
+      "replacement": "교통카드를 단말기에 대고 난 뒤",
+      "reason": "'접촉시키는 행위를 한'은 딱딱하고 늘어진 표현이다.",
+      "rule": "명사화 서술 풀기"
+    },
+    {
+      "start": 345,
+      "end": 378,
+      "original": "오늘 하루가 생각보다 나쁘지 않았다는 결론에 도달하게 되었다",
+      "replacement": "오늘 하루가 생각보다 나쁘지 않았다고 결론지었다",
+      "reason": "'결론에 도달하게 되었다'를 간결한 동사로 바꿨다. 내용과 뉘앙스는 같다.",
+      "rule": "명사화 서술 풀기"
+    }
+  ],
+  "rejected_edits": [],
+  "notes": [],
+  "verification": {
+    "passed": true,
+    "failures": [],
+    "warnings": [
+      "검사 통과는 의미·사실 보존의 증명이 아닙니다. 주체, 인과, 예외를 최종 대조하세요."
+    ],
+    "character_change_rate": 0.081604,
+    "change_rate_method": "SequenceMatcher; autojunk for >4000 chars",
+    "visible_characters_before": 286,
+    "visible_characters_after": 258,
+    "visible_length_ratio": 0.902098,
+    "required_length_ratio": 0.85,
+    "filler_adjusted_length_ratio": 0.902098,
+    "length_policy": "Whitespace-excluded characters, heuristic; not semantic validation",
+    "numbers_before": [
+      "11시",
+      "40분",
+      "7분",
+      "2분"
+    ],
+    "numbers_after": [
+      "11시",
+      "40분",
+      "7분",
+      "2분"
+    ],
+    "semantic_equivalence": "not_established",
+    "original_sha256": "099d5ee2f89df925d9f835cafbd85867256be7f658585edda1ace2df4674726f",
+    "candidate_sha256": "ef2d65c5a0bd584ab2a8271773945ff79cc715a4e5ec7c3c24667c6d0ddec837"
+  },
+  "before": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "099d5ee2f89df925d9f835cafbd85867256be7f658585edda1ace2df4674726f",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 380,
+      "prose_tokens": 96,
+      "sentence_segments": 9,
+      "mean_tokens_per_segment": 10.67,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "after": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "ef2d65c5a0bd584ab2a8271773945ff79cc715a4e5ec7c3c24667c6d0ddec837",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 343,
+      "prose_tokens": 87,
+      "sentence_segments": 9,
+      "mean_tokens_per_segment": 9.67,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다.",
+  "source_text": "그녀는 막차 시간인 밤 11시 40분에 맞춰 정류장에 도착했다. 그녀는 가방에서 휴대전화를 꺼내 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 표시되어 있었다.\n\n정류장에는 그녀 외에도 두 명의 사람이 존재하고 있었다. 한 사람은 퇴근길로 보이는 중년 남성이었고, 다른 한 사람은 교복을 입은 학생이었다. 그녀는 학생이 추위로 인해 어깨를 움츠리고 있는 모습을 바라보며, 자신의 학창 시절에 대한 생각을 하게 되었다.\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 교통카드를 단말기에 접촉시키는 행위를 한 뒤 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 가는 것을 바라보며, 그녀는 오늘 하루가 생각보다 나쁘지 않았다는 결론에 도달하게 되었다.\n",
+  "backend": "claude",
+  "mode": "personal",
+  "persona": {
+    "id": "editor",
+    "label": "담백한 편집자",
+    "intensity": "medium",
+    "intensity_label": "보통",
+    "changes_voice": false,
+    "max_change": 0.35,
+    "policy": "atomic",
+    "summary": "필자의 말투를 지키며 반복·늘어진 연결·상투적 예고를 다듬습니다.",
+    "default_style": "keep",
+    "restructure": false,
+    "min_retention": null
+  },
+  "edit_budget": {
+    "max_change": 0.35,
+    "policy": "safe-subset"
+  },
+  "gates": {
+    "min_retention": 0.85,
+    "local_compression": true
+  },
+  "style": {
+    "id": "keep",
+    "label": "원문 종결어미 유지",
+    "example": ""
+  },
+  "before_segments": [
+    {
+      "text": "그녀는 막차 시간인 밤 11시 40분에 맞춰 정류장에 도착했다. 그녀는 가방에서 휴대전화를 꺼내 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 표시되어 있었다.\n\n정류장에는 그녀 외에도 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "두",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 명의",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 사람이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "존재하고",
+      "change_id": 1,
+      "kind": "removed"
+    },
+    {
+      "text": " 있었다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 한 사람은 퇴근길로 보이는 중년 남성이었고, 다른 한 사람은 교복을 입은 학생이었다. 그녀는 학생이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "추위",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "로 인해",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": " 어깨를 움츠",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "리고 있는",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": " 모습을 바라보며",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ",",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": " 자신의 학창 시절",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에 대한 생각",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "을 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "하게 되었",
+      "change_id": 2,
+      "kind": "removed"
+    },
+    {
+      "text": "다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "교통카드를 단말기에 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "접촉시키는",
+      "change_id": 3,
+      "kind": "removed"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "행위를 한",
+      "change_id": 3,
+      "kind": "removed"
+    },
+    {
+      "text": " 뒤",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 가는 것을 바라보며, 그녀는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "오늘 하루가 생각보다 나쁘지 않았다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "는",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": " 결론",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에 도달하게 되",
+      "change_id": 4,
+      "kind": "removed"
+    },
+    {
+      "text": "었다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "after_segments": [
+    {
+      "text": "그녀는 막차 시간인 밤 11시 40분에 맞춰 정류장에 도착했다. 그녀는 가방에서 휴대전화를 꺼내 도착 정보를 확인했다. 화면에는 버스가 약 7분 후에 도착할 것이라는 안내가 표시되어 있었다.\n\n정류장에는 그녀 외에도 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "두",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 1,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": " 사람이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "더",
+      "change_id": 1,
+      "kind": "added"
+    },
+    {
+      "text": " 있었다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ". 한 사람은 퇴근길로 보이는 중년 남성이었고, 다른 한 사람은 교복을 입은 학생이었다. 그녀는 학생이 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "추위",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "에",
+      "change_id": 2,
+      "kind": "added"
+    },
+    {
+      "text": " 어깨를 움츠",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "린",
+      "change_id": 2,
+      "kind": "added"
+    },
+    {
+      "text": " 모습을 바라보며",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 2,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": " 자신의 학창 시절",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "",
+      "change_id": 2,
+      "kind": "deletion_marker"
+    },
+    {
+      "text": "을 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "떠올렸",
+      "change_id": 2,
+      "kind": "added"
+    },
+    {
+      "text": "다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n\n버스는 예정보다 2분 늦게 도착했다. 그녀는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "교통카드를 단말기에 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "대고",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "난",
+      "change_id": 3,
+      "kind": "added"
+    },
+    {
+      "text": " 뒤",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": " 뒷자리에 앉았다. 창밖의 불빛들이 하나씩 멀어져 가는 것을 바라보며, 그녀는 ",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "오늘 하루가 생각보다 나쁘지 않았다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "고",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": " 결론",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": "지",
+      "change_id": 4,
+      "kind": "added"
+    },
+    {
+      "text": "었다",
+      "change_id": null,
+      "kind": "same"
+    },
+    {
+      "text": ".\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "changes": [
+    {
+      "id": 1,
+      "start": 121,
+      "end": 138,
+      "output_start": 121,
+      "output_end": 132,
+      "original": "두 명의 사람이 존재하고 있었다",
+      "replacement": "두 사람이 더 있었다",
+      "reason": "'존재하고 있었다'와 '두 명의 사람'은 불필요하게 늘어진 표현이다. 의미는 그대로 두고 간결하게 했다.",
+      "rule": "명사 나열·늘어진 표현 정리"
+    },
+    {
+      "id": 2,
+      "start": 196,
+      "end": 249,
+      "output_start": 190,
+      "output_end": 226,
+      "original": "추위로 인해 어깨를 움츠리고 있는 모습을 바라보며, 자신의 학창 시절에 대한 생각을 하게 되었다",
+      "replacement": "추위에 어깨를 움츠린 모습을 바라보며 자신의 학창 시절을 떠올렸다",
+      "reason": "'~에 대한 생각을 하게 되었다'를 동사로 풀고 '추위로 인해'를 줄였다. 학생이 움츠린 사실과 그녀의 회상은 그대로다.",
+      "rule": "명사화 서술 풀기"
+    },
+    {
+      "id": 3,
+      "start": 277,
+      "end": 301,
+      "output_start": 254,
+      "output_end": 271,
+      "original": "교통카드를 단말기에 접촉시키는 행위를 한 뒤",
+      "replacement": "교통카드를 단말기에 대고 난 뒤",
+      "reason": "'접촉시키는 행위를 한'은 딱딱하고 늘어진 표현이다.",
+      "rule": "명사화 서술 풀기"
+    },
+    {
+      "id": 4,
+      "start": 345,
+      "end": 378,
+      "output_start": 315,
+      "output_end": 341,
+      "original": "오늘 하루가 생각보다 나쁘지 않았다는 결론에 도달하게 되었다",
+      "replacement": "오늘 하루가 생각보다 나쁘지 않았다고 결론지었다",
+      "reason": "'결론에 도달하게 되었다'를 간결한 동사로 바꿨다. 내용과 뉘앙스는 같다.",
+      "rule": "명사화 서술 풀기"
+    }
+  ],
+  "change_statistics": {
+    "removed_characters": 48,
+    "added_characters": 11,
+    "original_characters": 380,
+    "result_characters": 343,
+    "rate_percent": 8.1604,
+    "method": "(removed + added) / (original + result) * 100; applied edit character diffs",
+    "includes_whitespace": true,
+    "unit": "unicode_codepoints"
+  },
+  "offset_unit": "unicode_codepoints"
+}

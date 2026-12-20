@@ -2,8 +2,9 @@
 name: clearwrite
 description: >-
   한국어·영어 글을 뜻을 보존하며 덜 피곤하게 읽히도록 윤문하고 전후 문체 지표를 검사한다.
+  한국어 블로그·에세이·소설 초안을 살리는(revive) 기능은 덧붙임을 표시하고 사용자가 고른 것만 넣는다.
   Use for explicitly requested prose editing, readable explanations, blog polishing,
-  or AI-style analysis. Do not use to certify human authorship, evade detectors,
+  reviving a Korean draft on request, or AI-style analysis. Do not use to certify human authorship, evade detectors,
   edit source code, fabricate facts, or silently rewrite every response.
 license: MIT
 metadata:
@@ -54,7 +55,9 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" doctor
 
 - **검토**: "검토해 줘", "봐 줘", "맞춤법 봐 줘", "틀린 데 있어?"처럼 고칠 곳을 찾아 달라는 요청이다. 원문을 바로 바꾸지 않는다. 아래 [검토 모드](#검토-모드-지적-목록--고른-것만-적용)로 지적 목록을 보여 주고, 사용자가 고른 것만 적용한다. 강도·말투 질문은 하지 않는다. 기본 범위는 맞춤법·띄어쓰기·조사(`proofreader`)다. "문장까지", "어색한 곳도"라고 하면 `editor` 범위까지 본다.
 - **윤문**: "윤문해 줘", "다듬어 줘", "고쳐 줘"처럼 고친 글을 달라는 요청이다. 아래 [시작 전 확인](#시작-전-확인-강도와-말투)을 거쳐 [기본 작업 흐름](#기본-작업-흐름-현재-모델--결정적-검사)으로 처리한다.
-- 둘 중 어느 쪽인지 분명하지 않으면 검토로 처리한다. 검토는 원문을 바꾸지 않아 되돌릴 일이 없다.
+- **살리기**: "살려 줘", "생기 있게", "글맛 살려 줘", "소설처럼/이야기처럼 써 줘", "덧붙여도 돼"처럼 다시 쓰고 원문에 없는 장면·속말·논평을 보태도 된다는 요청이다. 아래 [살리기](#살리기-다시-쓰기와-고른-덧붙임)로 처리한다. 다듬기와 달리 원문에 없는 내용이 생기므로, 사용자가 살리기를 분명히 요청했을 때만 쓴다.
+- 둘 중 어느 쪽인지 분명하지 않으면 검토로 처리한다. 검토는 원문을 바꾸지 않아 되돌릴 일이 없다. 윤문과 살리기 사이가 분명하지 않으면 윤문(다듬기)으로 처리한다. 윤문은 원문에 없는 내용을 보태지 않는다.
+- "번역투 풀어 줘", "우리말답게", "~에 대해·~을 통해 좀 빼 줘"는 윤문이다. 강도·말투 질문 없이 `woorimal`(우리말 편집자, 아래 표)을 쓰고, 말투는 `keep`으로 둔다. 실존 작가의 문체를 흉내 내 달라는 요청은 받지 않는다.
 
 ## 시작 전 확인: 강도와 말투
 
@@ -82,6 +85,7 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" doctor
    | `plain` 쉬운 말 해설가 | 적극적으로 | 긴 문장 나누기, 쉬운 낱말 | 50% · safe-subset |
    | `friendly` 다정한 안내자 | 적극적으로 · 말투 변경 | 해요체 통일 | 50% · safe-subset |
    | `natural` 자연스러운 글 편집자 | 적극적으로 · 문제 구간만 | 상투구·과장·군더더기 설명·어색한 표현·늘어진 문장을 진단한 구간만 고침. 진단하지 않은 곳은 그대로 | 50% · safe-subset · 분량 75% |
+   | `woorimal` 우리말 편집자 | 적극적으로 · 말투 변경 | 번역투·한자어 명사화를 우리말 어순·동사로 풂. 종결어미·정보 유지, 실존 작가 흉내 아님 | 50% · safe-subset |
 
    `natural`을 고르면 `prepare` 출력의 `structure`에 엔진이 센 구조 습관(연결어미 뒤 쉼표, 기계적 열거, 예고·감상 문장, 상투적 묘사, '단순히 A가 아니라 B')과 지배적 습관 목록 `dominant`가 들어 있다. 제안을 쓰기 전에 [구조 패턴](references/structure_patterns.md)을 읽고, 이 글에서 반복되는 습관 3~6개를 먼저 정한 뒤 그것부터 고친다. 세는 값은 고칠 후보일 뿐 낮춰야 할 점수가 아니다. `dominant`가 비어 있으면 억지로 구조를 바꾸지 않는다.
 
@@ -162,6 +166,38 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" apply "input.txt" --
 6. 결과 본문과 적용한 번호를 알려 준다. 고른 제안끼리 이어지는 수정이었다면 연결이 깨지지 않았는지 확인한다.
 
 질문할 수 없는 실행이면 4번 목록까지만 보여 주고 적용하지 않는다. 검토 요청은 원문을 바꾸라는 뜻이 아니기 때문이다.
+
+## 살리기: 다시 쓰기와 고른 덧붙임
+
+살리기는 한국어 AI 초안이나 필자의 글을 다시 쓴다. AI 초안은 가상의 목소리 소설가 동동(`dongdong`)으로, 필자의 글은 필자의 문체 특징을 살려 쓴다. 원문에 없는 장면·속말·디테일·대화·연결·논평을 **덧붙임**으로 제안할 수 있다. 덧붙임은 모두 번호로 표시하고, **사용자가 고르기 전에는 결과에 넣지 않는다.** 사건·인물·결말·주장·숫자는 원문과 대조한다.
+
+1. 시작 전에 두 가지를 정한다. 요청이나 원문에서 분명하지 않으면 한 번에 묻는다.
+   - 원문 종류 `--source`: `ai`(AI가 쓴 초안) 또는 `human`(사용자가 쓴 글). 자동으로 판별하지 않는다.
+   - 글 종류 `--genre`: `blog`(약하게), `essay`(강하게), `fiction`(강하게). `notice`(공지), `technical`(기술 글), `academic`(학술 글)은 살리기를 하지 않는다. 엔진이 종료 코드 2로 멈추면 그 이유를 알리고 윤문을 권한다.
+2. 단계마다 `revive-prepare`가 작업 JSON을 내고, **현재 모델이** 그 `task`의 `instruction`과 `output_schema`대로 결과 JSON을 쓴다. 엔진은 모델을 부르지 않는다. 결과 JSON은 작업 폴더에 새 파일로 쓰고, 다음 단계에 경로로 넘긴다.
+
+```text
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" revive-prepare "input.txt" --source ai --genre essay
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" revive-prepare "input.txt" --source ai --genre essay --core "core.json"
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" revive-prepare "input.txt" --source ai --genre essay --core "core.json" --draft "draft.json"
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" revive-check "input.txt" --source ai --genre essay --core "core.json" --draft "draft.json" --check "check.json" --report "revive.json" -o "review.txt"
+```
+
+   - 첫 줄은 핵심 뽑기(`core.json`), 둘째 줄은 다시 쓰기(`draft.json`), 셋째 줄은 핵심 대조(`check.json`) 작업을 낸다. 출력의 `stage`와 `next`를 따른다.
+   - 다시 쓸 때 `task.instruction`의 규칙(덧붙임은 `origin=added`인 별도 조각, 말높이·확신 강도·숫자 유지, 실존 작가 흉내 금지)을 그대로 지킨다. 원문에 없는 숫자·고유명사·인용·출처를 만들지 않는다.
+   - 대조는 다시 쓴 사람의 이유를 보지 말고 `task`에 있는 원문·핵심·조각만 보고 판정한다. 같은 세션 모델의 자기 검사라는 경고가 결과에 붙는다. 독립 검증이라고 말하지 않는다.
+   - 사람 글이면 `--voice "sample.txt"`로 필자의 다른 글을 줄 수 있다. 보호 용어는 `--term`으로 모든 단계에 같은 값을 준다.
+3. `revive-check`의 요약을 읽고 사용자에게 보여 준다: 핵심 지킴·바뀜·빠짐, 분량, 경고, 덧붙임 목록(번호 · 종류 · 문장 · 이유). 블로그·에세이는 기본으로 아무것도 넣지 않고, 소설은 덧붙임을 넣은 상태가 기본이다. 1인칭 경험 덧붙임은 기본으로 넣지 않고 "실제 겪은 일이 아니면 빼세요"라고 알린다. 마지막에 한 번 묻는다: **넣을 덧붙임 — 1,3처럼 번호 / 기본값 / 모두 / 없음**.
+4. 답을 받으면 고른 번호만 넣어 최종 글을 만든다. 모델 호출은 없다.
+
+```text
+python "<실제 스킬 경로>/scripts/clearwrite_skill.py" revive-select "revive.json" --keep-additions "1,3" -o "revived.txt" --final-report "revive-final.json"
+```
+
+   결말이나 주장이 빠진 결과(`status: unconfirmable`)는 사용자가 확인했다고 답한 경우에만 `--acknowledge-missing`을 붙인다.
+5. 질문할 수 없는 실행이면 4번은 하지 않는다. 검토본(`review.txt`, 덧붙임을 `⟦+N⟧…⟦/+N⟧`로 표시)과 덧붙임 목록까지만 주고, 아무것도 확정하지 않았다고 적는다.
+
+로컬 화면(`serve`)에도 같은 기능이 있다. 화면 위쪽에서 [다듬기]와 [살리기]를 고르고, 살리기 결과의 덧붙임을 하나씩 넣거나 뺄 수 있다. 화면은 설치된 CLI 로그인으로 모델을 부르므로 스킬 안에서는 쓰지 않는다.
 
 ## 빠른 로컬 모드
 

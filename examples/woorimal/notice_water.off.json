@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0",
+  "status": "blocked",
+  "text": "입주민 여러분께 안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 약 6시간 동안 이루어집니다. 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. 공사 진행 상황에 따라 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 미리 확보해 주시는 것이 필요합니다. 단수 해제 직후에는 배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로, 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. 공사와 관련된 문의 사항에 대해서는 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+  "proposed_plan": {
+    "schema_version": "1.0",
+    "source_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "edits": [
+      {
+        "start": 31,
+        "end": 68,
+        "original": "노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.",
+        "replacement": "노후 배관을 교체하는 공사를 위해 단수할 예정입니다.",
+        "reason": "명사 나열('공사의 진행', '단수 조치를 실시')을 풀어 읽기 부담을 줄임",
+        "rule": "명사 나열 완화"
+      },
+      {
+        "start": 148,
+        "end": 167,
+        "original": "수돗물의 사용이 불가능하게 됩니다.",
+        "replacement": "수돗물을 사용할 수 없습니다.",
+        "reason": "'사용이 불가능하게 되다'를 간결한 서술로 바꿈",
+        "rule": "늘어진 표현 정리"
+      },
+      {
+        "start": 238,
+        "end": 258,
+        "original": "미리 확보해 주시는 것이 필요합니다.",
+        "replacement": "미리 확보해 주시기 바랍니다.",
+        "reason": "'~하는 것이 필요합니다'를 요청형으로 정리. 의미와 강도는 유지",
+        "rule": "늘어진 표현 정리"
+      },
+      {
+        "start": 334,
+        "end": 391,
+        "original": "공사와 관련된 문의 사항에 대해서는 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.",
+        "replacement": "공사에 관해 문의하실 사항은 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.",
+        "reason": "'관련된 ~에 대해서는' 반복 구조를 줄임",
+        "rule": "늘어진 연결 표현 정리"
+      }
+    ],
+    "notes": []
+  },
+  "applied_edits": [],
+  "rejected_edits": [
+    {
+      "edit": {
+        "start": 148,
+        "end": 167,
+        "original": "수돗물의 사용이 불가능하게 됩니다.",
+        "replacement": "수돗물을 사용할 수 없습니다.",
+        "reason": "'사용이 불가능하게 되다'를 간결한 서술로 바꿈",
+        "rule": "늘어진 표현 정리"
+      },
+      "reason": "scope_negation_or_modality_changed"
+    }
+  ],
+  "notes": [],
+  "verification": {
+    "passed": false,
+    "failures": [
+      "atomic_plan_rejected"
+    ],
+    "warnings": [],
+    "character_change_rate": 0.0,
+    "change_rate_method": "SequenceMatcher; autojunk for >4000 chars",
+    "visible_characters_before": 297,
+    "visible_characters_after": 297,
+    "visible_length_ratio": 1.0,
+    "required_length_ratio": 0.85,
+    "filler_adjusted_length_ratio": 1.0,
+    "length_policy": "Whitespace-excluded characters, heuristic; not semantic validation",
+    "numbers_before": [
+      "12월",
+      "27일",
+      "9시",
+      "3시",
+      "6시간",
+      "101",
+      "102",
+      "1시간",
+      "5분",
+      "031-000",
+      "0000"
+    ],
+    "numbers_after": [
+      "12월",
+      "27일",
+      "9시",
+      "3시",
+      "6시간",
+      "101",
+      "102",
+      "1시간",
+      "5분",
+      "031-000",
+      "0000"
+    ],
+    "semantic_equivalence": "not_established",
+    "original_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "candidate_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca"
+  },
+  "before": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 392,
+      "prose_tokens": 106,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 13.25,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "after": {
+    "schema_version": "1.0",
+    "language": "ko",
+    "input_sha256": "aa7f1785e2efb9f7a66582d44f4869e01ef56be47ed0251fd5ae8fc9797989ca",
+    "authorship": "undetermined",
+    "ai_probability": null,
+    "ai_style_score": 0.0,
+    "reading_burden_proxy": 0.0,
+    "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+    "metrics": {
+      "characters": 392,
+      "prose_tokens": 106,
+      "sentence_segments": 8,
+      "mean_tokens_per_segment": 13.25,
+      "long_segment_share": 0.0,
+      "repeated_opening_share": 0.0,
+      "markers_per_100_tokens": 0.0,
+      "protected_spans": 0
+    },
+    "findings": [],
+    "warnings": [],
+    "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다."
+  },
+  "disclaimer": "문체 점수는 AI 작성 확률이나 인지 피로의 실측값이 아닙니다. 작성 주체는 판정하지 않습니다.",
+  "source_text": "입주민 여러분께 안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 약 6시간 동안 이루어집니다. 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. 공사 진행 상황에 따라 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 미리 확보해 주시는 것이 필요합니다. 단수 해제 직후에는 배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로, 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. 공사와 관련된 문의 사항에 대해서는 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+  "backend": "claude",
+  "mode": "personal",
+  "persona": {
+    "id": "editor",
+    "label": "담백한 편집자",
+    "intensity": "medium",
+    "intensity_label": "보통",
+    "changes_voice": false,
+    "max_change": 0.35,
+    "policy": "atomic",
+    "summary": "필자의 말투를 지키며 반복·늘어진 연결·상투적 예고를 다듬습니다.",
+    "default_style": "keep",
+    "restructure": false,
+    "min_retention": null
+  },
+  "edit_budget": {
+    "max_change": 0.35,
+    "policy": "atomic"
+  },
+  "gates": {
+    "min_retention": 0.85,
+    "local_compression": true
+  },
+  "style": {
+    "id": "keep",
+    "label": "원문 종결어미 유지",
+    "example": ""
+  },
+  "before_segments": [
+    {
+      "text": "입주민 여러분께 안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 약 6시간 동안 이루어집니다. 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. 공사 진행 상황에 따라 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 미리 확보해 주시는 것이 필요합니다. 단수 해제 직후에는 배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로, 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. 공사와 관련된 문의 사항에 대해서는 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "after_segments": [
+    {
+      "text": "입주민 여러분께 안내 말씀을 드립니다. 관리사무소에서는 노후 배관 교체 공사의 진행을 위해 단수 조치를 실시할 예정입니다.\n\n단수는 12월 27일 토요일 오전 9시부터 오후 3시까지 약 6시간 동안 이루어집니다. 해당 시간 동안에는 101동과 102동 전 세대에서 수돗물의 사용이 불가능하게 됩니다. 공사 진행 상황에 따라 종료 시간은 1시간 정도 늦어질 수 있습니다.\n\n입주민 여러분께서는 단수 시작 전에 필요한 생활용수를 미리 확보해 주시는 것이 필요합니다. 단수 해제 직후에는 배관 내부의 이물질로 인해 탁한 물이 나올 수 있으므로, 약 5분 정도 물을 흘려보낸 뒤 사용해 주시기 바랍니다. 공사와 관련된 문의 사항에 대해서는 관리사무소(전화 031-000-0000)로 연락해 주시기 바랍니다.\n",
+      "change_id": null,
+      "kind": "same"
+    }
+  ],
+  "changes": [],
+  "change_statistics": {
+    "removed_characters": 0,
+    "added_characters": 0,
+    "original_characters": 392,
+    "result_characters": 392,
+    "rate_percent": 0.0,
+    "method": "(removed + added) / (original + result) * 100; applied edit character diffs",
+    "includes_whitespace": true,
+    "unit": "unicode_codepoints"
+  },
+  "offset_unit": "unicode_codepoints"
+}
