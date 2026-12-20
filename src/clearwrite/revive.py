@@ -56,8 +56,8 @@ class ReviveBlocked(InputError):
 # ---------------------------------------------------------------------------
 # Settings in one place. Change only these blocks; prompts, reports and tests read them.
 
-# Voice for AI drafts. Name decided by the owner on 2026-12-19 (provisional name before: 박훈,
-# id pakhun). Prompts, reports and CLI help read these values; change them here only.
+# Voice for AI drafts. Name decided by the owner on 2026-12-19 (replacing an earlier provisional
+# name). Prompts, reports and CLI help read these values; change them here only.
 VOICE: dict[str, str] = {
     "id": "dongdong",
     "label": "동동",
