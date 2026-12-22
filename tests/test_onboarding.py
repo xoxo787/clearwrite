@@ -61,6 +61,24 @@ class GuidanceTests(unittest.TestCase):
 
 
 class ScreenWordTests(unittest.TestCase):
+    def test_old_names_are_gone_from_other_screens(self):
+        for name, old in (('export.py', '페르소나:</strong>'), ('export.py', '문법 스타일'),
+                          ('styles.py', "'원문 종결어미 유지'"), ('styles.py', '"원문 종결어미 유지"'),
+                          ('styles.py', '알 수 없는 문법 스타일'), ('personas.py', '기본 문법 스타일'),
+                          ('cli.py', '페르소나 기본값'), ('cli.py', '보호 용어는'), ('ui.py', '보호 용어는'),
+                          ('web/app.js', '보호 용어 변경'), ('web/index.html', '개입 강도'),
+                          ('core.py', '편집 후보 밀도')):
+            with self.subTest(file=name, old=old):
+                self.assertNotIn(old, (ROOT / 'src/clearwrite' / name).read_text(encoding='utf-8'))
+
+    def test_revive_without_cli_gives_the_same_guidance(self):
+        import threading
+        from clearwrite import revive
+        with patch.object(model_cli, 'cli_info', return_value=None), self.assertRaises(ProviderError) as caught:
+            revive._call({}, {}, backend='claude', model=None, timeout=5, cancel=threading.Event(), runner=None)
+        self.assertIn('claude auth login', str(caught.exception))
+        self.assertIn(SETUP['claude']['docs'], str(caught.exception))
+
     def test_hard_words_are_replaced_on_screen(self):
         page = (WEB / 'index.html').read_text(encoding='utf-8') + (WEB / 'app.js').read_text(encoding='utf-8')
         for hard in ('로컬 규칙 분석', '로컬 규칙 후보 점수', '편집 후보', '개입 강도<', '>문법 스타일<'):

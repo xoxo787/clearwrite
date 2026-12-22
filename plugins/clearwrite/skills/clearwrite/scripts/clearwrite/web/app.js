@@ -23,7 +23,7 @@
     direction_changed:'증감 방향 변경',
     comparison_operator_changed:'비교 표현 변경',
     rhetoric_erased:'대조·대구 구조 과도한 삭제',
-    glossary_term_changed:'보호 용어 변경',
+    glossary_term_changed:'바꾸지 말 단어 변경',
     empty_output:'빈 결과',
   };
   // Revive (살리기): additions are marked, never final until picked; the engine re-assembles locally.
@@ -450,7 +450,7 @@
     summary.classList.remove('blocked');
     const effective=reviveStrength(), strong=effective==='strong', changed=effective!==option.dataset.strength;
     name.textContent=option.textContent.split(' · ')[0]+' · '+strengthNames[effective]+(changed?` (기본 ${strengthNames[option.dataset.strength]}에서 바꿈)`:'');
-    const voice=$('revive-source').value==='ai'?`${$('revive-source').selectedOptions[0].textContent.split(' · ')[1]}로 다시 씁니다.`:'필자의 문체 특징(문체 예시가 있으면 함께)을 살려 다시 씁니다.';
+    const voice=$('revive-source').value==='ai'?`${$('revive-source').selectedOptions[0].textContent.split(' · ')[1]}로 다시 씁니다.`:'필자의 문체 특징(내 말투 예시가 있으면 함께)을 살려 다시 씁니다.';
     const defaults=option.textContent.includes('기본 선택')?'덧붙임은 넣은 상태로 시작하고, 하나씩 뺄 수 있습니다.':'덧붙임은 모두 뺀 상태로 시작하고, 원하는 것만 골라 넣습니다.';
     summary.append(name,document.createTextNode(` — ${voice} ${strong?'문장을 다시 짜고 장면·속말·논평을 덧붙일 수 있습니다.':'문단 순서는 두고 문장을 다듬으며, 덧붙임은 적게 냅니다.'}${changed&&!strong?' 덧붙임 한도와 분량 상한도 약하게 기준으로 줄어듭니다.':''} 원문에 없는 내용은 모두 표시하고, 고른 것만 결과에 들어갑니다. ${defaults} 숫자·결말·주장은 원문과 대조합니다.`));
   }

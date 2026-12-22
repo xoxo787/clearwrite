@@ -91,14 +91,14 @@ def _parse_terms(value: Any) -> tuple[str, ...]:
     if value is None:
         return ()
     if not isinstance(value, list) or len(value) > 100:
-        raise InputError('보호 용어는 최대 100개 목록이어야 합니다.')
+        raise InputError('바꾸지 말 단어는 최대 100개 목록이어야 합니다.')
     terms: list[str] = []
     for item in value:
         if not isinstance(item, str):
-            raise InputError('보호 용어는 각 1~500자의 비어 있지 않은 문자열이어야 합니다.')
+            raise InputError('바꾸지 말 단어는 각 1~500자의 비어 있지 않은 문자열이어야 합니다.')
         cleaned = item.strip()
         if not cleaned or len(cleaned) > 500:
-            raise InputError('보호 용어는 각 1~500자의 비어 있지 않은 문자열이어야 합니다.')
+            raise InputError('바꾸지 말 단어는 각 1~500자의 비어 있지 않은 문자열이어야 합니다.')
         terms.append(checked_text(cleaned))
     return tuple(dict.fromkeys(terms))
 
@@ -106,7 +106,7 @@ def _parse_voice(value: Any) -> str:
     if value is None or value == '':
         return ''
     if not isinstance(value, str) or len(value) > 3000:
-        raise InputError('문체 예시는 3,000자 이하 문자열이어야 합니다.')
+        raise InputError('내 말투 예시는 3,000자 이하 문자열이어야 합니다.')
     return checked_text(value, allow_empty=True)
 
 def _optional_str(value: Any, label_name: str, default: str | None = None) -> str | None:

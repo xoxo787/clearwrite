@@ -307,7 +307,7 @@ def analyze(text: str, *, terms: tuple[str, ...] = ()) -> dict[str, Any]:
         "schema_version": "1.0", "language": language(text), "input_sha256": text_hash(text),
         "authorship": "undetermined", "ai_probability": None,
         "ai_style_score": style_score, "reading_burden_proxy": burden,
-        "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+        "score_label": "규칙 기반 표현 점검 점수 (0–100)",
         "metrics": {"characters": len(text), "prose_tokens": len(tokens),
                     "sentence_segments": len(sents), "mean_tokens_per_segment": round(mean, 2),
                     "long_segment_share": round(long_share, 4), "repeated_opening_share": round(repeat_share, 4),
@@ -591,7 +591,7 @@ def prepare(text: str, *, mode: str = "personal", terms: tuple[str, ...] = (), v
     grammar_note = "" if mode == "preserve" else style_instruction(grammar)
     checked_text(voice, allow_empty=True)
     if len(voice) > 3000:
-        raise InputError("문체 예시는 3,000자 이하여야 합니다.")
+        raise InputError("내 말투 예시는 3,000자 이하여야 합니다.")
     notes = {
         "personal": "읽는 사람이 이해할 순서로 정리하되 필요한 설명과 예시는 보존한다. 과도하게 요약하지 않는다.",
         "publish": "필자의 어조·논증·분량감을 유지하고 불필요한 예고·중복·과장을 자연스럽게 고친다.",

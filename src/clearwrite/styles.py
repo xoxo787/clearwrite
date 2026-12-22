@@ -26,7 +26,7 @@ class Style:
 
 
 STYLES = {s.id: s for s in (
-    Style(KEEP, "원문 종결어미 유지", "", ""),
+    Style(KEEP, "원문 말끝 유지", "", ""),
     Style("hamnida", "합니다체", "~합니다, ~입니까?",
           "합쇼체(~합니다, ~입니다, ~합니까?, ~하십시오)로 통일한다."),
     Style("haeyo", "해요체", "~해요, ~예요, ~할까요?",
@@ -87,7 +87,7 @@ def _iter_sentences(text: str):
 
 def get_style(style_id: Any) -> Style:
     if not isinstance(style_id, str) or style_id not in STYLES:
-        raise InputError("알 수 없는 문법 스타일입니다.")
+        raise InputError("알 수 없는 말끝 선택입니다.")
     return STYLES[style_id]
 
 
