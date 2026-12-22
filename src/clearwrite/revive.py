@@ -787,13 +787,13 @@ Runner = Callable[..., dict]
 
 def _call(task: dict[str, Any], schema: dict[str, Any], *, backend: str, model: str | None, timeout: float,
           cancel: threading.Event, runner: Runner | None) -> dict:
-    from .model_cli import ModelCancelled, _run, cli_info
+    from .model_cli import ModelCancelled, _not_ready, _run, cli_info
     from .providers import ProviderError
     if cancel.is_set():
         raise ModelCancelled("요청을 취소했습니다.")
     info = cli_info(backend)
     if runner is None and (not info or not info.supported):
-        raise ProviderError(("Codex" if backend == "codex" else "Claude Code") + " CLI가 없거나 지원 버전이 아닙니다.")
+        raise _not_ready(backend)
     prompt = json.dumps(task, ensure_ascii=False, allow_nan=False)
     with tempfile.TemporaryDirectory(prefix="clearwrite-revive-", ignore_cleanup_errors=True) as folder:
         result = (runner if runner is not None else _run)(info, prompt, Path(folder), model, timeout, cancel, schema)

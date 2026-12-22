@@ -65,6 +65,8 @@ python rewrite.py detect input.txt --provider codex --candidate edited.txt --all
 python rewrite.py analyze input.txt
 ```
 
+First run: `python rewrite.py` opens the browser editor. Try the built-in example first (no sign-in needed). To edit your own text, install Codex CLI or Claude Code (either one), sign in from a terminal with `codex login` or `claude auth login`, then press the connection check button (**연결 점검**).
+
 Use `--backend claude` or `--provider claude` for Claude Code. The default CLI rewrite path remains a narrow builtin rule editor. It is not an LLM. Legacy Ollama CLI compatibility is retained; browser rewriting uses Codex/Claude. See [CLI and skill setup](docs/CLI.md).
 
 ## Verification and development

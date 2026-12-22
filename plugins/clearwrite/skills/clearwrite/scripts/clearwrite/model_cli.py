@@ -154,6 +154,15 @@ SETUP = {
 }
 
 
+TERMINAL = 'PowerShell(macOS는 터미널)'
+
+
+def _not_ready(backend: str) -> ProviderError:
+    label, setup = 'Codex' if backend == 'codex' else 'Claude Code', SETUP[backend]
+    return ProviderError(f'{label} CLI가 없거나 지원 버전이 아닙니다. {setup["docs"]} 안내대로 설치하거나 업데이트한 뒤 '
+                         f'{TERMINAL}에서 `{setup["login"]}`으로 로그인하세요. 화면의 [연결 점검]에서 설치 명령을 볼 수 있습니다.')
+
+
 def login_status(info: CLIInfo) -> dict[str, str]:
     """Ask the CLI itself whether it is signed in. No prompt or prose is sent, ClearWrite reads
     no credential files, and only the sign-in state and kind are kept (never account details)."""
@@ -324,7 +333,9 @@ def connection_check() -> dict:
                  'model_options': {'source': 'none', 'models': []}}
         if info is None:
             entry.update(action='install', command=setup['install'][system],
-                         message=f'{label} CLI가 설치돼 있지 않습니다. 아래 명령으로 설치한 뒤 다시 점검하세요.')
+                         message=f'{label} CLI(모델에 연결하는 프로그램)가 설치돼 있지 않습니다. {TERMINAL}을 열어 아래 명령으로 설치하고, '
+                                 f'새 창에서 `{setup["login"]}`으로 로그인한 뒤 [연결 점검]을 누르세요. '
+                                 '계속 없다고 나오면 [앱 종료] 후 다시 실행하세요.')
         elif not info.supported:
             entry.update(action='update', command=setup['update'],
                          message=f'{label} CLI가 너무 오래됐거나 확인되지 않습니다. 업데이트한 뒤 다시 점검하세요.')
@@ -333,7 +344,8 @@ def connection_check() -> dict:
             entry.update(login=login['state'], login_method=login['method'], model_options=model_options(info))
             if login['state'] == 'logged_out':
                 entry.update(action='login', command=setup['login'],
-                             message='로그인이 필요합니다. 터미널에서 아래 명령을 실행해 구독 계정으로 로그인하세요.')
+                             message=f'로그인이 필요합니다. {TERMINAL}을 열어 아래 명령을 실행하고, 안내에 따라 구독 계정으로 '
+                                     '로그인한 뒤 [연결 점검]을 누르세요.')
             elif login['state'] == 'unknown':
                 entry.update(action='login', command=setup['login'],
                              message='로그인 상태를 확인하지 못했습니다. 윤문할 때 다시 확인합니다. 실패하면 아래 명령으로 로그인하세요.')
@@ -461,7 +473,8 @@ def _run(info: CLIInfo, prompt: str, directory: Path, model: str | None,
         if oversized.is_set():
             raise ProviderError('모델 CLI 응답이 허용 크기를 넘었습니다.')
         if process.returncode:
-            raise ProviderError('모델 요청에 실패했습니다. 해당 CLI의 로그인·사용량·지원 모델을 확인하세요.')
+            raise ProviderError(f'모델 요청에 실패했습니다. 로그인이 안 돼 있을 수 있습니다. {TERMINAL}에서 '
+                                f'`{SETUP[info.backend]["login"]}`을 실행한 뒤 다시 시도하세요. 그래도 안 되면 사용량 한도와 모델 이름을 확인하세요.')
         if pipe_error.is_set() or any(worker.is_alive() for worker in workers):
             raise ProviderError('모델 CLI 통신을 완료하지 못했습니다. 원문은 유지합니다.')
         raw = output.decode('utf-8-sig')
@@ -522,7 +535,7 @@ def model_plan(text: str, *, backend: str, allow_model: bool = False, model: str
         return {'schema_version': '1.0', 'source_sha256': task['source_sha256'], 'edits': []}
     info = cli_info(backend)
     if not info or not info.supported:
-        raise ProviderError(('Codex' if backend == 'codex' else 'Claude Code') + ' CLI가 없거나 지원 버전이 아닙니다.')
+        raise _not_ready(backend)
     task['output_schema'] = proposal_schema()
     task['instruction'] += ('\n오프셋 없이 original/replacement/reason/rule을 작성한다. '
                             '도구, 파일 조회, 브라우저, 외부 검색은 사용하지 않는다. 제공된 글만 편집한다. '
@@ -555,7 +568,7 @@ def model_style(text: str, *, backend: str, candidate: str | None = None,
         raise ModelCancelled('요청을 취소했습니다.')
     info = cli_info(backend)
     if not info or not info.supported:
-        raise ProviderError(('Codex' if backend == 'codex' else 'Claude Code') + ' CLI가 없거나 지원 버전이 아닙니다.')
+        raise _not_ready(backend)
     with tempfile.TemporaryDirectory(prefix='clearwrite-style-') as folder:
         proposal = (runner or _run)(info, json.dumps(task, ensure_ascii=False, allow_nan=False),
                                    Path(folder), model, timeout, cancellation, response_schema())
