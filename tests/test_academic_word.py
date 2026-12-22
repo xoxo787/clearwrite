@@ -102,8 +102,10 @@ class WordFileTests(unittest.TestCase):
         out = []
         for p in root.iter(w('p')):
             dropped = {id(e) for kind in p.iter(w(skip)) for e in kind.iter()}
-            out.append(''.join('\n' if e.tag == w('br') else (e.text or '') for e in p.iter()
-                               if e.tag in (w('t'), w('delText'), w('br')) and id(e) not in dropped))
+            style = p.find(f'{w("pPr")}/{w("pStyle")}')  # a Word heading stands for its # marks
+            mark = '' if style is None else '#' * int(style.get(w('val')).removeprefix('Heading')) + ' '
+            out.append(mark + ''.join('\n' if e.tag == w('br') else (e.text or '') for e in p.iter()
+                                      if e.tag in (w('t'), w('delText'), w('br')) and id(e) not in dropped))
         return '\n'.join(out)
 
     def test_windows_line_endings_leave_no_stray_characters(self):

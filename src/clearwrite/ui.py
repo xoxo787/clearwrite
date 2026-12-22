@@ -14,11 +14,12 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from socketserver import TCPServer
 from typing import Any
+from urllib.parse import quote
 from . import __version__
 from .comparison import comparison
 from .core import InputError, MODES, analyze, apply_plan, checked_text, make_plan, resolve_proposals, text_hash, visible_length
 from .disclosure import PRESETS as DISCLOSURE_PRESETS, build_disclosure
-from .export import export_docx_tracked, export_html_proof
+from .export import export_docx, export_html_proof
 from .io import strict_json
 from .jobs import BusyError, Jobs
 from .model_cli import backend_status, connection_check, model_plan, model_style
@@ -342,11 +343,13 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(data)
         except (BrokenPipeError, ConnectionResetError):
             pass
-    def send_bytes(self, code: int, data: bytes, *, content_type: str, filename: str) -> None:
+    def send_bytes(self, code: int, data: bytes, *, content_type: str, filename: str, notice: str = '') -> None:
         self.send_response(code)
         self.send_header('Content-Type', content_type)
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Content-Disposition', f'attachment; filename="{filename}"')
+        if notice:
+            self.send_header('X-ClearWrite-Notice', quote(notice))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('X-Frame-Options', 'DENY')
@@ -450,10 +453,10 @@ class Handler(BaseHTTPRequestHandler):
                             self.send_bytes(200, html_doc.encode('utf-8'), content_type='text/html; charset=utf-8', filename='clearwrite-proof.html')
                         elif fmt == 'docx':
                             author = _optional_str(data.get('author'), '작성자 이름', 'ClearWrite') or 'ClearWrite'
-                            docx_bytes = export_docx_tracked(data['report'], author=author)
+                            docx_bytes, notices = export_docx(data['report'], author=author)
                             self.send_bytes(200, docx_bytes,
                                             content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                                            filename='clearwrite-tracked.docx')
+                                            filename='clearwrite-tracked.docx', notice=' '.join(notices))
                         else:
                             raise InputError('내보내기 형식은 html 또는 docx여야 합니다.')
                 finally:

@@ -13,7 +13,7 @@ from . import __version__
 from .core import (InputError, MODES, DEFAULT_MIN_RETENTION, analyze, apply_plan, make_plan, prepare,
                    proposal_schema, resolve_proposals, verify)
 from .disclosure import PRESETS as DISCLOSURE_PRESETS, build_disclosure
-from .export import export_docx_tracked, export_html_proof
+from .export import export_docx, export_html_proof
 from .io import dumps, ensure_destination, read_json, read_text, write_bytes, write_text, write_text_then
 from .personas import BUILTIN_PERSONAS, PERSONAS, edit_budget, gate_options, get_persona, resolve_style
 from .styles import KEEP, STYLES, conformance
@@ -369,8 +369,10 @@ def main(argv: list[str] | None = None) -> int:
                                                           model_name=args.model, author_reviewed=args.reviewed),
                            force=args.force, inputs=inputs)
             else:
-                write_bytes(args.output, export_docx_tracked(report_data, author=args.author),
-                            force=args.force, inputs=inputs)
+                document, notices = export_docx(report_data, author=args.author)
+                write_bytes(args.output, document, force=args.force, inputs=inputs)
+                for notice in notices:
+                    print(f"안내: {notice}", file=sys.stderr)
             return 0
         if args.command in {"revive", "revive-select"}:
             return run_revive(args)
