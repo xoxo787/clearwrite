@@ -230,8 +230,8 @@ python scripts/install_codex.py --host claude --apply
 | 브라우저 화면 | 형광펜·수정 이유·점수·다운로드·실패·취소·입력 변경·반응형, 수정별 적용·해제, 공개문 생성과 실패 처리 |
 | Python wheel | 새 가상 환경에서 오프라인 설치, `rewrite`·`disclose`·`export` 실행 확인 |
 | GitHub Actions | Ubuntu·Windows·macOS / Python 3.10~3.13의 12개 조합 통과 |
-| 학술 모드·필자 메모를 실제 모델로 실행 | 검증하지 않음 |
-| Word에서 `.docx` 변경 내용 추적 표시 | 검증하지 않음(OOXML 구조만 자동 검사) |
+| 학술 모드·필자 메모를 실제 모델로 실행 | Claude Code 2.1.355에서 직접 만든 한국어 학술 글 5편으로 확인. 숫자·인용·용어가 보존됐고 뜻이 바뀐 문장은 찾지 못함. 표본이 작고 Codex와 영어 논문은 확인하지 않음([보고서](reports/academic-word/REPORT.md)) |
+| Word에서 `.docx` 변경 내용 추적 표시 | Windows용 Word에서 열기, 변경 추적과 메모, 모두 수락·모두 거부 확인. 제목·표·목록·각주는 Word 서식이 아니라 `#`, `\|`, `[^1]` 같은 기호로 보임 |
 | AI 저자 판별 정확도 · 독자 이해도 개선 | 검증하지 않음 |
 
 자동 검사는 실제 모델을 호출하지 않습니다. 실제 모델 연결 검사와 모의 응답 검사를 구분해 적었습니다. 최신 자동 검사 결과는 상단 배지와 [Actions](https://github.com/xoxo787/clearwrite/actions)에서 확인하세요.
