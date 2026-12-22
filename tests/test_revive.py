@@ -1009,6 +1009,27 @@ class PreReleaseReviewTests(unittest.TestCase):
         items = rv.engine_items('\n'.join('    ' + line for line in code))
         self.assertEqual([i['quote'] for i in items if i['summary'] == 'indented_code'], code)
 
+    def test_indented_code_with_korean_names_stays_protected(self):
+        code = ['print(이름)', 'if 나이 >= 20:', 'def 인사(이름):', '    return 이름', 'self.인사(이름)', '인사("철수")',
+                '결과.append(값)', '나이 += 1', '이름=값', 'for 이름 in 목록:', '- name: 빌드', '"이름": "철수",',
+                'git commit -m 수정', 'cp 원본.txt 사본.txt', 'clearwrite revive 초안.txt --source ai', './실행.sh']
+        items = rv.engine_items('\n'.join('    ' + line for line in code))
+        self.assertEqual([i['quote'] for i in items if i['summary'] == 'indented_code'], [c.strip() for c in code])
+        prose = ['git 저장소를 새로 만들었다.', 'iPhone을 샀어요', '- git 설치', '- LLM(대형 언어 모델)', '- 비용: 월 3만 원',
+                 'vs 코드로 비교하면 결과는 이렇다', 'print(이름)을 쓰면 됩니다.', '- PC에서 모바일로', '서울의 어느 골목']
+        items = rv.engine_items('\n'.join('    ' + line for line in prose))
+        self.assertNotIn('indented_code', [i['summary'] for i in items])
+        text = '이렇게 실행한다.\n\n    clearwrite revive 초안.txt --source ai\n\n끝이다.'
+        report = self.host(text, [seg('이렇게 실행한다.'), seg('    clearwrite revise 초안.txt --source human', para=True),
+                                  seg('끝이다.', para=True)])
+        self.assertEqual([r['verdict'] for r in report['core_check']['items']], ['missing'])
+
+    def test_numbers_copied_line_by_line_are_not_new(self):
+        text = '- 그래픽 카드: RTX 4090\n- 24GB 메모리'
+        report = self.host(text, [seg('- 그래픽 카드: RTX 4090', 'kept'), seg('- 24GB 메모리', 'kept', para=True)])
+        self.assertEqual(report['core_check']['unmarked_new_facts'], [])
+        self.assertEqual(rv.new_fact_flags('- 2025\n- 2027', '- 2024\n- 2025\n- 2026', body=True), ['new_number:2027'])
+
     def test_quotes_may_differ_from_the_source_in_whitespace_only(self):
         text = '첫 문장이다.\r\n끝은 늘 조용했다.'
         core = rv.validate_core(text, {'items': [
@@ -1028,7 +1049,8 @@ class PreReleaseReviewTests(unittest.TestCase):
             self.assertTrue(rv.first_person_experience(text), text)
         for text in ('제 2의 고향이 생겼다.', '내 생각에는 이게 낫겠다.', '나는 그 가게에 있다.', '버스가 늦게 왔다.',
                      '어쨌든 나는 이 골목이 좋다.', '내 생각엔 이 게임이 꽤 재밌다.', '고장 난 시계가 벽에서 멈췄다.',
-                     '나는 이 골목이 오래 남았으면 좋겠다.', '버스는 제 시간에 왔다.', '오래 우린 국물이 나왔다.'):
+                     '나는 이 골목이 오래 남았으면 좋겠다.', '버스는 제 시간에 왔다.', '오래 우린 국물이 나왔다.',
+                     '나는 이 골목이 오래 남았으면 정말 좋겠다.', '시계는 제 기능을 되찾았다.', '모두 제 자리로 돌아왔다.'):
             self.assertFalse(rv.first_person_experience(text), text)
 
     def test_wrong_segment_and_flag_types_are_input_errors(self):

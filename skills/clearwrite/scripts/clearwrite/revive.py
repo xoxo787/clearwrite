@@ -171,7 +171,7 @@ STRENGTH_RULES = {
 
 FIRST_PERSON_WORD_RE = re.compile(
     r"(?<![가-힣])(?:나는|나도|나를|나의|나만|내가|내|나에게|나한테|내게|나에겐|내겐|"
-    r"저는|저도|저를|저의|저만|제가|제(?!\s*(?:\d|시간|때|몫|갈|할|역할|구실|값|아무리))|저에게|저한테|제게|저에겐|제겐|"
+    r"저는|저도|저를|저의|저만|제가|제(?!\s*(?:\d|시간|때|몫|갈|할|역할|구실|값|아무리|기능|자리|발로|색[을깔이]|빛을|궤도|철[을이에]))|저에게|저한테|제게|저에겐|제겐|"
     r"(?:나|저)(?=\s+(?:혼자|역시|자신))|"
     r"저희는|저흰|저희가|저희도|저희를|저희의|저희|우리는|우리가|우리도|우리를|우리의|우리)(?![가-힣])"
     # 난 (고장 난) and 우린 (우린 국물) are also verbs, so they count only where a sentence or clause starts.
@@ -180,7 +180,7 @@ FIRST_PERSON_WORD_RE = re.compile(
 # without being past, and ~았으면 좋겠다 is a wish.
 EXPERIENCE_RE = re.compile("[" + "".join(chr(c) for c in range(0xAC00, 0xD7A4)
                                          if (c - 0xAC00) % 28 == 20 and chr(c) not in "있겠밌쨌")
-                           + r"](?!으면\s*(?:좋|싶|하))[가-힣]")
+                           + r"](?!으면\s*(?:[가-힣]+\s+)?(?:좋|싶|하|해))[가-힣]")
 QUOTE_SPAN_RE = re.compile(r'"([^"\n]{1,400})"|“([^”\n]{1,400})”|‘([^’\n]{1,400})’|「([^」\n]{1,400})」|'
                            r"『([^』\n]{1,400})』|'([^'\n]{1,80})'")
 TITLE_RE = re.compile(r"(?:씨|선생님?|님|교수|박사|기자|작가)$")
@@ -264,15 +264,26 @@ def source_quote(text: str, quote: str) -> str | None:
     return found.group(0) if found else None
 
 
+# Code may use Korean names (print(이름), cp 원본.txt 사본.txt), so Hangul alone does not make a line prose.
+CODE_HINT_RE = re.compile(
+    r"(?:^|\s)--?[A-Za-z]|[=!<>+*/-]=|[=-]>|&&|\|\||\.[a-z_]\w*\("  # options, operators, method calls
+    r"|(?<![A-Za-z가-힣])[a-z_][\w.]{0,60}\([^()]*\)\s*:?$|^[가-힣_]\w*\([^()]*\)$"  # a call that ends the line
+    r"|^(?:- )?[a-z_][A-Za-z0-9_.-]*:(?:\s|$)|^[\w.]+=\S"  # name: 값, 이름=값
+    r"|^(?:\$ )?(?:[a-z_][A-Za-z0-9_./-]*[\s(]|\.{0,2}/\S)")  # a command, keyword or path first
+PROSE_END_RE = re.compile(r"[가-힣][.!?…]+$|[다요죠]$")
+
+
 def _indented_prose(line: str) -> bool:
     """A Korean paragraph, dialogue or list item that starts with a tab or four spaces is not code.
-    Hangul left after removing comments and quoted strings is prose; so is a line of dialogue alone."""
-    code = re.sub(r"(?:^|\s)#.*|(?<!:)//.*|/\*.*|<!--.*|(?:^|\s)--\s.*", "", line)
-    bare = QUOTE_SPAN_RE.sub("", code)
-    if re.search(r"[;{}]|</?[A-Za-z]|\s=\s|\bSELECT\b.*\bFROM\b", bare):
+    Comments and quoted strings do not count. A line that looks like code is prose only if it ends like
+    a sentence or has four Korean words; a line of dialogue alone is prose."""
+    code = re.sub(r"(?:^|\s)#.*|(?<!:)//.*|/\*.*|<!--.*|(?:^|\s)--\s.*", "", line).strip()
+    bare = QUOTE_SPAN_RE.sub("", code).strip()
+    if re.search(r"[;{}]|</?[A-Za-z]|\s=\s|\bSELECT\b.*\bFROM\b", bare) or re.match(r'"[^"]*"\s*:', code):
         return False
-    if re.search(r"[가-힣]", bare):
-        return True
+    words = re.findall(r"[가-힣]+", bare)
+    if words:
+        return len(words) >= 4 or bool(PROSE_END_RE.search(bare)) or not CODE_HINT_RE.search(bare)
     return bool(re.search(r"[가-힣]", code)) and not re.search(r"[A-Za-z0-9=(){}\[\]<>]", bare)
 
 
@@ -474,8 +485,12 @@ def new_fact_flags(addition: str, source: str, kind: str = "", *, body: bool = F
     compact = re.sub(r"\s+", "", source)
     def known(value: str) -> bool:
         return re.sub(r"\s+", "", value) in compact
-    source_numbers = Counter(number_signature(source))
-    new_numbers = [n for n in number_signature(addition) if n not in source_numbers]
+    # A number at the end of a line joins a list dash and number on the next (4090\n- 24GB), and segments
+    # cut the text elsewhere, so numbers are also compared line by line.
+    def numbers(value: str) -> list[str]:
+        return [n for line in value.splitlines() for n in number_signature(line)]
+    source_numbers = {*number_signature(source), *numbers(source)}
+    new_numbers = [n for n in numbers(addition) if n not in source_numbers]
     if new_numbers:
         flags.append("new_number:" + ",".join(new_numbers[:5]))
     if kind not in {"dialogue", "inner_speech"}:  # Marks around invented speech are speech, not a cited source.
