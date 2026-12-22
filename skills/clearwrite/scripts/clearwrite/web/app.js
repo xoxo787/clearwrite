@@ -820,7 +820,7 @@
     try {
       const payload=format==='html'
         ? {report:state.result,format,preset:$('disclosure-preset').value,model:state.result.model??null,author_reviewed:$('disclosure-reviewed').checked}
-        : {report:state.result,format};
+        : {report:state.result,format,genre:$('export-fiction').checked?'fiction':null};
       const response=await fetch('/api/export',{
         method:'POST',
         headers:{'X-ClearWrite-Token':token,'Content-Type':'application/json'},
@@ -836,7 +836,8 @@
       const anchor=document.createElement('a');
       anchor.href=url; anchor.download=filename; anchor.click();
       setTimeout(()=>URL.revokeObjectURL(url),1000);
-      message(`${filename} 다운로드를 시작했습니다.`,'success');
+      const notice=decodeURIComponent(response.headers.get('X-ClearWrite-Notice')||'');
+      message(`${filename} 다운로드를 시작했습니다.${notice?` ${notice}`:''}`,'success');
     } catch (error) {
       message(error.message||'내보내기에 실패했습니다.','error');
     }

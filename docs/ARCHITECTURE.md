@@ -2,7 +2,7 @@
 
 ## 모듈
 
-`core.py`는 분석, 보호 구간, 계획 생성·검증·적용을 담당하는 순수 Python 코드입니다. `upstream_compat.py`의 문자 변경률과 대구 카운터는 im-not-ai에서 작은 부분을 추출·변형했습니다. `io.py`는 UTF-8·바이너리 안전 쓰기와 크기 제한, 엄격한 JSON, 원문 덮어쓰기 방지를 담당합니다. `providers.py`는 기존 Ollama 어댑터, `model_cli.py`는 Codex/Claude 프로세스 연결을 담당합니다. `disclosure.py`는 검수 리포트에서 STM·Nature·Elsevier·ICMJE·ICML·KCI·GAIDeT 형식의 AI 활용 공개문 초안을 로컬에서 만들고, `export.py`는 표준 라이브러리만으로 독립 교정지 HTML과 Word `.docx` 변경 내용 추적(`<w:del>`/`<w:ins>`/`<w:comment>`)을 생성합니다. `cli.py`와 `ui.py`는 같은 엔진을 호출합니다. 스킬도 별도 계산식을 갖지 않습니다.
+`core.py`는 분석, 보호 구간, 계획 생성·검증·적용을 담당하는 순수 Python 코드입니다. `upstream_compat.py`의 문자 변경률과 대구 카운터는 im-not-ai에서 작은 부분을 추출·변형했습니다. `io.py`는 UTF-8·바이너리 안전 쓰기와 크기 제한, 엄격한 JSON, 원문 덮어쓰기 방지를 담당합니다. `providers.py`는 기존 Ollama 어댑터, `model_cli.py`는 Codex/Claude 프로세스 연결을 담당합니다. `disclosure.py`는 검수 리포트에서 STM·Nature·Elsevier·ICMJE·ICML·KCI·GAIDeT 형식의 AI 활용 공개문 초안을 로컬에서 만들고, `export.py`는 표준 라이브러리만으로 독립 교정지 HTML과 Word `.docx` 변경 내용 추적(`<w:del>`/`<w:ins>`/`<w:comment>`)을 생성합니다. `wordformat.py`는 Word 서식으로 바꿀 제목·목록·표·각주·굵게·기울임을 찾습니다. 원문과 수정본을 따로 읽어 양쪽 기호가 같을 때만 서식으로 바꾸고, 확신이 없으면 기호 그대로 둡니다. `cli.py`와 `ui.py`는 같은 엔진을 호출합니다. 스킬도 별도 계산식을 갖지 않습니다.
 
 0.2의 `comparison.py`는 실제 적용 편집에만 문자 diff를 계산하고 양쪽 세그먼트와 이유 ID를 연결합니다. 표시용 diff는 편집 허용 여부를 판단하지 않습니다. 원문 세그먼트를 합치면 입력, 결과 세그먼트를 합치면 실제 결과와 일치해야 합니다. 0.2.1부터 insert opcode는 원문에 `insertion_marker`, delete opcode는 수정본에 `deletion_marker`를 둡니다. 이 위치 표식의 text는 빈 문자열이며 레이블은 CSS로만 표시하므로 글 내용에 섞이지 않습니다. 선택은 세 영역의 내부 스크롤 위치를 맞춥니다. `jobs.py`는 메모리 작업·취소·만료, `desktop.py`는 포트/단일 인스턴스/종료를 담당합니다. 브라우저는 원문 수정 세대 번호로 이전 응답을 무효화합니다. 글을 HTML로 삽입하지 않습니다.
 

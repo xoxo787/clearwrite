@@ -226,12 +226,12 @@ python scripts/install_codex.py --host claude --apply
 | Windows x64 포터블 EXE | 0.5.0 빌드에서 실행·중복 실행 재사용·종료 확인 |
 | Codex CLI | 0.147.0에서 실제 윤문·문체 분석 확인, 0.178.0에서 연결 점검·모델 목록 확인 |
 | Claude Code | 2.1.304에서 실제 응답 처리 확인(0.4.0), 2.1.351에서 연결 점검·모델 메뉴 확인 |
-| 로컬 자동 검사 | Windows / Python 3.14에서 599개 실행, 594개 통과·2개 생략·3개는 아직 못 잡는 왜곡을 적어 둔 예상된 실패 |
+| 로컬 자동 검사 | Windows / Python 3.14에서 633개 실행, 628개 통과·2개 생략·3개는 아직 못 잡는 왜곡을 적어 둔 예상된 실패 |
 | 브라우저 화면 | 형광펜·수정 이유·점수·다운로드·실패·취소·입력 변경·반응형, 수정별 적용·해제, 공개문 생성과 실패 처리 |
 | Python wheel | 새 가상 환경에서 오프라인 설치, `rewrite`·`disclose`·`export` 실행 확인 |
 | GitHub Actions | Ubuntu·Windows·macOS / Python 3.10~3.13의 12개 조합 통과 |
 | 학술 모드·필자 메모를 실제 모델로 실행 | Claude Code 2.1.355에서 직접 만든 한국어 학술 글 5편으로 확인. 숫자·인용·용어가 보존됐고 뜻이 바뀐 문장은 찾지 못함. 표본이 작고 Codex와 영어 논문은 확인하지 않음([보고서](reports/academic-word/REPORT.md)) |
-| Word에서 `.docx` 변경 내용 추적 표시 | Windows용 Word에서 열기, 변경 추적과 메모, 모두 수락·모두 거부 확인. 제목·표·목록·각주는 Word 서식이 아니라 `#`, `\|`, `[^1]` 같은 기호로 보임 |
+| Word에서 `.docx` 변경 내용 추적 표시 | Windows용 Word에서 열기, 변경 추적과 메모, 모두 수락·모두 거부 확인. 제목 1~3단계·목록·표·각주·굵게·기울임은 Word 서식으로 보임. 뜻이 분명하지 않은 기호와 수정하면서 모양이 달라진 표·목록은 기호 그대로 남고 이유를 알림. LibreOffice·한컴오피스·macOS Word는 확인하지 않음([보고서](reports/word-format/REPORT.md)) |
 | AI 저자 판별 정확도 · 독자 이해도 개선 | 검증하지 않음 |
 
 자동 검사는 실제 모델을 호출하지 않습니다. 실제 모델 연결 검사와 모의 응답 검사를 구분해 적었습니다. 최신 자동 검사 결과는 상단 배지와 [Actions](https://github.com/xoxo787/clearwrite/actions)에서 확인하세요.

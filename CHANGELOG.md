@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Word export now draws Markdown headings (levels 1–3), bullet and numbered lists (up to two nested levels), tables, footnotes, bold and italic as real Word formatting instead of showing `#`, `-`, `|` and `[^1]`. The rule that comes first is unchanged: accepting every change gives the edited text and rejecting every change gives the source.
+  - Marks that may be ordinary text stay as they are (`#태그`, `2*3*4`, `*p < .05`, a single `- ` line, code, math, uneven tables). Footnotes are converted only when every mark has one one-line note and the numbers already run 1, 2, 3.
+  - When an edit changes the shape of a table, list, heading or footnote, only that block (for footnotes, all of them) is written as plain text as before. The command prints why on stderr and the screen shows it after the download.
+  - For fiction (`export --genre fiction`, or the 소설 box next to the Word button; `genre` in `POST /api/export`), `- ` lines are dialogue and are not turned into a list. Everything else is formatted as usual.
+  - An edit that covers several lines but keeps their number is now tracked line by line. Long tables repeat their header row.
+  - `export.export_docx` returns the file and these notices; `export_docx_tracked` still returns only the file. HTML export is unchanged. No new dependency. Checked in Word for Windows (`reports/word-format/REPORT.md`).
 - First-use guidance: a missing CLI, a missing sign-in and a failed request now say where to run which command. Screen words are plainer (편집자, 말끝, 바꾸지 말 단어, 내 말투 예시, 표현 간단 점검); option names, ids and report fields are unchanged.
 - Fixed four defects found by running academic mode on a live Claude subscription and opening the Word export in real Word (`reports/academic-word/REPORT.md`):
   - The number check now sees decimals without a leading zero (`p = .013`), superscript and subscript digits with their number and unit (`10⁻³`, `L⁻¹` → `mL⁻¹`, `2 m²`, `CO₂`) and more scientific units (`nm`, `µm`, `mmHg`, `Pa`, `mol`). Before, changing `.013` to `.031` passed.
