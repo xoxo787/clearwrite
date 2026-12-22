@@ -9,13 +9,13 @@
 <fieldset class="feature-switch"><legend>기능</legend><label><input type="radio" name="feature" value="polish" checked><span>다듬기<small>윤문 · 원문 보존</small></span></label><label><input type="radio" name="feature" value="revive"><span>살리기<small>__VOICE_TITLE__ · 덧붙임은 골라 넣기</small></span></label></fieldset>
 <label class="field">윤문·분석 모델<select id="backend"><option value="codex">Codex</option><option value="claude">Claude Code</option></select></label>
 <label class="field" data-feature="polish">편집 기준<select id="mode"><option value="personal">자연스럽게</option><option value="publish">필자의 말투 유지</option><option value="technical">기술 문서</option><option value="academic">학술 논문</option><option value="preserve">원문 보존</option></select></label>
-<label class="field" data-feature="polish">편집자 페르소나 · 개입 강도<select id="persona" aria-describedby="persona-summary">__PERSONA_OPTIONS__</select></label>
+<label class="field" data-feature="polish">편집자 · 고치는 정도<select id="persona" aria-describedby="persona-summary">__PERSONA_OPTIONS__</select></label>
 <label class="field" data-feature="revive" hidden>글 종류<select id="revive-genre" aria-describedby="revive-summary">__GENRE_OPTIONS__</select></label>
 <label class="field" data-feature="revive" hidden>살리기 강도<select id="revive-strength" aria-describedby="revive-summary">__STRENGTH_OPTIONS__</select></label>
 <label class="field" data-feature="revive" hidden>원문 종류<select id="revive-source" aria-describedby="revive-summary">__SOURCE_OPTIONS__</select></label>
-<label class="field" data-feature="polish">문법 스타일<select id="style" aria-describedby="persona-summary">__STYLE_OPTIONS__</select></label>
+<label class="field" data-feature="polish">말끝(문장 끝 말투)<select id="style" aria-describedby="persona-summary">__STYLE_OPTIONS__</select></label>
 <details class="model-setting"><summary>모델 지정</summary><div class="model-panel"><label class="field">모델 <select id="model-choice"><option value="">CLI 기본 모델</option><option value="__custom__">직접 입력…</option></select></label><label class="field" id="model-custom" hidden>모델 이름 <input id="model" maxlength="120" placeholder="비우면 CLI 기본 모델" aria-label="모델 이름"></label><p id="model-note" class="model-note"></p></div></details>
-<details class="model-setting"><summary>보호 용어 · 문체 예시</summary><div class="setting-popover"><label class="field">보호 용어 (한 줄에 하나씩 입력) <textarea id="terms" rows="2" maxlength="4000" placeholder="한 줄에 하나씩 입력 (예:&#10;ClearWrite&#10;Smith, J.)"></textarea></label><label class="field">문체 예시 (말투만 참고, 최대 3,000자) <textarea id="voice" rows="3" maxlength="3000" placeholder="본인 평소 글의 문체 예시를 붙여 넣으세요."></textarea></label></div></details>
+<details class="model-setting"><summary>바꾸지 말 단어 · 내 말투 예시</summary><div class="setting-popover"><label class="field">바꾸지 말 단어 (한 줄에 하나씩) <textarea id="terms" rows="2" maxlength="4000" placeholder="한 줄에 하나씩 입력 (예:&#10;ClearWrite&#10;Smith, J.)"></textarea></label><label class="field">내 말투 예시 (말투만 참고, 최대 3,000자) <textarea id="voice" rows="3" maxlength="3000" placeholder="본인 평소 글의 문체 예시를 붙여 넣으세요."></textarea></label></div></details>
 <span id="connection" class="connection" role="status">모델 연결을 확인하고 있습니다…</span>
 <button id="check-connection" class="secondary" title="설치·로그인 상태와 모델 목록을 확인합니다. 글은 보내지 않습니다">연결 점검</button>
 <button id="example" class="secondary">예시 체험</button>
@@ -24,7 +24,7 @@
 <p id="persona-summary" class="persona-summary" data-feature="polish" aria-live="polite"></p>
 <p id="revive-summary" class="persona-summary revive-summary" data-feature="revive" aria-live="polite" hidden></p>
 <div id="permission" class="permission"><label class="check"><input id="model-consent" type="checkbox"><span>선택한 모델 서비스로 분석·윤문할 원문과 수정본을 전송하는 데 동의합니다.</span></label><p>설치된 CLI의 로그인을 사용하며, 현재 채팅과 별도의 새 요청입니다. 윤문과 AI 문체 분석은 각각 실행하며, 글은 OpenAI 또는 Anthropic 서버에서 처리되고 계정 사용량이 소모됩니다.</p></div>
-<div class="workbar"><div><span id="step-label" class="step-label">01 / 글 다듬기</span><span id="demo-badge" class="demo-badge" hidden>예시 · 저장된 편집안 · 모델 요청 없음</span></div><div class="run-actions"><button id="analyze" class="quiet" data-feature="polish">로컬 규칙 분석</button><button id="cancel" class="secondary" hidden>요청 취소</button><button id="rewrite" class="primary" disabled><span id="run-label">윤문하기</span> <span aria-hidden="true">↗</span></button></div></div>
+<div class="workbar"><div><span id="step-label" class="step-label">01 / 글 다듬기</span><span id="demo-badge" class="demo-badge" hidden>예시 · 저장된 편집안 · 모델 요청 없음</span></div><div class="run-actions"><button id="analyze" class="quiet" data-feature="polish" title="글을 보내지 않고, 정해진 규칙으로 손볼 만한 표현을 내 PC에서 찾습니다">표현 간단 점검</button><button id="cancel" class="secondary" hidden>요청 취소</button><button id="rewrite" class="primary" disabled><span id="run-label">윤문하기</span> <span aria-hidden="true">↗</span></button></div></div>
 <p id="status" class="status" role="status" aria-live="polite">글을 붙여 넣거나 예시를 열어 시작하세요.</p>
 <section class="workspace" aria-label="원문과 수정본 비교">
 <section class="pane input-pane" aria-labelledby="input-title"><div class="pane-head"><h2 id="input-title">원문 <span id="input-count">0자</span></h2><button id="edit-toggle" class="small quiet" hidden>원문 편집</button></div><label class="sr-only" for="input">원문</label><textarea id="input" maxlength="12000" placeholder="여기에 글을 붙여 넣으세요.\n최대 12,000자까지 다듬을 수 있습니다." spellcheck="false"></textarea><div id="original-diff" class="prose" role="region" aria-label="원문 변경 표시" hidden></div><div class="pane-foot"><span>원본은 결과와 별도로 유지됩니다.</span></div></section>
@@ -45,7 +45,7 @@
 </div><p class="style-note">문체 점수는 검증되지 않은 참고용 평가이며 AI 작성 확률·작성률이나 저자 판정이 아닙니다. 네 항목별 0~25점을 합산합니다. 실제 수정 비율은 이번 윤문의 변경량으로, 기존 글의 AI 작성 여부를 뜻하지 않습니다.</p>
 </section>
 <section class="style-review disclosure-review" data-feature="polish" aria-labelledby="disclosure-title">
-<div class="style-heading"><div><span class="step-label">03 / 투명성 공개</span><h2 id="disclosure-title">저널·학회 AI 활용 공개문 초안</h2><p>검수 기록의 개입 강도·실제 수정 비율·보존 검사 결과를 바탕으로 영문·국문 공개 문구를 로컬에서 만듭니다. 모델 호출은 없습니다.</p></div><div class="disclosure-controls"><label class="sr-only" for="disclosure-preset">공개문 형식</label><select id="disclosure-preset">__DISCLOSURE_OPTIONS__</select><button id="generate-disclosure" class="secondary" disabled>공개문 만들기</button></div></div>
+<div class="style-heading"><div><span class="step-label">03 / 투명성 공개</span><h2 id="disclosure-title">저널·학회 AI 활용 공개문 초안</h2><p>검수 기록의 고치는 정도·실제 수정 비율·보존 검사 결과를 바탕으로 영문·국문 공개 문구를 로컬에서 만듭니다. 모델 호출은 없습니다.</p></div><div class="disclosure-controls"><label class="sr-only" for="disclosure-preset">공개문 형식</label><select id="disclosure-preset">__DISCLOSURE_OPTIONS__</select><button id="generate-disclosure" class="secondary" disabled>공개문 만들기</button></div></div>
 <label class="check disclosure-check"><input id="disclosure-reviewed" type="checkbox"><span>적용된 수정 내용과 이유를 필자가 직접 검토·승인했습니다(체크해야 '검토 완료' 문구가 들어갑니다).</span></label>
 <p id="disclosure-guidance" class="style-status" role="status" aria-live="polite">윤문 결과가 나오면 저널·학회 형식에 맞는 공개문 초안을 만들 수 있습니다.</p>
 <div id="disclosure-output" class="disclosure-grid" hidden>
@@ -53,6 +53,6 @@
 <article class="disclosure-card"><div class="disclosure-head"><h3>한국어</h3><button id="copy-disclosure-ko" class="small quiet">복사</button></div><p id="disclosure-ko"></p></article>
 </div>
 </section>
-<details class="analysis-details"><summary>문체 분석과 보존 검사 자세히 보기</summary><p id="analysis-summary">문체 분석만 실행하면 모델 요청 없이 로컬 규칙으로 편집 후보를 확인합니다.</p><pre id="details"></pre></details>
+<details class="analysis-details"><summary>문체 분석과 보존 검사 자세히 보기</summary><p id="analysis-summary">[표현 간단 점검]을 누르면 글을 보내지 않고 내 PC에서 손볼 만한 표현을 찾아 여기에 보여 줍니다.</p><pre id="details"></pre></details>
 </main><footer><span>ClearWrite __VERSION__</span><span>윤문은 요약이 아닙니다. 마지막 판단은 필자의 몫입니다.</span></footer>
 </div><script nonce="__NONCE__">__SCRIPT__</script></body></html>

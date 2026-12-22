@@ -55,7 +55,7 @@ PERSONAS = {p.id: p for p in (
             "개입 강도: 보통. 필자의 말투와 종결어미를 유지하면서 반복, 늘어진 연결 표현, 상투적 예고와 과장, "
             "명사 나열을 자연스럽게 다듬는다. 문장 구조는 꼭 필요할 때만 바꾼다."),
     Persona("formal", "격식 있는 보고자", "medium", True, .5, "safe-subset",
-            "구어·감탄·수사 의문을 보고서 문장으로 바꿉니다. 기본 문법 스타일은 합니다체입니다.",
+            "구어·감탄·수사 의문을 보고서 문장으로 바꿉니다. 기본 말끝은 합니다체입니다.",
             "말투 바꾸기: 격식 있는 보고자. "
             "구어 표현, 감탄, 독자에게 묻는 수사 의문문은 평서문으로 바꾼다. 실제로 답을 구하는 질문은 유지한다. "
             "주관적인 수식어는 덜어내되 새 근거를 만들지 않는다. "
@@ -74,7 +74,7 @@ PERSONAS = {p.id: p for p in (
             "부정과 조건 표현은 형태를 바꾸지 않는다. 종결어미 체계는 원문을 따른다. "
             "영어는 Plain Language 원칙으로 짧은 문장, 흔한 낱말, 능동태를 쓴다."),
     Persona("friendly", "다정한 안내자", "strong", True, .5, "safe-subset",
-            "독자에게 말을 건네듯 부드럽게 씁니다. 기본 문법 스타일은 해요체입니다.",
+            "독자에게 말을 건네듯 부드럽게 씁니다. 기본 말끝은 해요체입니다.",
             "말투 바꾸기: 다정한 안내자. "
             "독자에게 말을 건네듯 쓰되 반말, 유행어, 이모티콘, 새 감탄사는 넣지 않는다. 딱딱한 한자어는 같은 뜻의 쉬운 말로 바꾼다. "
             "영어는 'you'와 축약형을 쓰는 따뜻한 대화체로 쓰되 속어는 쓰지 않는다.", "haeyo"),
@@ -125,7 +125,7 @@ def get_persona(persona_id: Any = None) -> Persona:
     if persona_id is None:
         return PERSONAS[DEFAULT_PERSONA]
     if not isinstance(persona_id, str) or persona_id not in PERSONAS:
-        raise InputError("알 수 없는 페르소나입니다.")
+        raise InputError("알 수 없는 편집자입니다.")
     return PERSONAS[persona_id]
 
 

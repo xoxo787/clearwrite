@@ -129,7 +129,7 @@ class ApplyTests(unittest.TestCase):
         error = io.StringIO()
         with contextlib.redirect_stderr(error), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(['rewrite', str(self.source), '--persona', 'woorimal']), 3)
-        self.assertIn('builtin 규칙은 페르소나 말투나 문법 스타일을 적용하지 못합니다', error.getvalue())
+        self.assertIn('builtin 규칙은 편집자 말투나 말끝 선택을 적용하지 못합니다', error.getvalue())
 
 
 class SignalTests(unittest.TestCase):

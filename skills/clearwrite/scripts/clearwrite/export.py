@@ -212,8 +212,8 @@ def export_html_proof(
         "</style></head><body><div class='sheet'>"
         f"<h1>ClearWrite 교정지 <span>v{_esc(__version__)}</span></h1>"
         "<div class='meta'>"
-        f"<span><strong>페르소나:</strong> {_esc(persona.get('label') or persona.get('id') or '기본')}</span>"
-        f"<span><strong>문법 스타일:</strong> {_esc(style.get('label') or '원문 유지')}</span>"
+        f"<span><strong>편집자:</strong> {_esc(persona.get('label') or persona.get('id') or '기본')}</span>"
+        f"<span><strong>말끝(문장 끝 말투):</strong> {_esc(style.get('label') or '원문 유지')}</span>"
         f"<span><strong>적용 수정:</strong> {len(changes)}곳</span>"
         f"<span><strong>실제 변경률:</strong> {rate_percent:.2f}%</span>"
         f"<span><strong>보존 검사:</strong> {passed_label}</span>"
@@ -240,10 +240,15 @@ def export_html_proof(
     )
 
 
+def _lines(text: str) -> list[str]:
+    """Split on CRLF, CR or LF; a kept carriage return shows up in Word as a trailing space."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
 def _append_runs(parent: ET.Element, text: str, *, tag: str = "t") -> None:
     """Append OOXML runs splitting newlines into <w:br/>."""
     safe = _xml_safe(text)
-    lines = safe.split("\n")
+    lines = _lines(safe)
     for idx, segment in enumerate(lines):
         if idx > 0:
             br_run = ET.SubElement(parent, _w("r"))
@@ -253,6 +258,20 @@ def _append_runs(parent: ET.Element, text: str, *, tag: str = "t") -> None:
             el = ET.SubElement(run, _w(tag))
             el.set(f"{{{XML_NS}}}space", "preserve")
             el.text = segment
+
+
+# Without this part Word falls back to each reader's own template, so Hangul could land in any font.
+# autoSpace is off: Word would draw 84명 like 84 명, which reads as a spacing edit.
+STYLES_XML = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    f'<w:styles xmlns:w="{W_NS}"><w:docDefaults><w:rPrDefault><w:rPr>'
+    '<w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic" w:cs="Times New Roman"/>'
+    '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ko-KR" w:bidi="ar-SA"/>'
+    '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/>'
+    '<w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
+    '</w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+    '</w:styles>'
+)
 
 
 def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -> bytes:
@@ -300,20 +319,29 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
 
     def emit_plain(chunk: str) -> None:
         nonlocal paragraph
-        lines = chunk.split("\n")
+        lines = _lines(chunk)
         for idx, line in enumerate(lines):
             if idx > 0:
                 paragraph = ET.SubElement(body, _w("p"))
             if line:
                 _append_runs(paragraph, line)
 
+    def whole_breaks(text: str, end: int) -> str:
+        """A piece that ends between \\r and \\n leaves the line break to the next piece."""
+        return text[:-1] if text.endswith("\r") and source_text[end:end + 1] == "\n" else text
+
     cursor = 0
     for edit in edits:
         start, end = edit["start"], edit["end"]
         if type(start) is not int or type(end) is not int or start < cursor or source_text[start:end] != edit["original"]:
             raise InputError("DOCX 생성 중 편집 위치가 원문과 일치하지 않습니다.")
+        replacement = edit["replacement"]
         if start > cursor:
-            emit_plain(source_text[cursor:start])
+            before = source_text[cursor:start]
+            emit_plain(whole_breaks(before, start))
+            if whole_breaks(before, start) != before and not replacement.startswith("\n"):
+                # The accepted text keeps the \r before this edit as its own line break.
+                replacement = "\n" + replacement
         rule_label = str(edit.get("rule") or "edit")
         reason_text = str(edit.get("reason") or "")
         cid = add_comment(f"[{rule_label}] {reason_text}")
@@ -322,12 +350,12 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
             del_el = ET.SubElement(paragraph, _w("del"), {
                 _w("id"): str(alloc_id()), _w("author"): author_name, _w("date"): timestamp,
             })
-            _append_runs(del_el, str(edit["original"]), tag="delText")
-        if edit["replacement"]:
+            _append_runs(del_el, whole_breaks(edit["original"], end), tag="delText")
+        if replacement:
             ins_el = ET.SubElement(paragraph, _w("ins"), {
                 _w("id"): str(alloc_id()), _w("author"): author_name, _w("date"): timestamp,
             })
-            _append_runs(ins_el, str(edit["replacement"]), tag="t")
+            _append_runs(ins_el, whole_breaks(replacement, end), tag="t")
         ET.SubElement(paragraph, _w("commentRangeEnd"), {_w("id"): str(cid)})
         ref_run = ET.SubElement(paragraph, _w("r"))
         ET.SubElement(ref_run, _w("commentReference"), {_w("id"): str(cid)})
@@ -360,6 +388,8 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
         '<Override PartName="/word/comments.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>'
+        '<Override PartName="/word/styles.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
         '</Types>'
     )
     root_rels = (
@@ -376,6 +406,9 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
         '<Relationship Id="rId1" '
         'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" '
         'Target="comments.xml"/>'
+        '<Relationship Id="rId2" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
+        'Target="styles.xml"/>'
         '</Relationships>'
     )
 
@@ -385,5 +418,6 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
         archive.writestr("_rels/.rels", root_rels.encode("utf-8"))
         archive.writestr("word/_rels/document.xml.rels", doc_rels.encode("utf-8"))
         archive.writestr("word/document.xml", ET.tostring(doc, encoding="utf-8", xml_declaration=True))
+        archive.writestr("word/styles.xml", STYLES_XML.encode("utf-8"))
         archive.writestr("word/comments.xml", ET.tostring(comments_root, encoding="utf-8", xml_declaration=True))
     return buffer.getvalue()

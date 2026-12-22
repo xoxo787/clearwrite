@@ -110,7 +110,7 @@ class IOCLITests(unittest.TestCase):
     def test_apply_without_new_flags_is_unchanged(self):
         _,src,p=self.review_proposals()
         r=self.run_cli('apply',src,'--proposals',p,'--persona','proofreader','-o',self.root/'기본.txt')
-        self.assertEqual(r.returncode,2);self.assertIn('blocked: 문체 후보',r.stderr);self.assertNotIn('[1]',r.stderr)
+        self.assertEqual(r.returncode,2);self.assertIn('blocked: 표현 점검 점수',r.stderr);self.assertNotIn('[1]',r.stderr)
     def test_no_input_clobber_even_force(self):
         r=self.run_cli('rewrite',self.input,'-o',self.input,'--force');self.assertEqual(r.returncode,3);self.assertEqual(self.input.read_text(encoding='utf-8'),TEXT)
     def test_no_report_output_collision(self):

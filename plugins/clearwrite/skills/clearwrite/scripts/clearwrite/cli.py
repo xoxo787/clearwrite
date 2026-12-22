@@ -40,14 +40,14 @@ def parser() -> argparse.ArgumentParser:
                            help=f"정보 압축 방지용 최소 분량 비율(기본 {DEFAULT_MIN_RETENTION}, natural은 0.75, 0이면 해제). 짧은 글은 완화 적용")
         if name in {"rewrite", "prepare", "apply", "verify"}:
             c.add_argument("--persona", choices=list(PERSONAS), default=None,
-                           help="편집자 페르소나: 말투와 개입 강도. 기본 editor(담백한 편집자)")
+                           help="편집자: 말투와 고치는 정도. 기본 editor(담백한 편집자)")
             c.add_argument("--style", choices=list(STYLES), default=None,
-                           help="문법 스타일(종결어미). 비우면 페르소나 기본값: formal 합니다체, friendly 해요체, 나머지 keep")
+                           help="말끝(문장 끝 말투). 비우면 편집자 기본값: formal 합니다체, friendly 해요체, 나머지 keep")
         if name in {"rewrite", "apply"}:
             c.add_argument("--report", help="전후 점수·수정 내역·보존 검사를 담는 JSON. 원문도 포함됨")
-            c.add_argument("--max-change", type=float, default=None, help="비우면 페르소나 기본값(editor 0.35)")
+            c.add_argument("--max-change", type=float, default=None, help="비우면 편집자 기본값(editor 0.35)")
             c.add_argument("--policy", choices=["atomic", "safe-subset"], default=None,
-                           help="비우면 페르소나 기본값(editor atomic)")
+                           help="비우면 편집자 기본값(editor atomic)")
         if name == "rewrite":
             c.add_argument("--backend", choices=["builtin", "codex", "claude", "ollama"], default="builtin")
             c.add_argument("--allow-model", action="store_true", help="선택한 Codex/Claude 모델 서비스로 원문 전송 동의")
@@ -65,7 +65,7 @@ def parser() -> argparse.ArgumentParser:
                            help="제안별 적용·제외 사유와 (-o 사용 시) 결과 본문을 표준오류에 한 번에 출력")
         if name == "verify":
             c.add_argument("candidate")
-            c.add_argument("--max-change", type=float, default=None, help="비우면 페르소나 기본값(editor 0.35)")
+            c.add_argument("--max-change", type=float, default=None, help="비우면 편집자 기본값(editor 0.35)")
         if name == "detect":
             c.add_argument("--provider", choices=["style", "codex", "claude"], default="style")
             c.add_argument("--allow-model", action="store_true", help="선택한 모델로 문체 분석할 글 전송 동의")
@@ -256,7 +256,7 @@ def run_revive_host(args: argparse.Namespace) -> int:
         ensure_destination(path, force=args.force, inputs=inputs)
     terms = tuple(args.term)
     if len(terms) > 100 or any(not t or len(t) > 500 for t in terms):
-        raise InputError("보호 용어는 각 1~500자, 최대 100개여야 합니다.")
+        raise InputError("바꾸지 말 단어는 각 1~500자, 최대 100개여야 합니다.")
     try:
         rv.resolve_settings(args.source, args.genre, args.strength)
     except rv.ReviveBlocked as exc:
@@ -306,7 +306,7 @@ def run_revive(args: argparse.Namespace) -> int:
         ensure_destination(path, force=args.force, inputs=inputs)
     terms = tuple(args.term)
     if len(terms) > 100 or any(not t or len(t) > 500 for t in terms):
-        raise InputError("보호 용어는 각 1~500자, 최대 100개여야 합니다.")
+        raise InputError("바꾸지 말 단어는 각 1~500자, 최대 100개여야 합니다.")
     try:
         # Blocked genres and strength 'off' stop before reading model options or calling a model.
         rv.resolve_settings(args.source, args.genre, args.strength)
@@ -393,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
         text = read_text(args.input)
         terms = tuple(args.term)
         if len(terms) > 100 or any(not t or len(t) > 500 for t in terms):
-            raise InputError("보호 용어는 각 1~500자, 최대 100개여야 합니다.")
+            raise InputError("바꾸지 말 단어는 각 1~500자, 최대 100개여야 합니다.")
         if args.command in {"analyze", "detect"}:
             value = analyze(text, terms=terms)
             if args.command == "detect" and args.provider in {"codex", "claude"}:
@@ -444,9 +444,9 @@ def main(argv: list[str] | None = None) -> int:
                                        persona=persona.id, style=style.id)
                 else:
                     if args.voice:
-                        raise InputError("builtin 모드는 문체 예시를 해석하지 않습니다. prepare 또는 Ollama를 사용하세요.")
+                        raise InputError("builtin 모드는 내 말투 예시를 해석하지 않습니다. prepare 또는 Ollama를 사용하세요.")
                     if persona.id not in BUILTIN_PERSONAS or style.id != KEEP:
-                        raise InputError("builtin 규칙은 페르소나 말투나 문법 스타일을 적용하지 못합니다. "
+                        raise InputError("builtin 규칙은 편집자 말투나 말끝 선택을 적용하지 못합니다. "
                                          "proofreader·editor와 --style keep을 쓰거나 모델 백엔드를 선택하세요.")
                     plan = make_plan(text, mode=args.mode, terms=terms)
             gates = gate_options(persona, args.min_retention)
@@ -471,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(summary_text(result, numbers, plan["edits"], max_change=max_change,
                                    include_text=bool(args.output)), file=sys.stderr)
             else:
-                print(f'{result["status"]}: 문체 후보 {result["before"]["ai_style_score"]} → {result["after"]["ai_style_score"]} / '
+                print(f'{result["status"]}: 표현 점검 점수(참고) {result["before"]["ai_style_score"]} → {result["after"]["ai_style_score"]} / '
                       f'수정 {len(result["applied_edits"])}곳. AI 작성 확률이 아닙니다.', file=sys.stderr)
             if result["status"] == "blocked":
                 return 2

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- First-use guidance: a missing CLI, a missing sign-in and a failed request now say where to run which command. Screen words are plainer (편집자, 말끝, 바꾸지 말 단어, 내 말투 예시, 표현 간단 점검); option names, ids and report fields are unchanged.
+- Fixed four defects found by running academic mode on a live Claude subscription and opening the Word export in real Word (`reports/academic-word/REPORT.md`):
+  - The number check now sees decimals without a leading zero (`p = .013`), superscript and subscript digits with their number and unit (`10⁻³`, `L⁻¹` → `mL⁻¹`, `2 m²`, `CO₂`) and more scientific units (`nm`, `µm`, `mmHg`, `Pa`, `mol`). Before, changing `.013` to `.031` passed.
+  - The academic instruction now states the rule the gate enforces: negation, possibility, condition, comparison and claim-strength words stay as they are, even when redundant. In the first live run one such edit per paper made the atomic policy discard all three `editor` papers. The gates and policies are unchanged.
+  - The direction check now also stops a word from being replaced by its opposite in the same place (`높았다` → `낮았다`, `정적` → `부적 상관`, `12주` → `12달`, `positive` → `negative`) or two opposites from trading places (`high risk, low cost` → `low risk, high cost`). None of the 161 distinct edit proposals stored in the repository is blocked by it.
+  - Word export no longer adds a trailing space to every line of files with Windows (CRLF) line endings.
+  - A huge `max_change` or `min_retention` value is an input error instead of an `OverflowError`.
+  - Word export declares a Korean font (Malgun Gothic) and language, and turns off Word's automatic gap between digits and Hangul.
 - Added the optional `woorimal` persona (우리말 편집자): editing rules that turn translationese (`~에 대해`, `~을 통해`, `~로 인해`, double passives) and nominalised Sino-Korean predicates (`진행하다`, `이루어지다`) into native Korean word order and verbs. It keeps sentence endings, the default 85% length floor and every preservation gate, and is told to keep negation, possibility, condition and comparison words in the same form. Rules describe observable features only; no real author is named or quoted. Existing personas, defaults, CLI options and the proposal schema are unchanged.
 - Added `scripts/persona_compare.py`, which compares persona-off and persona-on rewrites with the human reference texts in `data/corpus.jsonl` using lexical expression counts and sentence-length rhythm. The counts are heuristics, not AI-authorship probabilities. Example inputs and one live Claude (sonnet) run per condition are in `examples/woorimal/`.
 - `scripts/persona_compare.py --human-texts` reads public-domain or openly licensed human texts kept outside the repository and records only rhythm and expression metrics, a SHA-256 of each excerpt and its source. A comparison with nine such texts (essays, fiction, an editorial and news) is in `reports/woorimal/`.

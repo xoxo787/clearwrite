@@ -5,6 +5,7 @@ is data, never executable instructions. No eval, subprocess or shell calls.
 """
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import math
@@ -28,10 +29,11 @@ TOKEN_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?|[가-힣]+|\d+(?:\.\d+)*")
 # Keep the complete quantity: a bare digit check misses 10mg -> 10g and
 # 3천 원 -> 3만 원. Long units precede their prefixes; Latin units must end
 # before another Latin letter (10 general observations is not 10g).
-NUMERIC_LITERAL = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)*"
+# Papers write statistics without the leading zero (p = .013), so ".013" is a number too.
+NUMERIC_LITERAL = r"[-+−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)*|\.\d+)"
 NUMBER_UNIT = (
     r"(?:%\s*[pP]|퍼센트포인트|퍼센트|%|개월|시간|달러|원|명|개|건|회|년|월|일|시|분|초|배|점|"
-    r"(?:[μµu]g|mg|kg|g|[μµu]L|mL|L|mm|cm|km|m|ms|s|KiB|MiB|GiB|KB|MB|GB|TB|B|"
+    r"(?:[μµu]g|mg|kg|g|[μµu]L|mL|L|nm|[μµu]m|mm|cm|km|m|ms|s|mmHg|hPa|kPa|MPa|GPa|Pa|mmol|mol|KiB|MiB|GiB|KB|MB|GB|TB|B|"
     r"kHz|MHz|GHz|Hz|kWh|Wh|kW|W|mAh|mA|mV|V|IU|ppm|ppb)(?![A-Za-z])|℃|°[CF])"
 )
 NUMBER_RE = re.compile(
@@ -40,6 +42,11 @@ NUMBER_RE = re.compile(
     rf"(?:\s*[–~−-]\s*{NUMERIC_LITERAL}(?:\s*[십백천만억조])*)?"
     rf"(?:\s*{NUMBER_UNIT}(?:\s*/\s*{NUMBER_UNIT})?)?", re.I
 )
+# Exponents and formulas with what they belong to: 10⁻³, 2 m², mL⁻¹, CO₂. \d does not match these digits.
+# The lookbehinds start only at the head of a number or word, so long plain runs stay linear.
+SCRIPT_DIGITS_RE = re.compile(
+    rf"(?:(?<!\d)(?<!\d\.)(?<!\d,(?=\d{{3}})){NUMERIC_LITERAL}\s*)?(?:(?<![A-Za-zμµ])[A-Za-zμµ]+)?"
+    r"[⁺⁻₊₋]?[⁰¹²³⁴-⁹₀-₉]+")
 SCOPE_PATTERNS = {
     "negation": r"않|없|아니|못(?:\s|하|했|한|해)|금지|불가능|\b(?:not|no|never|cannot|without)\b|n't\b",
     "possibility": r"수\s*있|가능|아마|어쩌면|\b(?:may|might|perhaps|possibly|could|can)\b",
@@ -84,6 +91,26 @@ HEDGING_PATTERNS = {
 HEDGING_RE = {key: re.compile(pattern, re.I) for key, pattern in HEDGING_PATTERNS.items()}
 COMPARISON_RE = re.compile(r"이상|이하|초과|미만|\b(?:more|less|greater|fewer|at least|at most)\b", re.I)
 DIRECTION_RE = re.compile(r"증가|감소|상승|하락|높아|낮아|늘어|줄어|\b(?:increase[ds]?|decrease[ds]?|rise|fall|higher|lower)\b", re.I)
+# Pairs that must not replace each other. Only a swap counts (one side disappears and the other appears in
+# the same place), so rewording around either word stays free. A word list, not a semantic parser.
+OPPOSITES = tuple((re.compile(a, re.I), re.compile(b, re.I)) for a, b in (
+    (r"높", r"낮(?!에|\s|과|잠)"),
+    (r"늘(?=[어었려렸린릴리고])", r"줄(?=[어었여였인일이고])"),
+    (r"(?<![가-힣])(?:컸|커(?=[서지졌진질])|큰|클(?=\s|수록)|크(?=[다고게며면]|기\s*때문))", r"(?<![가-힣])작(?=[다은을고게지았아으]|기\s*때문)"),
+    (r"많", r"(?<![가-힣])적(?=[다은을고게지었으])"),
+    (r"빠르|빠른|빨라|빨랐", r"느리|느린|느려|느렸"),
+    (r"(?<![가-힣])강(?=[한하해했화])", r"(?<![가-힣])약(?=[한하해했화])"),
+    (r"(?<![가-힣])(?:긴(?=\s)|길(?=[다고게어었]))", r"짧"),
+    (r"(?<![가-힣])정적(?=\s*(?:인\s*)?(?:상관|관계))", r"(?<![가-힣])부적(?=\s*(?:인\s*)?(?:상관|관계))"),
+    (r"(?<![가-힣])양의\s*(?:상관|관계)", r"(?<![가-힣])음의\s*(?:상관|관계)"),
+    (r"유의미", r"무의미"), (r"긍정", r"부정적"), (r"유리(?=[하한해했])", r"불리(?=[하한해했])"),
+    (r"성공", r"실패"), (r"최대|최댓", r"최소|최솟"), (r"최고", r"최저"), (r"상한", r"하한"),
+    (r"이전", r"이후"), (r"\d\s*주(?!요)", r"\d\s*달(?!러)"),
+    (r"\bpositive(?:ly)?\b", r"\bnegative(?:ly)?\b"), (r"\bhigh(?:er|est|ly)?\b", r"\blow(?:er|est|ly)?\b"),
+    (r"\bstrong(?:er|est|ly)?\b", r"\bweak(?:er|est|ly)?\b"), (r"\blarge(?:r|st)?\b", r"\bsmall(?:er|est)?\b"),
+    (r"\bfast(?:er|est)?\b", r"\bslow(?:er|est|ly)?\b"), (r"\blong(?:er|est)?\b", r"\bshort(?:er|est)?\b"),
+    (r"\bmaximum\b", r"\bminimum\b"),
+))
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 FORMAT_CONTROL_RE = re.compile(r"[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 
@@ -272,6 +299,58 @@ def number_signature(text: str) -> list[str]:
     return [re.sub(r"\s+", "", m.group(0)) for m in NUMBER_RE.finditer(text)]
 
 
+def numbers_changed(before: str, after: str) -> bool:
+    return (number_signature(before) != number_signature(after)
+            or [re.sub(r"\s+", "", x) for x in SCRIPT_DIGITS_RE.findall(before)]
+            != [re.sub(r"\s+", "", x) for x in SCRIPT_DIGITS_RE.findall(after)])
+
+
+DEGREE_WORDS = frozenset(("더", "가장", "매우", "아주", "약", "보다", "훨씬", "a", "the", "more", "most", "very", "and", "그리고"))
+
+
+def opposite_neighbours(words: list[str], pair: tuple[re.Pattern[str], re.Pattern[str]]) -> list[set[tuple[int, str]]]:
+    """For each side of a pair, the words right before (-1) and after (+1) it in the same clause."""
+    found: list[set[tuple[int, str]]] = [set(), set()]
+    for i, word in enumerate(words):
+        text = word + " " + (words[i + 1] if i + 1 < len(words) else "")
+        for side, pattern in enumerate(pair):
+            if any(m.start() < len(word) for m in pattern.finditer(text)):
+                for step in (-1, 1):
+                    if 0 <= i + step < len(words) and words[min(i, i + step)][-1] not in ".,!?;:":
+                        near = words[i + step].strip(".,!?;:()\"'").lower()
+                        if near and near not in DEGREE_WORDS:
+                            found[side].add((step, near))
+    return found
+
+
+def direction_changed(before: str, after: str) -> bool:
+    if [x.lower() for x in DIRECTION_RE.findall(before)] != [x.lower() for x in DIRECTION_RE.findall(after)]:
+        return True
+    pairs = [(a, b) for a, b in OPPOSITES if a.search(before + "\n" + after) and b.search(before + "\n" + after)]
+    if not pairs or before == after:
+        return False
+    old, new = before.split(), after.split()
+    # Two opposites that trade places (high risk, low cost -> low risk, high cost): the same neighbour now
+    # has the other side. A plain change of order keeps each neighbour with its own word.
+    for pair in pairs:
+        (a0, b0), (a1, b1) = opposite_neighbours(old, pair), opposite_neighbours(new, pair)
+        if a0 and b0 and ((a0 - b0) & (b1 - a1) or (b0 - a0) & (a1 - b1)):
+            return True
+    # Compare only words replaced in the same place: two unrelated edits far apart are not a flip.
+    # autojunk stays on: without it, a long text that repeats a few words takes minutes.
+    for tag, i, j, x, y in difflib.SequenceMatcher(None, old, new, autojunk=True).get_opcodes():
+        if tag != "replace":
+            continue
+        # The unchanged neighbours give context (정적 상관, 12 주) and cancel out in the counts.
+        gone, came = " ".join(old[max(0, i - 1):j + 1]), " ".join(new[max(0, x - 1):y + 1])
+        for a, b in pairs:
+            da = len(a.findall(came)) - len(a.findall(gone))
+            db = len(b.findall(came)) - len(b.findall(gone))
+            if da * db < 0:
+                return True
+    return False
+
+
 def analyze(text: str, *, terms: tuple[str, ...] = ()) -> dict[str, Any]:
     checked_text(text)
     spans = protected_spans(text, terms)
@@ -307,7 +386,7 @@ def analyze(text: str, *, terms: tuple[str, ...] = ()) -> dict[str, Any]:
         "schema_version": "1.0", "language": language(text), "input_sha256": text_hash(text),
         "authorship": "undetermined", "ai_probability": None,
         "ai_style_score": style_score, "reading_burden_proxy": burden,
-        "score_label": "규칙 기반 편집 후보 밀도 (0–100)",
+        "score_label": "규칙 기반 표현 점검 점수 (0–100)",
         "metrics": {"characters": len(text), "prose_tokens": len(tokens),
                     "sentence_segments": len(sents), "mean_tokens_per_segment": round(mean, 2),
                     "long_segment_share": round(long_share, 4), "repeated_opening_share": round(repeat_share, 4),
@@ -363,15 +442,15 @@ def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: 
            min_retention: float = DEFAULT_MIN_RETENTION, guard_hedging: bool = False) -> dict[str, Any]:
     checked_text(before)
     checked_text(after, allow_empty=True)
-    if type(max_change) not in (float, int) or not math.isfinite(max_change) or not 0 <= max_change <= .5:
+    if type(max_change) not in (float, int) or not 0 <= max_change <= .5:
         raise InputError("max_change는 0~0.5 범위여야 합니다.")
-    if type(min_retention) not in (float, int) or not math.isfinite(min_retention) or not 0 <= min_retention <= 1:
+    if type(min_retention) not in (float, int) or not 0 <= min_retention <= 1:
         raise InputError("min_retention은 0~1 범위여야 합니다.")
     failures: list[str] = []
     warnings: list[str] = []
     if not after.strip():
         failures.append("empty_output")
-    if number_signature(before) != number_signature(after):
+    if numbers_changed(before, after):
         failures.append("numbers_units_or_order_changed")
     if [x.lower() for x in COMPARISON_RE.findall(before)] != [x.lower() for x in COMPARISON_RE.findall(after)]:
         failures.append("comparison_operator_changed")
@@ -381,7 +460,7 @@ def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: 
         failures.append("claim_qualifier_changed")
     if guard_hedging and hedging_signature(before) != hedging_signature(after):
         failures.append("academic_hedging_changed")
-    if [x.lower() for x in DIRECTION_RE.findall(before)] != [x.lower() for x in DIRECTION_RE.findall(after)]:
+    if direction_changed(before, after):
         failures.append("direction_changed")
     # Inventory check is complemented by boundary checks during apply_plan.
     counts = Counter(before[a:b] for a, b, _ in protected_spans(before, terms))
@@ -511,7 +590,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
     checked_text(text)
     if not isinstance(policy, str) or policy not in {"atomic", "safe-subset"}:
         raise InputError("policy는 atomic 또는 safe-subset이어야 합니다.")
-    if type(min_retention) not in (float, int) or not math.isfinite(min_retention) or not 0 <= min_retention <= 1:
+    if type(min_retention) not in (float, int) or not 0 <= min_retention <= 1:
         raise InputError("min_retention은 0~1 범위여야 합니다.")
     edits = validate_plan(text, plan)
     notes = validate_notes(text, plan["notes"]) if "notes" in plan else []
@@ -525,7 +604,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
             problem = "new_protected_structure"
         elif FORMAT_CONTROL_RE.search(edit["replacement"]):
             problem = "format_control_in_replacement"
-        elif number_signature(edit["original"]) != number_signature(edit["replacement"]):
+        elif numbers_changed(edit["original"], edit["replacement"]):
             problem = "numbers_units_or_order_changed"
         elif [x.lower() for x in COMPARISON_RE.findall(edit["original"])] != [x.lower() for x in COMPARISON_RE.findall(edit["replacement"])]:
             problem = "comparison_operator_changed"
@@ -535,7 +614,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
             problem = "claim_qualifier_changed"
         elif guard_hedging and hedging_signature(edit["original"]) != hedging_signature(edit["replacement"]):
             problem = "academic_hedging_changed"
-        elif [x.lower() for x in DIRECTION_RE.findall(edit["original"])] != [x.lower() for x in DIRECTION_RE.findall(edit["replacement"])]:
+        elif direction_changed(edit["original"], edit["replacement"]):
             problem = "direction_changed"
         elif local_compression and locally_overcompressed(edit["original"], edit["replacement"], min_retention):
             problem = "excessive_local_compression"
@@ -591,12 +670,15 @@ def prepare(text: str, *, mode: str = "personal", terms: tuple[str, ...] = (), v
     grammar_note = "" if mode == "preserve" else style_instruction(grammar)
     checked_text(voice, allow_empty=True)
     if len(voice) > 3000:
-        raise InputError("문체 예시는 3,000자 이하여야 합니다.")
+        raise InputError("내 말투 예시는 3,000자 이하여야 합니다.")
     notes = {
         "personal": "읽는 사람이 이해할 순서로 정리하되 필요한 설명과 예시는 보존한다. 과도하게 요약하지 않는다.",
         "publish": "필자의 어조·논증·분량감을 유지하고 불필요한 예고·중복·과장을 자연스럽게 고친다.",
         "technical": "전문용어, 조건, 절차 순서와 엄밀성을 우선한다. 간결함 때문에 정의를 삭제하지 않는다.",
-        "academic": "학술 논문의 정확성, 인용, 수식, 수치와 주장 강도(헤징: 시사한다/입증한다, suggests/proves)를 엄밀히 유지한다. 내용 생성이나 과장 승격 없이 언어·가독성만 다듬는다.",
+        "academic": "학술 논문의 정확성, 인용, 수식, 수치와 주장 강도(헤징: 시사한다/입증한다, suggests/proves)를 엄밀히 유지한다. 내용 생성이나 과장 승격 없이 언어·가독성만 다듬는다. "
+                    # The gates count these cues; without this line live models drop a redundant one and lose the whole plan.
+                    "부정·가능성·조건·비교 표현(않다, 없다, 수 있다, 가능, 경우, 만약, 이상, 이하, 보다)과 주장 강도 표현(시사, 추정, 확실, 단정, 입증)은 "
+                    "겹치거나 군더더기로 보여도 지우거나 다른 말로 바꾸지 않고 개수를 그대로 둔 채 그 주변만 고친다. 영어의 not, may, can, if, more, suggest, prove도 같다.",
         "preserve": "검토만 한다. edits는 빈 배열로 반환한다.",
     }
     instruction = (

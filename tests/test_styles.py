@@ -110,7 +110,7 @@ class EntryPointTests(unittest.TestCase):
         self.assertEqual(json.loads(out.read_text(encoding='utf-8'))['style']['id'], 'haeyo')
 
     def test_page_offers_every_style_with_persona_default_selected(self):
-        self.assertIn('<option value="" selected>페르소나 기본값</option>', PAGE)
+        self.assertIn('<option value="" selected>편집자 기본값</option>', PAGE)
         for style in STYLES:
             self.assertIn(f'value="{style}"', PAGE)
         self.assertIn('data-style="hamnida"', PAGE)

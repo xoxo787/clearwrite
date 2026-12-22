@@ -20,10 +20,10 @@
     claim_qualifier_changed:'주장 범위·근사·예외·인과 표현 변경',
     academic_hedging_changed:'학술 주장 강도(헤징) 변경',
     atomic_plan_rejected:'전체 제안 적용 취소',
-    direction_changed:'증감 방향 변경',
+    direction_changed:'방향·반대말 변경',
     comparison_operator_changed:'비교 표현 변경',
     rhetoric_erased:'대조·대구 구조 과도한 삭제',
-    glossary_term_changed:'보호 용어 변경',
+    glossary_term_changed:'바꾸지 말 단어 변경',
     empty_output:'빈 결과',
   };
   // Revive (살리기): additions are marked, never final until picked; the engine re-assembles locally.
@@ -40,6 +40,7 @@
   const reviveCurrent = () => state.feature==='revive' && state.revive && state.revive.generation===state.generation &&
     state.revive.report.source_text===$('input').value;
   const count = text => Array.from(text).length;
+  const ruleScoreNote = '정해진 규칙으로 센 참고값이며, 높을수록 손볼 표현이 많습니다. AI 판정이 아닙니다(위의 AI 문체 점수와 다릅니다).';
   const parseTerms = () => $('terms').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   const current = () => state.result && state.generatedAt === state.generation && state.result.source_text === $('input').value;
   const currentStyle = () => state.style && state.style.source_text === $('input').value &&
@@ -55,6 +56,11 @@
     if (!response.ok) throw Error(result.error || '요청을 완료하지 못했습니다.');
     return result;
   }
+  const loggedOut = () => state.backends.some(item => item.id === $('backend').value && item.login === 'logged_out');
+  const startHint = () => $('mode').value==='preserve' ? '원문 보존은 모델을 부르지 않습니다. 바로 실행할 수 있습니다.' :
+    loggedOut() ? '로그인이 아직 안 돼 있습니다. 위 안내의 명령으로 로그인한 뒤 [연결 점검]을 누르세요.' :
+    ready() ? '모델을 선택하고 전송 동의 후 윤문하세요.' :
+    '모델 연결이 아직 안 됐습니다. [연결 점검]의 안내대로 설치·로그인하세요. 그 전에는 [예시 체험]을 볼 수 있습니다.';
   function actions() {
     const revive=state.feature==='revive';
     $('rewrite').disabled=state.busy || state.stopped || (revive?(!ready() || reviveBlocked()):($('mode').value!=='preserve' && !ready()));
@@ -102,13 +108,13 @@
   function personaSummary() {
     const option=$('persona').selectedOptions[0];
     const summary=$('persona-summary'); summary.replaceChildren();
-    if ($('mode').value==='preserve') { summary.textContent='원문 보존 기준에서는 페르소나를 적용하지 않습니다.'; return; }
+    if ($('mode').value==='preserve') { summary.textContent='원문 보존 기준에서는 편집자 선택을 적용하지 않습니다.'; return; }
     const name=document.createElement('strong'); name.textContent=option.textContent;
     const styleId=$('style').value||option.dataset.style;
     const style=Array.from($('style').options).find(item=>item.value===styleId);
-    const grammar=styleId==='keep'?'원문 종결어미 유지':style.textContent.split(' · ')[0]+'로 통일';
+    const grammar=styleId==='keep'?'원문 말끝 유지':style.textContent.split(' · ')[0]+'로 통일';
     const academicNote=$('mode').value==='academic'?' 학술 논문 기준에서는 LaTeX 수식·인용과 주장 강도(헤징) 보존 검사가 함께 작동합니다.':'';
-    summary.append(name,document.createTextNode(` — ${option.dataset.summary} 문법 스타일: ${grammar}${$('style').value?'':' (페르소나 기본값)'}. 숫자·부정·인용 보존 검사는 모든 페르소나에 똑같이 적용됩니다.${academicNote}`));
+    summary.append(name,document.createTextNode(` — ${option.dataset.summary} 말끝: ${grammar}${$('style').value?'':' (편집자 기본값)'}. 숫자·부정·인용 보존 검사는 모든 편집자에게 똑같이 적용됩니다.${academicNote}`));
   }
   function showOriginal(editing) {
     state.editing=editing;
@@ -341,7 +347,7 @@
       `기계적 보존 검사 통과${dropped?` · 제안 ${dropped}곳은 검사에 걸려 제외`:''}${fitText} · 원문 대비 분량 ${(verification.visible_length_ratio*100).toFixed(1)}% (공백 제외) · 의미와 사실은 마지막으로 대조하세요.`:
       `적용 차단 · ${verification.failures.map(code=>errors[code]||code).join(' · ')} · 원문을 유지했습니다.`;
     $('details').textContent=JSON.stringify(result,null,2);
-    $('analysis-summary').textContent=`로컬 규칙 후보 점수 ${result.before.ai_style_score} → ${result.after.ai_style_score} / 100. 모델 문체 점수와 별개의 편집 후보 지표입니다.`;
+    $('analysis-summary').textContent=`표현 점검 점수 ${result.before.ai_style_score} → ${result.after.ai_style_score} / 100 (고치기 전 → 후). ${ruleScoreNote}`;
   }
   function resetStyle() {
     state.style=null;
@@ -395,7 +401,7 @@
     else if (state.feature==='polish' && current()) { paintPolish(true); message('원문이 돌아와 이전 다듬기 결과를 다시 쓸 수 있습니다. 고른 수정도 그대로입니다.','success'); }
     else if (state.feature==='polish' && state.result) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 이전 결과를 복사하려면 원문을 되돌리거나 다시 윤문하세요.'); }
     else if (state.feature==='revive' && state.revive) { $('result').classList.add('stale'); message('원문이 바뀌었습니다. 다시 살리거나 원문을 되돌리세요.'); }
-    else message($('input').value.trim()?(state.feature==='revive'?'글 종류를 고르고 전송 동의 후 살리세요.':'모델을 선택하고 전송 동의 후 윤문하세요.'):'글을 붙여 넣거나 예시를 열어 시작하세요.');
+    else message($('input').value.trim()?(state.feature==='revive'?'글 종류를 고르고 전송 동의 후 살리세요.':startHint()):'글을 붙여 넣거나 예시를 열어 시작하세요.');
     // Keep the text box open while typing, even when the result came back.
     $('edit-toggle').hidden=!(state.feature==='polish' && current()); showOriginal(true); actions();
     if (state.job) api(`/api/jobs/${state.job}/cancel`,{}).catch(()=>{});
@@ -430,7 +436,7 @@
       return;
     }
     message(state.feature==='revive'?'살리기: 글 종류와 원문 종류를 고르고 모델 전송에 동의한 뒤 [살리기]를 누르세요. [예시 체험]은 저장된 결과를 보여 주며 모델 요청이 없습니다.':
-      ($('input').value.trim()?'모델을 선택하고 전송 동의 후 윤문하세요.':'글을 붙여 넣거나 예시를 열어 시작하세요.'));
+      ($('input').value.trim()?startHint():'글을 붙여 넣거나 예시를 열어 시작하세요.'));
   }
   function reviveSummary() {
     const option=genreOption(), summary=$('revive-summary'); summary.replaceChildren();
@@ -444,7 +450,7 @@
     summary.classList.remove('blocked');
     const effective=reviveStrength(), strong=effective==='strong', changed=effective!==option.dataset.strength;
     name.textContent=option.textContent.split(' · ')[0]+' · '+strengthNames[effective]+(changed?` (기본 ${strengthNames[option.dataset.strength]}에서 바꿈)`:'');
-    const voice=$('revive-source').value==='ai'?`${$('revive-source').selectedOptions[0].textContent.split(' · ')[1]}로 다시 씁니다.`:'필자의 문체 특징(문체 예시가 있으면 함께)을 살려 다시 씁니다.';
+    const voice=$('revive-source').value==='ai'?`${$('revive-source').selectedOptions[0].textContent.split(' · ')[1]}로 다시 씁니다.`:'필자의 문체 특징(내 말투 예시가 있으면 함께)을 살려 다시 씁니다.';
     const defaults=option.textContent.includes('기본 선택')?'덧붙임은 넣은 상태로 시작하고, 하나씩 뺄 수 있습니다.':'덧붙임은 모두 뺀 상태로 시작하고, 원하는 것만 골라 넣습니다.';
     summary.append(name,document.createTextNode(` — ${voice} ${strong?'문장을 다시 짜고 장면·속말·논평을 덧붙일 수 있습니다.':'문단 순서는 두고 문장을 다듬으며, 덧붙임은 적게 냅니다.'}${changed&&!strong?' 덧붙임 한도와 분량 상한도 약하게 기준으로 줄어듭니다.':''} 원문에 없는 내용은 모두 표시하고, 고른 것만 결과에 들어갑니다. ${defaults} 숫자·결말·주장은 원문과 대조합니다.`));
   }
@@ -639,7 +645,7 @@
   $('model-consent').onchange=() => $('permission').classList.remove('attention');
   function connection() {
     const item=state.backends.find(item=>item.id===$('backend').value);
-    $('connection').textContent=item?`${item.name}${item.version?' · '+item.version:''} · ${item.message}`:'연결할 CLI가 없습니다.';
+    $('connection').textContent=item?`${item.name}${item.version?' · '+item.version:''} · ${item.action?item.message.split('. ')[0]+'. 방법은 [연결 점검]에서 확인하세요.':item.message}`:'연결할 CLI가 없습니다.';
     modelMenu(item);
     actions();
   }
@@ -735,9 +741,9 @@
     try {
       const result=await api('/api/process',{action:'analyze',text:$('input').value,terms:parseTerms()});
       if (generation!==state.generation) return;
-      $('analysis-summary').textContent=`편집 후보 ${result.findings.length}곳 · 로컬 규칙 후보 점수 ${result.ai_style_score}/100 (모델 문체 점수와 별개)`;
+      $('analysis-summary').textContent=`손볼 만한 표현 ${result.findings.length}곳 · 표현 점검 점수 ${result.ai_style_score}/100. ${ruleScoreNote}`;
       $('details').textContent=JSON.stringify(result,null,2); $('analysis-summary').parentElement.open=true;
-      message('문체 분석을 마쳤습니다. 모델 요청은 보내지 않았습니다.','success');
+      message(`간단 점검 완료 · 손볼 만한 표현 ${result.findings.length}곳. 아래 [문체 분석과 보존 검사 자세히 보기]에서 확인하세요. 모델 요청은 보내지 않았습니다.`,'success');
     } catch(error) { message(error.message,'error'); }
     finally { busy(false); }
   };
@@ -903,7 +909,13 @@
       const report=$('connection-report'); report.replaceChildren(...result.backends.map(connectionRow));
       const note=document.createElement('p'); note.className='connection-note';
       note.textContent='설치된 CLI에 버전, 로그인 상태, 고를 수 있는 모델 목록만 물었습니다. 글은 보내지 않았고, 모델 사용량도 쓰지 않았으며, ClearWrite는 로그인 정보를 읽지 않습니다.';
-      report.append(note); report.hidden=false; state.checked=true; $('check-connection').classList.remove('attention');
+      report.append(note);
+      if (!result.backends.some(item=>item.ready && item.login==='logged_in')) {
+        const first=document.createElement('p'); first.className='connection-first';
+        first.textContent='Codex와 Claude Code 중 하나만 준비하면 됩니다. 준비 전에는 [예시 체험]으로 화면을 먼저 살펴보세요.';
+        report.prepend(first);
+      }
+      report.hidden=false; state.checked=true; $('check-connection').classList.remove('attention');
       const usable=result.backends.filter(item=>item.ready && item.login==='logged_in').length;
       if (auto) { report.hidden=usable>0; if (usable) return; }
       message(usable?`연결 점검 완료 · 바로 쓸 수 있는 모델 ${usable}개`:'연결 점검 완료 · 아래 안내대로 설치하거나 로그인한 뒤 다시 점검하세요.', usable?'success':'error');
