@@ -154,7 +154,7 @@ SETUP = {
 }
 
 
-TERMINAL = 'PowerShell(macOS는 터미널)'
+TERMINAL = 'PowerShell(macOS·Linux는 터미널)'
 
 
 def _not_ready(backend: str) -> ProviderError:
@@ -473,8 +473,8 @@ def _run(info: CLIInfo, prompt: str, directory: Path, model: str | None,
         if oversized.is_set():
             raise ProviderError('모델 CLI 응답이 허용 크기를 넘었습니다.')
         if process.returncode:
-            raise ProviderError(f'모델 요청에 실패했습니다. 로그인이 안 돼 있을 수 있습니다. {TERMINAL}에서 '
-                                f'`{SETUP[info.backend]["login"]}`을 실행한 뒤 다시 시도하세요. 그래도 안 되면 사용량 한도와 모델 이름을 확인하세요.')
+            raise ProviderError(f'모델 요청에 실패했습니다. 로그인, 사용량 한도, 모델 이름 중 하나가 원인일 수 있습니다. '
+                                f'로그인이 안 돼 있으면 {TERMINAL}에서 `{SETUP[info.backend]["login"]}`을 실행한 뒤 다시 시도하세요.')
         if pipe_error.is_set() or any(worker.is_alive() for worker in workers):
             raise ProviderError('모델 CLI 통신을 완료하지 못했습니다. 원문은 유지합니다.')
         raw = output.decode('utf-8-sig')

@@ -241,7 +241,7 @@ def export_html_proof(
 
 
 def _lines(text: str) -> list[str]:
-    """Split on any line ending; a kept carriage return shows up in Word as a trailing space."""
+    """Split on CRLF, CR or LF; a kept carriage return shows up in Word as a trailing space."""
     return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
 
 
@@ -326,13 +326,22 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
             if line:
                 _append_runs(paragraph, line)
 
+    def whole_breaks(text: str, end: int) -> str:
+        """A piece that ends between \\r and \\n leaves the line break to the next piece."""
+        return text[:-1] if text.endswith("\r") and source_text[end:end + 1] == "\n" else text
+
     cursor = 0
     for edit in edits:
         start, end = edit["start"], edit["end"]
         if type(start) is not int or type(end) is not int or start < cursor or source_text[start:end] != edit["original"]:
             raise InputError("DOCX 생성 중 편집 위치가 원문과 일치하지 않습니다.")
+        replacement = edit["replacement"]
         if start > cursor:
-            emit_plain(source_text[cursor:start])
+            before = source_text[cursor:start]
+            emit_plain(whole_breaks(before, start))
+            if whole_breaks(before, start) != before and not replacement.startswith("\n"):
+                # The accepted text keeps the \r before this edit as its own line break.
+                replacement = "\n" + replacement
         rule_label = str(edit.get("rule") or "edit")
         reason_text = str(edit.get("reason") or "")
         cid = add_comment(f"[{rule_label}] {reason_text}")
@@ -341,12 +350,12 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
             del_el = ET.SubElement(paragraph, _w("del"), {
                 _w("id"): str(alloc_id()), _w("author"): author_name, _w("date"): timestamp,
             })
-            _append_runs(del_el, str(edit["original"]), tag="delText")
-        if edit["replacement"]:
+            _append_runs(del_el, whole_breaks(edit["original"], end), tag="delText")
+        if replacement:
             ins_el = ET.SubElement(paragraph, _w("ins"), {
                 _w("id"): str(alloc_id()), _w("author"): author_name, _w("date"): timestamp,
             })
-            _append_runs(ins_el, str(edit["replacement"]), tag="t")
+            _append_runs(ins_el, whole_breaks(replacement, end), tag="t")
         ET.SubElement(paragraph, _w("commentRangeEnd"), {_w("id"): str(cid)})
         ref_run = ET.SubElement(paragraph, _w("r"))
         ET.SubElement(ref_run, _w("commentReference"), {_w("id"): str(cid)})

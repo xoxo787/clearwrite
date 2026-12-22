@@ -42,8 +42,11 @@ NUMBER_RE = re.compile(
     rf"(?:\s*[–~−-]\s*{NUMERIC_LITERAL}(?:\s*[십백천만억조])*)?"
     rf"(?:\s*{NUMBER_UNIT}(?:\s*/\s*{NUMBER_UNIT})?)?", re.I
 )
-# Exponents, isotopes and formulas: 10⁻³, min⁻¹, CO₂. \d does not match these digits.
-SCRIPT_DIGITS_RE = re.compile(r"[⁺⁻₊₋]?[⁰¹²³⁴-⁹₀-₉]+")
+# Exponents and formulas with what they belong to: 10⁻³, 2 m², mL⁻¹, CO₂. \d does not match these digits.
+# The lookbehinds start only at the head of a number or word, so long plain runs stay linear.
+SCRIPT_DIGITS_RE = re.compile(
+    rf"(?:(?<!\d)(?<!\d\.)(?<!\d,(?=\d{{3}})){NUMERIC_LITERAL}\s*)?(?:(?<![A-Za-zμµ])[A-Za-zμµ]+)?"
+    r"[⁺⁻₊₋]?[⁰¹²³⁴-⁹₀-₉]+")
 SCOPE_PATTERNS = {
     "negation": r"않|없|아니|못(?:\s|하|했|한|해)|금지|불가능|\b(?:not|no|never|cannot|without)\b|n't\b",
     "possibility": r"수\s*있|가능|아마|어쩌면|\b(?:may|might|perhaps|possibly|could|can)\b",
@@ -93,7 +96,7 @@ DIRECTION_RE = re.compile(r"증가|감소|상승|하락|높아|낮아|늘어|줄
 OPPOSITES = tuple((re.compile(a, re.I), re.compile(b, re.I)) for a, b in (
     (r"높", r"낮(?!에|\s|과|잠)"),
     (r"늘(?=[어었려렸린릴리고])", r"줄(?=[어었여였인일이고])"),
-    (r"(?<![가-힣])(?:컸|커(?=[서지졌진질])|큰|클(?=\s|수록)|크(?=[다고게며면기]))", r"(?<![가-힣])작(?=[다은을고게지았아으])"),
+    (r"(?<![가-힣])(?:컸|커(?=[서지졌진질])|큰|클(?=\s|수록)|크(?=[다고게며면]|기\s*때문))", r"(?<![가-힣])작(?=[다은을고게지았아으]|기\s*때문)"),
     (r"많", r"(?<![가-힣])적(?=[다은을고게지었으])"),
     (r"빠르|빠른|빨라|빨랐", r"느리|느린|느려|느렸"),
     (r"(?<![가-힣])강(?=[한하해했화])", r"(?<![가-힣])약(?=[한하해했화])"),
@@ -298,7 +301,26 @@ def number_signature(text: str) -> list[str]:
 
 def numbers_changed(before: str, after: str) -> bool:
     return (number_signature(before) != number_signature(after)
-            or SCRIPT_DIGITS_RE.findall(before) != SCRIPT_DIGITS_RE.findall(after))
+            or [re.sub(r"\s+", "", x) for x in SCRIPT_DIGITS_RE.findall(before)]
+            != [re.sub(r"\s+", "", x) for x in SCRIPT_DIGITS_RE.findall(after)])
+
+
+DEGREE_WORDS = frozenset(("더", "가장", "매우", "아주", "약", "보다", "훨씬", "a", "the", "more", "most", "very", "and", "그리고"))
+
+
+def opposite_neighbours(words: list[str], pair: tuple[re.Pattern[str], re.Pattern[str]]) -> list[set[tuple[int, str]]]:
+    """For each side of a pair, the words right before (-1) and after (+1) it in the same clause."""
+    found: list[set[tuple[int, str]]] = [set(), set()]
+    for i, word in enumerate(words):
+        text = word + " " + (words[i + 1] if i + 1 < len(words) else "")
+        for side, pattern in enumerate(pair):
+            if any(m.start() < len(word) for m in pattern.finditer(text)):
+                for step in (-1, 1):
+                    if 0 <= i + step < len(words) and words[min(i, i + step)][-1] not in ".,!?;:":
+                        near = words[i + step].strip(".,!?;:()\"'").lower()
+                        if near and near not in DEGREE_WORDS:
+                            found[side].add((step, near))
+    return found
 
 
 def direction_changed(before: str, after: str) -> bool:
@@ -308,8 +330,15 @@ def direction_changed(before: str, after: str) -> bool:
     if not pairs or before == after:
         return False
     old, new = before.split(), after.split()
+    # Two opposites that trade places (high risk, low cost -> low risk, high cost): the same neighbour now
+    # has the other side. A plain change of order keeps each neighbour with its own word.
+    for pair in pairs:
+        (a0, b0), (a1, b1) = opposite_neighbours(old, pair), opposite_neighbours(new, pair)
+        if a0 and b0 and ((a0 - b0) & (b1 - a1) or (b0 - a0) & (a1 - b1)):
+            return True
     # Compare only words replaced in the same place: two unrelated edits far apart are not a flip.
-    for tag, i, j, x, y in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+    # autojunk stays on: without it, a long text that repeats a few words takes minutes.
+    for tag, i, j, x, y in difflib.SequenceMatcher(None, old, new, autojunk=True).get_opcodes():
         if tag != "replace":
             continue
         # The unchanged neighbours give context (정적 상관, 12 주) and cancel out in the counts.
@@ -413,9 +442,9 @@ def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: 
            min_retention: float = DEFAULT_MIN_RETENTION, guard_hedging: bool = False) -> dict[str, Any]:
     checked_text(before)
     checked_text(after, allow_empty=True)
-    if type(max_change) not in (float, int) or not math.isfinite(max_change) or not 0 <= max_change <= .5:
+    if type(max_change) not in (float, int) or not 0 <= max_change <= .5:
         raise InputError("max_change는 0~0.5 범위여야 합니다.")
-    if type(min_retention) not in (float, int) or not math.isfinite(min_retention) or not 0 <= min_retention <= 1:
+    if type(min_retention) not in (float, int) or not 0 <= min_retention <= 1:
         raise InputError("min_retention은 0~1 범위여야 합니다.")
     failures: list[str] = []
     warnings: list[str] = []
@@ -561,7 +590,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
     checked_text(text)
     if not isinstance(policy, str) or policy not in {"atomic", "safe-subset"}:
         raise InputError("policy는 atomic 또는 safe-subset이어야 합니다.")
-    if type(min_retention) not in (float, int) or not math.isfinite(min_retention) or not 0 <= min_retention <= 1:
+    if type(min_retention) not in (float, int) or not 0 <= min_retention <= 1:
         raise InputError("min_retention은 0~1 범위여야 합니다.")
     edits = validate_plan(text, plan)
     notes = validate_notes(text, plan["notes"]) if "notes" in plan else []

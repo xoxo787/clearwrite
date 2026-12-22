@@ -57,7 +57,7 @@
     return result;
   }
   const loggedOut = () => state.backends.some(item => item.id === $('backend').value && item.login === 'logged_out');
-  const startHint = () => $('mode').value==='preserve' ? '모델을 선택하고 전송 동의 후 윤문하세요.' :
+  const startHint = () => $('mode').value==='preserve' ? '원문 보존은 모델을 부르지 않습니다. 바로 실행할 수 있습니다.' :
     loggedOut() ? '로그인이 아직 안 돼 있습니다. 위 안내의 명령으로 로그인한 뒤 [연결 점검]을 누르세요.' :
     ready() ? '모델을 선택하고 전송 동의 후 윤문하세요.' :
     '모델 연결이 아직 안 됐습니다. [연결 점검]의 안내대로 설치·로그인하세요. 그 전에는 [예시 체험]을 볼 수 있습니다.';

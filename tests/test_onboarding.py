@@ -25,17 +25,22 @@ class GuidanceTests(unittest.TestCase):
             return connection_check()['backends']
 
     def test_missing_cli_says_where_to_run_and_what_comes_next(self):
-        for row in self.rows(None):
+        rows = self.rows(None)
+        self.assertEqual([row['id'] for row in rows], ['codex', 'claude'])
+        for row in rows:
             with self.subTest(row['id']):
-                self.assertIn('PowerShell(macOS는 터미널)', row['message'])
+                self.assertIn('PowerShell(macOS·Linux는 터미널)', row['message'])
                 self.assertIn('codex login' if row['id'] == 'codex' else 'claude auth login', row['message'])
                 self.assertIn('앱 종료', row['message'])
 
     def test_signed_out_says_where_to_run_and_how_to_confirm(self):
         info = CLIInfo('codex', ('fixture',), '1.0')
-        row = self.rows(info, {'state': 'logged_out', 'method': 'none'})[0]
-        self.assertIn('PowerShell(macOS는 터미널)', row['message'])
-        self.assertIn('[연결 점검]', row['message'])
+        rows = self.rows(info, {'state': 'logged_out', 'method': 'none'})
+        self.assertEqual([(row['id'], row['command']) for row in rows],
+                         [('codex', 'codex login'), ('claude', 'claude auth login')])
+        for row in rows:
+            self.assertIn('PowerShell(macOS·Linux는 터미널)', row['message'])
+            self.assertIn('[연결 점검]', row['message'])
 
     def test_request_without_cli_names_the_next_step(self):
         for backend, login in (('codex', 'codex login'), ('claude', 'claude auth login')):
@@ -52,12 +57,15 @@ class GuidanceTests(unittest.TestCase):
     def test_failed_request_points_to_the_login_command(self):
         for backend, login in (('codex', 'codex login'), ('claude', 'claude auth login')):
             info = CLIInfo(backend, (sys.executable, '-c', 'import sys; sys.stdin.read(); sys.exit(1)', '--'), '1.0')
-            with self.subTest(backend), patch.object(model_cli, 'cli_info', return_value=info):
-                with self.assertRaises(ProviderError) as caught:
-                    model_plan(TEXT, backend=backend, allow_model=True)
-                message = str(caught.exception)
-                self.assertIn(login, message)
-                self.assertIn('사용량', message)
+            for call in (model_plan, model_style):
+                with self.subTest(backend, call=call.__name__), patch.object(model_cli, 'cli_info', return_value=info):
+                    with self.assertRaises(ProviderError) as caught:
+                        call(TEXT, backend=backend, allow_model=True)
+                    message = str(caught.exception)
+                    self.assertIn(login, message)
+                    # The exit code does not say which cause it was, so all are named before the command.
+                    for cause in ('로그인', '사용량', '모델 이름'):
+                        self.assertLess(message.index(cause), message.index(login))
 
 
 class ScreenWordTests(unittest.TestCase):
@@ -90,8 +98,10 @@ class ScreenWordTests(unittest.TestCase):
 
     def test_disabled_start_button_is_explained(self):
         script = (WEB / 'app.js').read_text(encoding='utf-8')
-        self.assertIn('모델 연결이 아직 안 됐습니다', script)
-        self.assertIn('로그인이 아직 안 돼 있습니다', script)
+        self.assertRegex(script, r"loggedOut\(\) \? '로그인이 아직 안 돼 있습니다")
+        self.assertRegex(script, r"ready\(\) \? '모델을 선택하고[^']*' :\s*'모델 연결이 아직 안 됐습니다")
+        # Preserve mode sends nothing, so it must not ask for a model or consent.
+        self.assertRegex(script, r"==='preserve' \? '원문 보존은 모델을 부르지 않습니다")
 
     def test_readme_source_run_covers_login_and_first_run(self):
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
