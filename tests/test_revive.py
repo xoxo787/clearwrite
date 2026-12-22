@@ -954,5 +954,195 @@ class EngineReviewFixTests(unittest.TestCase):
         self.assertTrue(any('한도' in w for w in report['warnings']))
 
 
+class PreReleaseReviewTests(unittest.TestCase):
+    """Findings from the pre-release review of revive (2026-12-22). Each case was reproduced first."""
+
+    def host(self, text, segments, items=(), check=None, genre='blog'):
+        return rv.host_report(text, source='ai', genre=genre, core={'items': list(items)},
+                              draft={'segments': segments, 'voice_features': []}, check=check)
+
+    def test_new_facts_in_the_unmarked_body_are_reported(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][2] = seg('버스는 약 7분 후에 온다고 떠 있었다. 버스는 2분 늦게 왔다. 요금은 1500원이었다.')
+        report, _ = run(fake=FakeModel(draft=draft))
+        self.assertEqual(report['core_check']['unmarked_new_facts'], [{'segment': 3, 'flags': ['new_number:1500원']}])
+        self.assertTrue(any('1500원' in w for w in report['warnings']))
+        clean, _ = run()
+        self.assertEqual(clean['core_check']['unmarked_new_facts'], [])
+
+    def test_recorded_runs_have_no_unmarked_fact_noise(self):
+        for path in sorted((ROOT / 'examples/revive').rglob('*.revive.json')):
+            report = json.loads(path.read_text(encoding='utf-8'))
+            for s in report['segments']:
+                if s['origin'] != 'added':
+                    self.assertEqual(rv.new_fact_flags(s['text'], report['source_text']), [], path.name)
+
+    def test_faithful_rewording_of_the_body_raises_no_fact_warning(self):
+        for source, body in (('김민수씨는 웃었다.', '김민수 씨는 웃었다.'),
+                             ('선생님은 학생을 불렀다.', '학생을 부른 선생님은 말이 없었다.'),
+                             ('방법을 알아보겠습니다.', '방법을 알아보도록 하겠습니다.'),
+                             ('이른 아침\r\n선생님은 왔다.', '이른 아침\n선생님은 왔다.'),
+                             ('"늦었네요." 그 말에 웃었다. "네."', '늦었네요." 그 말에 웃었다. "네.'),
+                             ('"늦었네요." 그 말에 웃었다.', '늦었네요." 그 말에 웃었다.')):
+            self.assertEqual(rv.new_fact_flags(body, source, body=True), [], body)
+        for body, flag in (('박선재 기자가 왔다.', 'title_or_name'), ('보도에 나온 일이다.', 'source_phrase'),
+                           ('"끝났다"는 말이 나왔다.', 'quotation'), ('요금은 900원이다.', 'new_number')):
+            self.assertIn(flag, ' '.join(rv.new_fact_flags(body, '"늦었네요." 선생님은 웃었다.', body=True)), body)
+
+    def test_invented_quotation_is_flagged_even_if_the_source_has_quote_marks(self):
+        for source, addition in (('안내판에 "곧 도착"이라고 떴다.', '그는 "올해가 마지막"이라고 했다.'),
+                                 ('안내판에 “곧 도착”이라고 떴다.', '그는 “올해가 마지막”이라고 했다.')):
+            flags = rv.new_fact_flags(addition, source)
+            self.assertEqual(len(flags), 1)
+            self.assertIn('올해가 마지막', flags[0])
+        self.assertEqual(rv.new_fact_flags('전광판은 “곧 도착”이라고 했다.', '안내판에 "곧 도착"이라고 떴다.'), [])
+
+    def test_indented_korean_prose_is_not_protected_code(self):
+        prose = ('\t그는 문을 열었다. 3번 의자가 비어 있었다.\n    Claude Code로 블로그를 고쳤다.\n'
+                 '    "저 이제 안 와요."\n    - 하위 항목을 적는다')
+        items = rv.engine_items(prose)
+        self.assertNotIn('indented_code', [i['summary'] for i in items])
+        self.assertIn('"저 이제 안 와요."', [i['quote'] for i in items])
+        self.assertIn('3', [i.get('token') for i in items])
+        code = ['print("안녕하세요")', '# 파일을 연다', 'x = open(path)  # 연다', 'port = 8080  #기본 포트를 정한다',
+                'a();  /* 값을 읽는다 */', 'LIMIT 3 -- 세 줄만', '<title>내 블로그</title>', 'SELECT 이름 FROM 표', '이름 = 3']
+        items = rv.engine_items('\n'.join('    ' + line for line in code))
+        self.assertEqual([i['quote'] for i in items if i['summary'] == 'indented_code'], code)
+
+    def test_indented_code_with_korean_names_stays_protected(self):
+        code = ['print(이름)', 'if 나이 >= 20:', 'def 인사(이름):', '    return 이름', 'self.인사(이름)', '인사("철수")',
+                '결과.append(값)', '나이 += 1', '이름=값', 'for 이름 in 목록:', '- name: 빌드', '"이름": "철수",',
+                'git commit -m 수정', 'cp 원본.txt 사본.txt', 'clearwrite revive 초안.txt --source ai', './실행.sh']
+        items = rv.engine_items('\n'.join('    ' + line for line in code))
+        self.assertEqual([i['quote'] for i in items if i['summary'] == 'indented_code'], [c.strip() for c in code])
+        prose = ['git 저장소를 새로 만들었다.', 'iPhone을 샀어요', '- git 설치', '- LLM(대형 언어 모델)', '- 비용: 월 3만 원',
+                 'vs 코드로 비교하면 결과는 이렇다', 'print(이름)을 쓰면 됩니다.', '- PC에서 모바일로', '서울의 어느 골목']
+        items = rv.engine_items('\n'.join('    ' + line for line in prose))
+        self.assertNotIn('indented_code', [i['summary'] for i in items])
+        text = '이렇게 실행한다.\n\n    clearwrite revive 초안.txt --source ai\n\n끝이다.'
+        report = self.host(text, [seg('이렇게 실행한다.'), seg('    clearwrite revise 초안.txt --source human', para=True),
+                                  seg('끝이다.', para=True)])
+        self.assertEqual([r['verdict'] for r in report['core_check']['items']], ['missing'])
+
+    def test_numbers_copied_line_by_line_are_not_new(self):
+        text = '- 그래픽 카드: RTX 4090\n- 24GB 메모리'
+        report = self.host(text, [seg('- 그래픽 카드: RTX 4090', 'kept'), seg('- 24GB 메모리', 'kept', para=True)])
+        self.assertEqual(report['core_check']['unmarked_new_facts'], [])
+        self.assertEqual(rv.new_fact_flags('- 2025\n- 2027', '- 2024\n- 2025\n- 2026', body=True), ['new_number:2027'])
+
+    def test_quotes_may_differ_from_the_source_in_whitespace_only(self):
+        text = '첫 문장이다.\r\n끝은 늘 조용했다.'
+        core = rv.validate_core(text, {'items': [
+            {'type': 'ending', 'summary': '조용한 끝', 'quote': '첫 문장이다. 끝은  늘 조용했다.', 'modality': 'none'},
+            {'type': 'claim', 'summary': '다름', 'quote': '끝은 늘 시끄러웠다.', 'modality': 'none'}]})
+        self.assertEqual([i['quote'] for i in core['items']], [text])
+
+    def test_missing_ending_and_claim_items_are_announced(self):
+        report, _ = run(fake=FakeModel(core={'items': [DECOMPOSED['items'][0]]}))
+        self.assertTrue(any('결말도 주장도 없어' in w for w in report['warnings']))
+        report, _ = run()
+        self.assertFalse(any('결말도 주장도 없어' in w for w in report['warnings']))
+
+    def test_first_person_forms_and_past_endings(self):
+        for text in ('제 손이 떨렸습니다.', '저도 어제 그랬거든요.', '난 그날 울었죠.', '내게 전화가 왔네요.',
+                     '우린 밤새 걸었으니까.', '저 혼자 웃었더니 조용해졌다.', '비가 왔는데, 난 우산이 없었다.'):
+            self.assertTrue(rv.first_person_experience(text), text)
+        for text in ('제 2의 고향이 생겼다.', '내 생각에는 이게 낫겠다.', '나는 그 가게에 있다.', '버스가 늦게 왔다.',
+                     '어쨌든 나는 이 골목이 좋다.', '내 생각엔 이 게임이 꽤 재밌다.', '고장 난 시계가 벽에서 멈췄다.',
+                     '나는 이 골목이 오래 남았으면 좋겠다.', '버스는 제 시간에 왔다.', '오래 우린 국물이 나왔다.',
+                     '나는 이 골목이 오래 남았으면 정말 좋겠다.', '시계는 제 기능을 되찾았다.', '모두 제 자리로 돌아왔다.'):
+            self.assertFalse(rv.first_person_experience(text), text)
+
+    def test_wrong_segment_and_flag_types_are_input_errors(self):
+        for value in (5, True, 2.5):
+            with self.subTest(value=value), self.assertRaises(InputError):
+                rv.host_report(SOURCE, source='ai', genre='essay', core=DECOMPOSED, draft={'segments': value})
+        report, _ = run('essay')
+        for flags in (5, [1], 'x'):
+            broken = copy.deepcopy(report)
+            broken['additions'][0]['new_fact_flags'] = flags
+            self.assertTrue(rv.select_additions(broken, '1')['notices'])
+
+    def test_additions_must_match_the_added_segments(self):
+        report, _ = run('essay')
+        moved = copy.deepcopy(report)
+        moved['additions'][0]['segment'] = 99
+        for broken in (moved, {**report, 'additions': [], 'default_selected_additions': []}):
+            with self.assertRaises(InputError):
+                rv.select_additions(broken, 'none')
+
+    def test_addition_metadata_never_discards_a_finished_rewrite(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][1].update(reason='가' * 301, addition_kind='none')
+        report, _ = run(fake=FakeModel(draft=draft))
+        self.assertEqual((len(report['additions'][0]['reason']), report['additions'][0]['kind']), (300, 'detail'))
+        self.assertTrue(any('종류가 없어' in w for w in report['warnings']))
+
+    def test_long_code_copied_from_a_crlf_source_stays_whole(self):
+        code = '```\n' + 'x = 1\n' * 200 + '```'
+        text = f'앞이다.\n\n{code}\n\n뒤다.'.replace('\n', '\r\n')
+        for copied in (code, code.replace('\n', '\r\n')):
+            report = self.host(text, [seg('앞이다.'), seg(copied, 'kept', para=True), seg('뒤다.', para=True)])
+            self.assertEqual({r['verdict'] for r in report['core_check']['items']}, {'kept'})
+            self.assertNotIn('\r', report['result_text'])
+            self.assertFalse(any('세 문장' in w for w in report['warnings']))
+        with self.assertRaises(InputError):
+            self.host(text, [seg('가' * 801)])
+
+    def test_table_rows_joined_on_one_line_are_changed(self):
+        rows = ['| 이름 | 값 |', '| --- | --- |', '| 가 | 하나 |']
+        text = '표다.\n\n' + '\n'.join(rows) + '\n\n끝이다.'
+        joined = self.host(text, [seg('표다.')] + [seg(r, 'kept', para=not n) for n, r in enumerate(rows)])
+        self.assertEqual([r['verdict'] for r in joined['core_check']['items']], ['changed'] * 3)
+        whole = self.host(text, [seg('표다.'), seg('\n'.join(rows), 'kept', para=True), seg('끝이다.', para=True)])
+        self.assertEqual([r['verdict'] for r in whole['core_check']['items']], ['kept'] * 3)
+
+    def test_item_limits_stop_before_the_first_model_call(self):
+        fake = FakeModel()
+        with self.assertRaises(InputError):
+            run('blog', text=' '.join(f'{n}번 손님은 {n + 100}원을 냈다.' for n in range(1, 60)), fake=fake)
+        self.assertEqual(fake.calls, [])
+        with self.assertRaises(InputError):
+            rv.host_task(' '.join(f'{n}번.' for n in range(1, 90)), source='ai', genre='blog')
+        # 50 fixed items and as many model items as the schema allows fit together.
+        text = ' '.join(f'{n}번 손님이 왔다.' for n in range(1, 51))
+        items = [{'type': 'event', 'summary': f'손님 {n}', 'quote': '손님이 왔다', 'modality': 'none'} for n in range(60)]
+        self.assertEqual(len(rv.validate_core(text, {'items': items})['items']), 110)
+
+    def test_checker_answers_are_read_strictly(self):
+        kept = {'id': 'K2', 'verdict': 'kept', 'segments': [5], 'note': ''}
+        missing = {'id': 'K2', 'verdict': 'missing', 'segments': [], 'note': ''}
+        for rows in ([missing, kept], [kept, missing]):
+            report, _ = run(fake=FakeModel(check={'items': rows}))
+            self.assertEqual(report['status'], 'unconfirmable')
+        report, _ = run(fake=FakeModel(check={'items': [{**missing, 'verdict': 'changed'}]}))
+        self.assertEqual(report['core_check']['items'][1]['verdict'], 'changed')
+
+    def test_voice_sample_is_for_tone_only(self):
+        _, fake = run('essay', source='human', voice='다른 글입니다. 짧게 씁니다.')
+        self.assertIn(rv.VOICE_SAMPLE_RULE, fake.calls[1]['instruction'])
+        _, fake = run('essay', source='human')
+        self.assertNotIn(rv.VOICE_SAMPLE_RULE, fake.calls[1]['instruction'])
+
+    def test_summary_names_what_is_not_kept_and_the_length(self):
+        draft = copy.deepcopy(GOOD_DRAFT)
+        draft['segments'][2] = seg('버스는 약 7분 후에 온다고 떠 있었다. 버스는 늦게 왔다.')
+        report, _ = run(fake=FakeModel(draft=draft))
+        text = '\n'.join(rv.summary_lines(report))
+        self.assertIn('빠짐 · 2분', text)
+        self.assertIn('분량 원문의', text)
+        self.assertIn('이유: 추위를 감각으로', text)
+
+    def test_screen_brings_a_result_back_when_the_text_is_restored(self):
+        script = (ROOT / 'src/clearwrite/web/app.js').read_text(encoding='utf-8')
+        listener = script.split("$('input').addEventListener('input',() => {", 1)[1].split('\n  });', 1)[0]
+        self.assertIn('state.result.source_text===text) state.generatedAt=state.generation;', listener)
+        self.assertIn('state.revive.report.source_text===text) state.revive.generation=state.generation;', listener)
+        # A pick still on its way when the text changes is not applied, so it is not shown as applied either.
+        reapply = script.split('async function reapplySelected(nextIds)', 1)[1].split('\n  }\n', 1)[0]
+        self.assertIn('if (generation!==state.generation) {', reapply)
+        self.assertEqual(reapply.count('state.selectedIds=previousIds;'), 2)
+
+
 if __name__ == '__main__':
     unittest.main()

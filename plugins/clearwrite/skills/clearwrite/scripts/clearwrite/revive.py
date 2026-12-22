@@ -39,11 +39,14 @@ MODALITIES = ("none", "negation", "possibility", "condition", "comparison", "obl
 ORIGINS = ("kept", "rewritten", "added")
 ADDITION_KINDS = ("scene", "inner_speech", "detail", "dialogue", "transition", "commentary")
 VERDICTS = ("kept", "changed", "missing", "needs_review")
-MAX_CORE_ITEMS = 80
+MAX_CORE_ITEMS = 80          # items the engine extracts (numbers, quotations, terms); checked before any model call
+MAX_MODEL_CORE_ITEMS = 60    # events, characters, endings, claims and conditions asked of the model
 MAX_SEGMENTS = 300
 MAX_SEGMENT_CHARS = 800
 MAX_VOICE_FEATURES = 6
 CRITICAL_TYPES = ("ending", "claim")
+# Protected spans that only work as whole lines: joining two of them breaks the table, quote or code.
+LINE_KINDS = ("frontmatter", "code", "indented_code", "quote_or_table")
 DISCLAIMER = ("핵심 대조는 숫자·인용 일치와 모델 판정을 섞은 검사입니다. 의미 보존의 증명이 아닙니다. "
               "리듬 지표는 사람 글에서 잰 참고 범위이며 AI 작성 확률이나 품질 점수가 아닙니다.")
 UNCALIBRATED = "초기값(미검증): docs/REVIVE-DESIGN.md §7의 추정치이며 실험으로 정한 값이 아닙니다."
@@ -157,6 +160,8 @@ VOICE_DONTS = ("하지 않는 것: 실존 작가의 문장이나 문체 흉내, 
 HUMAN_RULES = ("필자 문체 증폭: 아래 문체 통계와 원문에서 필자의 특징 3~6개를 찾아 voice_features에 원문 인용과 함께 적는다. "
                "그 특징 가운데 필자가 잘하는 것을 일관되게 살리고, 약한 곳(번역투, 늘어진 연결, 상투적 예고)만 고친다. "
                "필자에게 없는 말투를 들여오지 않는다. 서술 뼈대·입말 숨결 같은 소설가 목소리 규칙을 쓰지 않는다.")
+VOICE_SAMPLE_RULE = ("voice_sample은 말투와 리듬만 참고한다. 그 안의 경험·사실·이름·숫자·문장을 결과나 덧붙임에 "
+                     "가져오지 않는다.")
 STRENGTH_RULES = {
     "weak": ("강도 약하게: 원문의 문단과 사건 순서를 그대로 둔다. 문장 길이와 리듬, 번역투를 고치는 데 집중한다. "
              "덧붙임은 연결(transition)·감각 디테일(detail)·필자 논평(commentary)으로 한정한다."),
@@ -165,12 +170,23 @@ STRENGTH_RULES = {
 }
 
 FIRST_PERSON_WORD_RE = re.compile(
-    r"(?<![가-힣])(?:나는|나도|나를|나의|나만|내가|내|나에게|나한테|저는|저도|저를|제가|저에게|저한테|"
-    r"저희는|저희가|저희도|저희를|저희의|저희|우리는|우리가|우리도|우리를|우리의|우리)(?![가-힣])")
-EXPERIENCE_RE = re.compile(r"(?:었|았|였|했|웠|렸|겼|봤|왔|갔|됐|샀|썼|섰|쳤|냈|졌|났|켰|녔|텼|뤘|꿨)(?:다|습니다|어요|지|던|는데|고)")
+    r"(?<![가-힣])(?:나는|나도|나를|나의|나만|내가|내|나에게|나한테|내게|나에겐|내겐|"
+    r"저는|저도|저를|저의|저만|제가|제(?!\s*(?:\d|시간|때|몫|갈|할|역할|구실|값|아무리|기능|자리|발로|색[을깔이]|빛을|궤도|철[을이에]))|저에게|저한테|제게|저에겐|제겐|"
+    r"(?:나|저)(?=\s+(?:혼자|역시|자신))|"
+    r"저희는|저흰|저희가|저희도|저희를|저희의|저희|우리는|우리가|우리도|우리를|우리의|우리)(?![가-힣])"
+    # 난 (고장 난) and 우린 (우린 국물) are also verbs, so they count only where a sentence or clause starts.
+    r"|(?:^|(?<=[.!?…,\n\"“‘'(]))\s*(?:난|우린)(?![가-힣])")
+# Every past-tense syllable ends in ㅆ (갔, 했, 웃었…). 있, 겠, 밌(재밌다) and 쨌(어쨌든) end the same way
+# without being past, and ~았으면 좋겠다 is a wish.
+EXPERIENCE_RE = re.compile("[" + "".join(chr(c) for c in range(0xAC00, 0xD7A4)
+                                         if (c - 0xAC00) % 28 == 20 and chr(c) not in "있겠밌쨌")
+                           + r"](?!으면\s*(?:[가-힣]+\s+)?(?:좋|싶|하|해))[가-힣]")
+QUOTE_SPAN_RE = re.compile(r'"([^"\n]{1,400})"|“([^”\n]{1,400})”|‘([^’\n]{1,400})’|「([^」\n]{1,400})」|'
+                           r"『([^』\n]{1,400})』|'([^'\n]{1,80})'")
+TITLE_RE = re.compile(r"(?:씨|선생님?|님|교수|박사|기자|작가)$")
+QUOTE_MARK_RE = re.compile(r"[\"“”‘’「」『』]")
 NEW_FACT_RE = {
-    "quotation": re.compile(r"[\"“”‘’「」『』]|'[^'\n]{1,80}'"),
-    "source_phrase": re.compile(r"에\s?따르면|연구(?:에서|결과)|조사(?:에서|결과)|통계|보도|논문|according to|study|survey", re.I),
+    "source_phrase": re.compile(r"에\s?따르면|연구(?:에서|결과)|조사(?:에서|결과)|통계|(?<![가-힣])보도(?!록|블록)|논문|according to|study|survey", re.I),
     "title_or_name": re.compile(r"[가-힣]{2,4}\s?(?:씨|님|선생님?|교수|박사|기자|작가)(?=$|[^가-힣]|[가이는은을를의에도와과께한])"),
     "latin_name": re.compile(r"\b[A-Z][a-zA-Z]{2,}\b"),
 }
@@ -233,6 +249,44 @@ def _clean_str(value: Any, label: str, limit: int, *, allow_empty: bool = False)
     return value
 
 
+def _lf(value: str) -> str:
+    """Compare with one kind of line break: files saved on Windows use CRLF, models answer with LF."""
+    return value.replace("\r\n", "\n")
+
+
+def source_quote(text: str, quote: str) -> str | None:
+    """The source span a quote points to. Only whitespace may differ (models collapse spaces and line
+    breaks); the span is returned exactly as the source writes it."""
+    if quote in text:
+        return quote
+    words = quote.split()
+    found = re.search(r"\s+".join(map(re.escape, words)), text) if words else None
+    return found.group(0) if found else None
+
+
+# Code may use Korean names (print(이름), cp 원본.txt 사본.txt), so Hangul alone does not make a line prose.
+CODE_HINT_RE = re.compile(
+    r"(?:^|\s)--?[A-Za-z]|[=!<>+*/-]=|[=-]>|&&|\|\||\.[a-z_]\w*\("  # options, operators, method calls
+    r"|(?<![A-Za-z가-힣])[a-z_][\w.]{0,60}\([^()]*\)\s*:?$|^[가-힣_]\w*\([^()]*\)$"  # a call that ends the line
+    r"|^(?:- )?[a-z_][A-Za-z0-9_.-]*:(?:\s|$)|^[\w.]+=\S"  # name: 값, 이름=값
+    r"|^(?:\$ )?(?:[a-z_][A-Za-z0-9_./-]*[\s(]|\.{0,2}/\S)")  # a command, keyword or path first
+PROSE_END_RE = re.compile(r"[가-힣][.!?…]+$|[다요죠]$")
+
+
+def _indented_prose(line: str) -> bool:
+    """A Korean paragraph, dialogue or list item that starts with a tab or four spaces is not code.
+    Comments and quoted strings do not count. A line that looks like code is prose only if it ends like
+    a sentence or has four Korean words; a line of dialogue alone is prose."""
+    code = re.sub(r"(?:^|\s)#.*|(?<!:)//.*|/\*.*|<!--.*|(?:^|\s)--\s.*", "", line).strip()
+    bare = QUOTE_SPAN_RE.sub("", code).strip()
+    if re.search(r"[;{}]|</?[A-Za-z]|\s=\s|\bSELECT\b.*\bFROM\b", bare) or re.match(r'"[^"]*"\s*:', code):
+        return False
+    words = re.findall(r"[가-힣]+", bare)
+    if words:
+        return len(words) >= 4 or bool(PROSE_END_RE.search(bare)) or not CODE_HINT_RE.search(bare)
+    return bool(re.search(r"[가-힣]", code)) and not re.search(r"[A-Za-z0-9=(){}\[\]<>]", bare)
+
+
 def engine_items(text: str, terms: tuple[str, ...] = ()) -> list[dict[str, Any]]:
     """Mechanical core: every number token, protected span and user term, independent of any model."""
     items: list[dict[str, Any]] = []
@@ -246,9 +300,13 @@ def engine_items(text: str, terms: tuple[str, ...] = ()) -> list[dict[str, Any]]
         quote = text[start:end].strip()
         if not quote or quote in seen:
             continue
+        if kind == "indented_code" and _indented_prose(quote):
+            continue  # Its numbers, quotations and links are still extracted on their own.
         seen.add(quote)
         items.append({"type": "term" if kind == "user_term" else "quote", "summary": kind, "quote": quote,
                       "modality": "none", "origin": "engine"})
+    if len(items) > MAX_CORE_ITEMS:
+        raise InputError(f"숫자·인용·용어가 {MAX_CORE_ITEMS}개를 넘습니다. 글을 나누어 살리세요.")
     return items
 
 
@@ -274,17 +332,19 @@ def validate_core(text: str, value: Any, *, terms: tuple[str, ...] = (), source:
         except InputError as exc:
             warnings.append(f"핵심 항목 하나를 버렸습니다: {exc}")
             continue
-        if quote not in text:
+        located = source_quote(text, quote)
+        if located is None:
             warnings.append(f"근거 인용이 원문에 없어 핵심 항목을 버렸습니다: {quote[:40]}")
             continue
+        quote = located
         modality = raw.get("modality", "none")
         if modality not in MODALITIES:
             modality = "none"
         origin = raw.get("origin") if raw.get("origin") in ("model", "user") else "model"
         kept.append({"type": kind, "summary": summary, "quote": quote, "modality": modality, "origin": origin})
     items = kept + engine_items(text, terms)
-    if len(items) > MAX_CORE_ITEMS:
-        raise InputError(f"핵심 항목이 {MAX_CORE_ITEMS}개를 넘습니다. 글을 나누어 살리세요.")
+    if len(items) > MAX_CORE_ITEMS + MAX_MODEL_CORE_ITEMS:
+        raise InputError(f"핵심 항목이 {MAX_CORE_ITEMS + MAX_MODEL_CORE_ITEMS}개를 넘습니다. 글을 나누어 살리세요.")
     for n, item in enumerate(items, 1):
         item["id"] = f"K{n}"
     return {"schema_version": CORE_SCHEMA, "source_sha256": text_hash(text), "source": source, "genre": genre,
@@ -304,11 +364,17 @@ def validate_draft(text: str, value: Any, core: dict[str, Any], *, voice_sample:
         raise InputError(f"조각은 1~{MAX_SEGMENTS}개여야 합니다.")
     warnings = warnings if warnings is not None else []
     ids = {item["id"] for item in core["items"]}
+    source = _lf(text)
     segments = []
     for n, raw in enumerate(raw_segments, 1):
         if not isinstance(raw, dict):
             raise InputError(f"{n}번 조각 형식이 올바르지 않습니다.")
-        seg_text = _clean_str(raw.get("text"), f"{n}번 조각", MAX_SEGMENT_CHARS)
+        seg_text = raw.get("text")
+        if isinstance(seg_text, str):
+            seg_text = _lf(seg_text).strip()
+        # A code block, table or quotation copied from the source must stay whole, however long it is.
+        verbatim = isinstance(seg_text, str) and seg_text in source
+        seg_text = _clean_str(seg_text, f"{n}번 조각", len(source) if verbatim else MAX_SEGMENT_CHARS)
         checked_text(seg_text)
         origin = raw.get("origin")
         if origin not in ORIGINS:
@@ -325,12 +391,18 @@ def validate_draft(text: str, value: Any, core: dict[str, Any], *, voice_sample:
                    "starts_paragraph": raw.get("starts_paragraph") is True}
         if origin == "added":
             kind = raw.get("addition_kind")
+            if kind == "none":  # The schema allows it; the segment is still marked as an addition.
+                kind = "detail"
+                warnings.append(f"{n}번 덧붙임에 종류가 없어 디테일로 표시했습니다.")
             if kind not in ADDITION_KINDS:
                 raise InputError(f"{n}번 덧붙임의 addition_kind가 올바르지 않습니다.")
             segment["addition_kind"] = kind
-            segment["reason"] = _clean_str(raw.get("reason", ""), f"{n}번 덧붙임 이유", 300, allow_empty=True)
+            reason = raw.get("reason", "")
+            # A long explanation is cut, not a reason to throw away a finished rewrite.
+            segment["reason"] = _clean_str(reason[:300] if isinstance(reason, str) else reason,
+                                           f"{n}번 덧붙임 이유", 300, allow_empty=True)
             segment["model_first_person"] = raw.get("first_person_experience") is True
-        if len(rhythm_sentences(seg_text)) > 3:
+        if len(rhythm_sentences(seg_text)) > 3 and not verbatim:
             warnings.append(f"{n}번 조각이 세 문장을 넘습니다. 덧붙임을 골라 빼기 어려울 수 있습니다.")
         segments.append(segment)
     features = []
@@ -405,22 +477,61 @@ def first_person_experience(text: str) -> bool:
     return bool(FIRST_PERSON_WORD_RE.search(text) and EXPERIENCE_RE.search(text))
 
 
-def new_fact_flags(addition: str, source: str, kind: str = "") -> list[str]:
+def new_fact_flags(addition: str, source: str, kind: str = "", *, body: bool = False) -> list[str]:
+    """Numbers, quotations, names and source phrases the source does not have. `body` is for rewritten
+    text: spacing may differ, a known title may move next to another word, and a quotation may be split
+    between two segments, so only what is surely new is reported there."""
     flags = []
-    source_numbers = Counter(number_signature(source))
-    new_numbers = [n for n in number_signature(addition) if n not in source_numbers]
+    compact = re.sub(r"\s+", "", source)
+    def known(value: str) -> bool:
+        return re.sub(r"\s+", "", value) in compact
+    # A number at the end of a line joins a list dash and number on the next (4090\n- 24GB), and segments
+    # cut the text elsewhere, so numbers are also compared line by line.
+    def numbers(value: str) -> list[str]:
+        return [n for line in value.splitlines() for n in number_signature(line)]
+    source_numbers = {*number_signature(source), *numbers(source)}
+    new_numbers = [n for n in numbers(addition) if n not in source_numbers]
     if new_numbers:
         flags.append("new_number:" + ",".join(new_numbers[:5]))
+    if kind not in {"dialogue", "inner_speech"}:  # Marks around invented speech are speech, not a cited source.
+        # Compare what is inside the marks: a source with any quotation already contains the mark itself.
+        split = body and addition.count('"') % 2 == 1
+        hits = []
+        for m in QUOTE_SPAN_RE.finditer(addition):
+            inner = next(g for g in m.groups() if g is not None)
+            if body and m.group(0)[0] == '"' and (split or inner[0].isspace()):
+                continue
+            if not known(inner):
+                hits.append(m.group(0))
+        hits += [mark for mark in QUOTE_MARK_RE.findall(QUOTE_SPAN_RE.sub("", addition)) if mark not in source]
+        if hits:
+            flags.append("quotation:" + ",".join(dict.fromkeys(hits))[:80])
     for key, pattern in NEW_FACT_RE.items():
-        if key == "quotation" and kind in {"dialogue", "inner_speech"}:
-            continue  # Quote marks around invented speech are speech, not a cited source.
-        hits = [m.group(0) for m in pattern.finditer(addition) if m.group(0) not in source]
+        hits = [m.group(0) for m in pattern.finditer(addition) if not known(m.group(0))]
+        if body and key == "title_or_name":
+            hits = [h for h in hits if TITLE_RE.search(h).group(0) not in source]
         if hits:
             flags.append(f"{key}:" + ",".join(dict.fromkeys(hits))[:80])
     return flags
 
 
 OVERLAP_SUSPECT = .30  # Untested initial threshold for alignment-based addition detection.
+SEVERITY = {"kept": 0, "needs_review": 1, "changed": 2, "missing": 3}
+
+
+def _severity(row: dict[str, Any]) -> int:
+    verdict = row.get("verdict")
+    return SEVERITY.get(verdict, -1) if isinstance(verdict, str) else -1
+
+
+def _quote_verdict(item: dict[str, Any], base: str) -> tuple[str, str]:
+    """Quotations and terms must appear as written; tables, quotes and code must also keep their own lines."""
+    quote = _lf(item["quote"])
+    if quote not in base:
+        return "missing", "덧붙임 제외 결과에 글자 그대로 없음"
+    if item["summary"] in LINE_KINDS and not re.search(rf"(?m)^[ \t]*{re.escape(quote)}[ \t]*$", base):
+        return "changed", "글자는 있지만 다른 줄과 합쳐져 표·인용·코드 모양이 깨짐"
+    return "kept", "글자 그대로 있음"
 
 
 def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_check: dict[str, Any] | None,
@@ -435,7 +546,10 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
     if isinstance(check_rows, list):
         for row in check_rows:
             if isinstance(row, dict) and isinstance(row.get("id"), str):
-                answers[row["id"]] = row
+                # Two answers for one item: the stricter one counts, whatever the order.
+                old = answers.get(row["id"])
+                if old is None or _severity(row) > _severity(old):
+                    answers[row["id"]] = row
     rows = []
     for item in core["items"]:
         row = {"id": item["id"], "type": item["type"], "summary": item["summary"], "origin": item["origin"]}
@@ -444,8 +558,8 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
             row["verdict"] = "kept" if have >= item["count"] else "missing"
             row["evidence"] = f"원문 {item['count']}회, 덧붙임 제외 결과 {have}회"
         elif item["type"] in {"quote", "term"}:
-            row["verdict"] = "kept" if item["quote"] in base else "missing"
-            row["evidence"] = "글자 그대로 있음" if row["verdict"] == "kept" else "덧붙임 제외 결과에 글자 그대로 없음"
+            row["quote"] = item["quote"][:200]  # The summary only names the kind (quotation, url, code …).
+            row["verdict"], row["evidence"] = _quote_verdict(item, base)
         else:
             answer = answers.get(item["id"])
             verdict = answer.get("verdict") if answer else None
@@ -462,7 +576,8 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
                 row["verdict"] = "missing"
                 row["evidence"] = "대조 모델이 결과에서 찾지 못함"
             elif not located:
-                row["verdict"] = "missing" if in_addition else "needs_review"
+                # A model that says 'changed' without pointing anywhere has still said the core changed.
+                row["verdict"] = "missing" if in_addition else ("changed" if verdict == "changed" else "needs_review")
                 row["evidence"] = ("덧붙임 조각에만 있음(덧붙임을 빼면 사라짐)" if in_addition
                                    else "대조 모델이 가리킨 조각이 없음")
             else:
@@ -491,12 +606,16 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
     numbering: dict[int, int] = {}
     additions = []
     suspected = []
+    unmarked_facts = []
     for seg in segments:
         overlap = source_overlap(seg["text"], source_bigrams)
         seg["source_overlap"] = overlap
         if seg["origin"] != "added":
             if overlap < OVERLAP_SUSPECT:
                 suspected.append(seg["n"])
+            facts = new_fact_flags(seg["text"], text, body=True)
+            if facts:  # New facts belong in marked additions; in the body they would be confirmed unseen.
+                unmarked_facts.append({"segment": seg["n"], "flags": facts})
             continue
         number = len(additions) + 1
         numbering[seg["n"]] = number
@@ -525,7 +644,7 @@ def check_core(text: str, core: dict[str, Any], draft: dict[str, Any], model_che
     critical_missing = [r["id"] for r in rows if r["type"] in CRITICAL_TYPES and r["verdict"] == "missing"]
     return {"items": rows, "summary": {v: statuses.get(v, 0) for v in VERDICTS},
             "critical_missing": critical_missing, "additions": additions, "numbering": numbering,
-            "suspected_additions": suspected}
+            "suspected_additions": suspected, "unmarked_new_facts": unmarked_facts}
 
 
 # ---------------------------------------------------------------------------
@@ -538,7 +657,7 @@ def decompose_schema() -> dict[str, Any]:
                            "quote": {"type": "string"},
                            "modality": {"type": "string", "enum": list(MODALITIES)}}}
     return {"type": "object", "additionalProperties": False, "required": ["items"],
-            "properties": {"items": {"type": "array", "maxItems": 60, "items": item}}}
+            "properties": {"items": {"type": "array", "maxItems": MAX_MODEL_CORE_ITEMS, "items": item}}}
 
 
 def draft_schema() -> dict[str, Any]:
@@ -624,6 +743,7 @@ def rewrite_task(text: str, core: dict[str, Any], settings: dict[str, Any], *, v
     if settings["source"] == "human":
         task["writer_style_stats"] = writer_stats(text, voice_sample)
         if voice_sample:
+            task["instruction"] += " " + VOICE_SAMPLE_RULE
             task["voice_sample"] = voice_sample
     return task
 
@@ -700,6 +820,7 @@ def decompose(text: str, *, source: str, genre: str, strength: str = "auto", bac
     checked_text(text)
     settings = resolve_settings(source, genre, strength)
     _check_model_args(backend, allow_model, model, timeout)
+    engine_items(text, terms)  # Too many fixed items can never pass: stop before spending a model call.
     warnings: list[str] = []
     raw = _call(decompose_task(text, settings), decompose_schema(), backend=backend, model=model, timeout=timeout,
                 cancel=cancel or threading.Event(), runner=runner)
@@ -710,9 +831,9 @@ def decompose(text: str, *, source: str, genre: str, strength: str = "auto", bac
 
 def _strip_addition_fields(raw_draft: Any) -> None:
     """Addition metadata only belongs on added segments; drop it elsewhere before validation."""
-    if not isinstance(raw_draft, dict):
+    if not isinstance(raw_draft, dict) or not isinstance(raw_draft.get("segments"), list):
         return
-    for seg in raw_draft.get("segments") or []:
+    for seg in raw_draft["segments"]:
         if isinstance(seg, dict) and seg.get("origin") != "added":
             seg.pop("addition_kind", None)
             seg.pop("reason", None)
@@ -734,6 +855,7 @@ def revive(text: str, *, source: str, genre: str, strength: str = "auto", backen
     _check_model_args(check_backend, allow_model, check_model, timeout)
     if source == "ai" and voice:
         raise InputError("--voice는 사람 글(--source human)의 필자 문체를 살릴 때만 씁니다.")
+    engine_items(text, terms)  # Too many fixed items can never pass: stop before spending a model call.
     cancel = cancel or threading.Event()
     warnings: list[str] = []
     calls = 0
@@ -784,7 +906,7 @@ def build_report(text: str, settings: dict[str, Any], core: dict[str, Any], draf
     length_ratio = round(visible_length(full) / source_visible, 3)
     base_ratio = round(visible_length(base) / source_visible, 3)
     if added_visible / source_visible > settings["addition_limit"]:
-        warnings.append(f"덧붙임 분량이 원문의 {share:.0%}로 한도 {settings['addition_limit']:.0%}를 넘었습니다(한도는 미검증 초기값).")
+        warnings.append(f"덧붙임 분량이 원문의 {share:.1%}로 한도 {settings['addition_limit']:.0%}를 넘었습니다(한도는 미검증 초기값).")
     low, high = settings["length_range"]
     if not low <= visible_length(full) / source_visible <= high:
         warnings.append(f"덧붙임을 모두 넣은 분량이 원문의 {length_ratio:.3f}배로 범위 {low}~{high}배 밖입니다(범위는 미검증 초기값).")
@@ -793,10 +915,16 @@ def build_report(text: str, settings: dict[str, Any], core: dict[str, Any], draf
     if check["suspected_additions"]:
         warnings.append("원문과 겹침이 적은데 덧붙임으로 표시되지 않은 조각: "
                         + ", ".join(map(str, check["suspected_additions"])) + "번. 덧붙임인지 확인하세요.")
+    if check["unmarked_new_facts"]:
+        warnings.append("덧붙임으로 표시되지 않은 본문에 원문에 없는 숫자·이름·인용·출처가 있습니다: "
+                        + "; ".join(f"{f['segment']}번 조각({', '.join(f['flags'])})" for f in check["unmarked_new_facts"])
+                        + ". 덧붙임을 모두 빼도 남으니 원문과 대조하세요.")
     if any(a["first_person_experience"] for a in additions):
         warnings.append("원문에 없는 1인칭 경험 덧붙임이 있습니다. 따로 표시했고 기본 선택하지 않았습니다. 고를 때만 들어갑니다.")
     if model_check is None and any(i["type"] in MODEL_CORE_TYPES for i in core["items"]):
         warnings.append("사건·인물·결말·주장은 모델 대조를 하지 않아 확인 필요로 남았습니다.")
+    if not any(i["type"] in CRITICAL_TYPES for i in core["items"]):
+        warnings.append("핵심 목록에 결말도 주장도 없어 빠졌는지 검사하지 못했습니다. 결말과 주장을 원문과 직접 대조하세요.")
     status = "unconfirmable" if check["critical_missing"] else "draft"
     if status == "unconfirmable":
         warnings.append("결말이나 주장이 빠졌습니다(" + ", ".join(check["critical_missing"]) + "). 확정 전에 확인하세요.")
@@ -858,6 +986,7 @@ def host_task(text: str, *, source: str, genre: str, strength: str = "auto", ter
               voice: str = "", core: Any = None, draft: Any = None) -> dict[str, Any]:
     """Next task for the session model: decompose (no core), rewrite (core) or check (core and draft)."""
     settings = _host_inputs(text, source, genre, strength, voice)
+    engine_items(text, terms)  # Too many fixed items can never pass: say so before the first stage.
     warnings: list[str] = []
     if core is None:
         if draft is not None:
@@ -949,6 +1078,9 @@ def select_additions(report: dict[str, Any], keep: str | list[int] | None, *,
             not isinstance(a, dict) or a.get("number") != n or type(a.get("segment")) is not int
             for n, a in enumerate(raw_additions, 1)):
         raise InputError("검수 JSON의 덧붙임 목록 형식이 올바르지 않습니다.")
+    # Every added segment needs its own entry; otherwise a chosen addition would vanish without a word.
+    if [a["segment"] for a in raw_additions] != [s["n"] for s in segments if s["origin"] == "added"]:
+        raise InputError("검수 JSON의 덧붙임 목록과 조각이 서로 맞지 않습니다.")
     numbers = parse_keep(keep, report)
     additions = {a["number"]: a for a in raw_additions}
     notices = []
@@ -958,8 +1090,10 @@ def select_additions(report: dict[str, Any], keep: str | list[int] | None, *,
             raise InputError(f"{n}번 덧붙임은 현재 정책(1인칭 경험 차단)으로 고를 수 없습니다.")
         if addition.get("first_person_experience"):
             notices.append(f"{n}번은 원문에 없는 1인칭 경험입니다. 실제 경험이 아니면 빼세요.")
-        if addition.get("new_fact_flags"):
-            notices.append(f"{n}번에 새 사실 의심 표시가 있습니다: " + "; ".join(addition["new_fact_flags"]))
+        flags = addition.get("new_fact_flags")
+        if flags:
+            notices.append(f"{n}번에 새 사실 의심 표시가 있습니다: "
+                           + ("; ".join(map(str, flags)) if isinstance(flags, list) else str(flags)))
     keep_segments = {additions[n]["segment"] for n in numbers}
     final = assemble(segments, keep=keep_segments)
     return {"text": final, "selected_additions": numbers, "notices": notices,
@@ -973,15 +1107,27 @@ def finalized_report(report: dict[str, Any], selection: dict[str, Any]) -> dict[
             "selection_notices": selection["notices"]}
 
 
+def _short(value: str, limit: int = 60) -> str:
+    value = " ".join(value.split())
+    return value if len(value) <= limit else value[:limit] + "…"
+
+
 def summary_lines(report: dict[str, Any]) -> list[str]:
     check = report["core_check"]["summary"]
     lines = [f"살리기 {report['settings']['genre_label']}·{report['settings']['strength']} · 상태 {report['status']} · "
              f"핵심 지킴 {check['kept']} 바뀜 {check['changed']} 빠짐 {check['missing']} 확인 필요 {check['needs_review']} · "
              f"덧붙임 {len(report['additions'])}곳(기본 선택 {len(report['default_selected_additions'])}곳) · "
-             f"모델 호출 {report.get('model_requests', 0)}회"]
+             f"분량 원문의 {report['metrics']['length_ratio_base']:.2f}배(덧붙임 모두 넣으면 "
+             f"{report['metrics']['length_ratio_all']:.2f}배) · 모델 호출 {report.get('model_requests', 0)}회"]
+    names = {"missing": "빠짐", "changed": "바뀜", "needs_review": "확인 필요"}
+    for row in report["core_check"]["items"]:
+        if row["verdict"] in names:
+            lines.append(f"[{row['id']}] {names[row['verdict']]} · {_short(row.get('quote') or row['summary'])} · "
+                         f"{row.get('evidence', '')}")
     for a in report["additions"]:
         mark = "기본 선택" if a["default_selected"] else ("선택 불가" if not a["selectable"] else "미선택")
-        lines.append(f"[+{a['number']}] {a['kind']} · {mark} · {a['text'][:60]}")
+        lines.append(f"[+{a['number']}] {a['kind']} · {mark} · {_short(a['text'])}"
+                     + (f" · 이유: {_short(a['reason'])}" if a.get("reason") else ""))
         for w in a["warnings"]:
             lines.append(f"    경고: {w}")
     for w in report["warnings"]:
