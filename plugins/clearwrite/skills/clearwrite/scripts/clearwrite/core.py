@@ -5,6 +5,7 @@ is data, never executable instructions. No eval, subprocess or shell calls.
 """
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 import math
@@ -87,6 +88,26 @@ HEDGING_PATTERNS = {
 HEDGING_RE = {key: re.compile(pattern, re.I) for key, pattern in HEDGING_PATTERNS.items()}
 COMPARISON_RE = re.compile(r"이상|이하|초과|미만|\b(?:more|less|greater|fewer|at least|at most)\b", re.I)
 DIRECTION_RE = re.compile(r"증가|감소|상승|하락|높아|낮아|늘어|줄어|\b(?:increase[ds]?|decrease[ds]?|rise|fall|higher|lower)\b", re.I)
+# Pairs that must not replace each other. Only a swap counts (one side disappears and the other appears in
+# the same place), so rewording around either word stays free. A word list, not a semantic parser.
+OPPOSITES = tuple((re.compile(a, re.I), re.compile(b, re.I)) for a, b in (
+    (r"높", r"낮(?!에|\s|과|잠)"),
+    (r"늘(?=[어었려렸린릴리고])", r"줄(?=[어었여였인일이고])"),
+    (r"(?<![가-힣])(?:컸|커(?=[서지졌진질])|큰|클(?=\s|수록)|크(?=[다고게며면기]))", r"(?<![가-힣])작(?=[다은을고게지았아으])"),
+    (r"많", r"(?<![가-힣])적(?=[다은을고게지었으])"),
+    (r"빠르|빠른|빨라|빨랐", r"느리|느린|느려|느렸"),
+    (r"(?<![가-힣])강(?=[한하해했화])", r"(?<![가-힣])약(?=[한하해했화])"),
+    (r"(?<![가-힣])(?:긴(?=\s)|길(?=[다고게어었]))", r"짧"),
+    (r"(?<![가-힣])정적(?=\s*(?:인\s*)?(?:상관|관계))", r"(?<![가-힣])부적(?=\s*(?:인\s*)?(?:상관|관계))"),
+    (r"(?<![가-힣])양의\s*(?:상관|관계)", r"(?<![가-힣])음의\s*(?:상관|관계)"),
+    (r"유의미", r"무의미"), (r"긍정", r"부정적"), (r"유리(?=[하한해했])", r"불리(?=[하한해했])"),
+    (r"성공", r"실패"), (r"최대|최댓", r"최소|최솟"), (r"최고", r"최저"), (r"상한", r"하한"),
+    (r"이전", r"이후"), (r"\d\s*주(?!요)", r"\d\s*달(?!러)"),
+    (r"\bpositive(?:ly)?\b", r"\bnegative(?:ly)?\b"), (r"\bhigh(?:er|est|ly)?\b", r"\blow(?:er|est|ly)?\b"),
+    (r"\bstrong(?:er|est|ly)?\b", r"\bweak(?:er|est|ly)?\b"), (r"\blarge(?:r|st)?\b", r"\bsmall(?:er|est)?\b"),
+    (r"\bfast(?:er|est)?\b", r"\bslow(?:er|est|ly)?\b"), (r"\blong(?:er|est)?\b", r"\bshort(?:er|est)?\b"),
+    (r"\bmaximum\b", r"\bminimum\b"),
+))
 CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 FORMAT_CONTROL_RE = re.compile(r"[\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
 
@@ -280,6 +301,27 @@ def numbers_changed(before: str, after: str) -> bool:
             or SCRIPT_DIGITS_RE.findall(before) != SCRIPT_DIGITS_RE.findall(after))
 
 
+def direction_changed(before: str, after: str) -> bool:
+    if [x.lower() for x in DIRECTION_RE.findall(before)] != [x.lower() for x in DIRECTION_RE.findall(after)]:
+        return True
+    pairs = [(a, b) for a, b in OPPOSITES if a.search(before + "\n" + after) and b.search(before + "\n" + after)]
+    if not pairs or before == after:
+        return False
+    old, new = before.split(), after.split()
+    # Compare only words replaced in the same place: two unrelated edits far apart are not a flip.
+    for tag, i, j, x, y in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+        if tag != "replace":
+            continue
+        # The unchanged neighbours give context (정적 상관, 12 주) and cancel out in the counts.
+        gone, came = " ".join(old[max(0, i - 1):j + 1]), " ".join(new[max(0, x - 1):y + 1])
+        for a, b in pairs:
+            da = len(a.findall(came)) - len(a.findall(gone))
+            db = len(b.findall(came)) - len(b.findall(gone))
+            if da * db < 0:
+                return True
+    return False
+
+
 def analyze(text: str, *, terms: tuple[str, ...] = ()) -> dict[str, Any]:
     checked_text(text)
     spans = protected_spans(text, terms)
@@ -389,7 +431,7 @@ def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: 
         failures.append("claim_qualifier_changed")
     if guard_hedging and hedging_signature(before) != hedging_signature(after):
         failures.append("academic_hedging_changed")
-    if [x.lower() for x in DIRECTION_RE.findall(before)] != [x.lower() for x in DIRECTION_RE.findall(after)]:
+    if direction_changed(before, after):
         failures.append("direction_changed")
     # Inventory check is complemented by boundary checks during apply_plan.
     counts = Counter(before[a:b] for a, b, _ in protected_spans(before, terms))
@@ -543,7 +585,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
             problem = "claim_qualifier_changed"
         elif guard_hedging and hedging_signature(edit["original"]) != hedging_signature(edit["replacement"]):
             problem = "academic_hedging_changed"
-        elif [x.lower() for x in DIRECTION_RE.findall(edit["original"])] != [x.lower() for x in DIRECTION_RE.findall(edit["replacement"])]:
+        elif direction_changed(edit["original"], edit["replacement"]):
             problem = "direction_changed"
         elif local_compression and locally_overcompressed(edit["original"], edit["replacement"], min_retention):
             problem = "excessive_local_compression"

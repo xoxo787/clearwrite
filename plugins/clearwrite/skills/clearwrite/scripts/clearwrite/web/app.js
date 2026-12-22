@@ -20,7 +20,7 @@
     claim_qualifier_changed:'주장 범위·근사·예외·인과 표현 변경',
     academic_hedging_changed:'학술 주장 강도(헤징) 변경',
     atomic_plan_rejected:'전체 제안 적용 취소',
-    direction_changed:'증감 방향 변경',
+    direction_changed:'방향·반대말 변경',
     comparison_operator_changed:'비교 표현 변경',
     rhetoric_erased:'대조·대구 구조 과도한 삭제',
     glossary_term_changed:'바꾸지 말 단어 변경',
