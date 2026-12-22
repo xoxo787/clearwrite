@@ -226,7 +226,7 @@ python scripts/install_codex.py --host claude --apply
 | Windows x64 포터블 EXE | 0.5.0 빌드에서 실행·중복 실행 재사용·종료 확인 |
 | Codex CLI | 0.147.0에서 실제 윤문·문체 분석 확인, 0.178.0에서 연결 점검·모델 목록 확인 |
 | Claude Code | 2.1.304에서 실제 응답 처리 확인(0.4.0), 2.1.351에서 연결 점검·모델 메뉴 확인 |
-| 로컬 자동 검사 | Windows / Python 3.14에서 622개 실행, 617개 통과·2개 생략·3개는 아직 못 잡는 왜곡을 적어 둔 예상된 실패 |
+| 로컬 자동 검사 | Windows / Python 3.14에서 633개 실행, 628개 통과·2개 생략·3개는 아직 못 잡는 왜곡을 적어 둔 예상된 실패 |
 | 브라우저 화면 | 형광펜·수정 이유·점수·다운로드·실패·취소·입력 변경·반응형, 수정별 적용·해제, 공개문 생성과 실패 처리 |
 | Python wheel | 새 가상 환경에서 오프라인 설치, `rewrite`·`disclose`·`export` 실행 확인 |
 | GitHub Actions | Ubuntu·Windows·macOS / Python 3.10~3.13의 12개 조합 통과 |

@@ -303,7 +303,49 @@ class FictionTests(Base):
             thread.join(5)
 
 
+class CrossReviewTests(Base):
+    """Confirmed findings of the 2026-12-23 cross-review (reports/word-format/REPORT.md)."""
+
+    def test_code_and_math_and_escapes_stay_literal(self):
+        for text in ('~~~lang `옵션`\n# 코드\n- 가\n- 나\n~~~', '``a ` *말* b``', '$2 *x* 3$', r'**abc\** 뒤', r'*abc\* 뒤'):
+            with self.subTest(text=text):
+                self.assertPlain(self.check(text))
+
+    def test_a_dollar_pair_in_inline_code_does_not_hide_what_follows(self):
+        self.assertEqual(self.check('`$$` 사용법\n\n# 제목\n\n`$$` 예시').styles(), ['Heading1'])
+        self.assertEqual(self.check('~~~a `b`\n~~~\n\n# 제목').styles(), ['Heading1'])
+
+    def test_text_after_a_blank_line_belongs_to_the_item_it_lines_up_with(self):
+        for text, left in (('- 상위\n  1. 하위\n\n   상위 문단\n- 다음', '440'), ('- 상위\n  1. 하위\n   이어진 줄\n- 다음', '880')):
+            doc = Reader(export_docx_tracked(report(text)))
+            with self.subTest(text=text):
+                self.assertEqual([e.get(w('left')) for e in doc.body.iter(w('ind'))], [left])
+
+    def test_edits_on_neighbouring_lines_keep_their_own_comment(self):
+        doc = self.check('a\nb\r\n', ('a', 'A'), ('b', 'B'))
+        for p, number in zip(doc.body.findall(w('p')), (1, 1)):
+            self.assertEqual(len(p.findall(w('commentRangeStart'))), number)
+
+    def test_segment_text_must_be_a_string(self):
+        rep = {'applied_edits': [], 'text': '', 'before_segments': [{'text': []}], 'after_segments': [], 'changes': []}
+        with self.assertRaises(InputError):
+            export_docx(rep)
+
+    def test_an_author_of_control_characters_only_gets_the_default_name(self):
+        doc = Reader(export_docx_tracked(report('가', ('가', '나')), author='\0'))
+        self.assertEqual(next(doc.body.iter(w('ins'))).get(w('author')), 'ClearWrite')
+
+
 class LargeInputTests(unittest.TestCase):
+    def test_many_edits_in_one_paragraph(self):
+        text = '나' * 60000 + ' **가** ' + '다라 ' * 9000
+        base = text.index('다')
+        rep = report(text, *[('다', '마', base + 3 * n) for n in range(9000)])
+        start = time.perf_counter()
+        doc = Reader(export_docx(rep)[0])
+        self.assertLess(time.perf_counter() - start, 8)
+        self.assertEqual(doc.accepted, rep['text'])
+
     def test_large_reports_do_not_hang(self):
         # A report file may hold far more than the 12,000 characters the app sends to a model.
         for name, text in (('rows', '| 가 | 나 |\n| --- | --- |\n' + '| 1 | 2 |\n' * 6000), ('gap', '- 1' + ' ' * 80000 + 'x'),

@@ -84,11 +84,13 @@ def _resolve_source_and_comparison(report: dict[str, Any]) -> tuple[str, dict[st
         for seg in report["before_segments"]:
             if not isinstance(seg, dict):
                 raise InputError("리포트 세그먼트 항목이 올바르지 않습니다.")
-            parts.append("" if seg.get("text") is None else str(seg.get("text")))
+            if not isinstance(seg.get("text"), (str, type(None))):
+                raise InputError("리포트 세그먼트의 text는 문자열이어야 합니다.")
+            parts.append(seg.get("text") or "")
         return "".join(parts), report
     source_text = report.get("source_text")
     if not isinstance(source_text, str):
-        raise InputError("리포트에 원문(source_text 또는 before_segments)이 없어 내보낼 수 없습니다.")
+        raise InputError("리포트에 원문(source_text, 또는 before_segments·after_segments·changes)이 없어 내보낼 수 없습니다.")
     enriched = {**report, **comparison(source_text, report)}
     return source_text, enriched
 
@@ -499,16 +501,27 @@ class _WordBody:
         marks = {run[-1].get(_w("id")): (p, run) for p in self.body.iter(_w("p")) for run in p
                  if len(run) and run[-1].tag == _w("footnoteReference")}
         in_notes = {id(p): marks[note.get(_w("id"))] for note in self.footnotes for p in note}
+        starts: dict[int, list[ET.Element]] = {}  # new elements before and after an existing one
+        ends: dict[int, list[ET.Element]] = {}
+        touched: dict[int, ET.Element] = {}
         for number, edit in enumerate(self.edits):
             cid = self.add_comment(f"[{edit.get('rule') or 'edit'}] {edit.get('reason') or ''}")
             places = self.anchors.get(number) or [(self.body.find(f".//{_w('p')}"), None)]
             places = [x for x in places if id(x[0]) not in in_notes] or [in_notes[id(x[0])] for x in places]
             (first, start), (last, end) = places[0], places[-1]
-            at = len(last) if end is None else list(last).index(end) + 1
-            last.insert(at, ET.Element(_w("commentRangeEnd"), {_w("id"): str(cid)}))
-            last.insert(at + 1, self.comment_reference(cid))
-            at = at if start is None else list(first).index(start)
-            first.insert(at, ET.Element(_w("commentRangeStart"), {_w("id"): str(cid)}))
+            opening = ET.Element(_w("commentRangeStart"), {_w("id"): str(cid)})
+            closing = [ET.Element(_w("commentRangeEnd"), {_w("id"): str(cid)}), self.comment_reference(cid)]
+            if start is None:  # nothing visible changed there: an empty range at the end of the paragraph
+                closing.insert(0, opening)
+            else:
+                starts.setdefault(id(start), []).append(opening)
+            ends.setdefault(id(last if end is None else end), []).extend(closing)
+            touched.update({id(first): first, id(last): last})
+        for p in touched.values():
+            children = []
+            for child in p:
+                children += [*starts.get(id(child), ()), child, *ends.get(id(child), ())]
+            p[:] = children + ends.get(id(p), [])
 
 
 OFFICE_RELS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -565,7 +578,7 @@ def export_docx(report: dict[str, Any], *, author: str = "ClearWrite", genre: st
     notes = _optional(data, "notes", list, [])
 
     rows, notices = layout(source_text, edits, dash_lists=genre != "fiction")
-    word = _WordBody(edits, _xml_safe(author.strip() or "ClearWrite")[:80])
+    word = _WordBody(edits, (_xml_safe(author).strip() or "ClearWrite")[:80])
     word.write(rows)
     word.attach_comments()
 

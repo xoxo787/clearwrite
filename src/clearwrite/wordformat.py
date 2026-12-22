@@ -23,9 +23,11 @@ NOTE_RE = re.compile(r"\[\^([^\]\s]{1,64})\]:[ \t]+(?=\S)")
 FENCE_RE = re.compile(r"[ \t]*(`{3,}|~{3,})(.*)$")
 TOKEN_RE = re.compile(
     # Code, math, addresses and escaped marks are stepped over.
-    r"`{1,3}[^`]+`{1,3}|\$(?![\s\d])(?:\\.|[^$\\]){1,500}(?<!\s)\$|\\\(.{1,500}?\\\)|https?://\S+|\]\([^)]{0,500}\)|\\."
+    r"(?<!`)(?P<ticks>`{1,3})(?!`).{1,500}?(?<!`)(?P=ticks)(?!`)|\$(?![\s\d])(?:\\.|[^$\\]){1,500}(?<!\s)\$"
+    # `$2 x 3$` may be math or two prices. Stepping over it is safe unless it holds a footnote mark.
+    r"|\$(?=\d)(?:\\.|(?!\[\^)[^$\\]){1,500}(?<!\s)\$|\\\(.{1,500}?\\\)|https?://\S+|\]\([^)]{0,500}\)|\\."
     r"|\[\^(?P<ref>[^\]\s]{1,64})\]"
-    r"|(?<![\\*0-9A-Za-z])\*\*(?P<bold>(?=[^\s*])[^*]*[^\s*])\*\*(?![*0-9A-Za-z])"
+    r"|(?<![\\*0-9A-Za-z])\*\*(?P<bold>(?=[^\s*])[^*]*[^\s*\\])\*\*(?![*0-9A-Za-z])"
     r"|(?<![\\*\w])\*(?P<italic>(?=[\w\"'“‘(「『《])[^*]*[\w\"'”’)」』》%?!.])\*(?![*0-9A-Za-z])"
 )
 
@@ -94,7 +96,8 @@ def _literal_lines(lines: list[str]) -> list[bool]:
             out[:end + 1] = [True] * (end + 1)
             start = end + 1
     last: dict[str, int] = {}
-    for i, line in enumerate(lines):
+    bare = [re.sub(r"`[^`]*`", "", line) if "`" in line else line for line in lines]
+    for i, line in enumerate(bare):
         for closer in re.findall(r"\$\$|\\\]|\\end\{[^}]{1,40}\}", line):
             last[closer] = i
     fence = closer = ""
@@ -107,11 +110,12 @@ def _literal_lines(lines: list[str]) -> list[bool]:
                 fence = ""
         elif closer:
             out[i] = True
-            if closer in line:
+            if closer in bare[i]:
                 closer = ""
-        elif mark and "`" not in mark[2]:
+        elif mark and (mark[1][0] == "~" or "`" not in mark[2]):
             fence, out[i] = mark[1], True
         else:
+            line = bare[i]
             begin = re.match(r"\s*\\begin\{([^}]{1,40})\}", line)
             want = ("$$" if line.count("$$") % 2 else "\\]" if line.lstrip().startswith("\\[") else
                     f"\\end{{{begin[1]}}}" if begin else "")
@@ -236,7 +240,10 @@ class Blocks:
             if not mark:
                 if not stack or not stack[0]["indent"] + 2 <= width < text_width + 4:
                     break
-                level = max(k for k, s in enumerate(stack) if s["indent"] < width)
+                # After a blank line the indent says which item the text belongs to; otherwise it runs on.
+                level = len(stack) - 1
+                if not self.lines[n - 1].text.strip():
+                    level = max([k for k, s in enumerate(stack) if s["text"] <= width], default=0)
                 found.append((n, Line(text, "more", level=level, fields=[(len(text) - len(text.lstrip()), len(text))])))
                 n += 1
                 continue
@@ -265,7 +272,7 @@ class Blocks:
                 and not (style == "+" and body[0].isdigit())
             found.append((n, Line(text, "item", level=len(stack) - 1, fields=[(mark.end(), len(text))], key=stack[-1]["key"])))
             items += 1
-            text_width = width + len(text[:mark.end()].lstrip().expandtabs(4))
+            text_width = stack[-1]["text"] = width + len(text[:mark.end()].lstrip().expandtabs(4))
             n += 1
         if not found:
             return 0
@@ -376,12 +383,14 @@ def _pieces(old: str, o: Span, new: str, n: Span, windows: list[tuple[int, int, 
     out: list[Piece] = []
     p, q = o.start, n.start
     for a, b, x, y, edits in windows:
+        if a > o.end and x > n.end:
+            break
         a, b = (min(max(v, p), o.end) for v in (a, b))
         x, y = (min(max(v, q), n.end) for v in (x, y))
-        if old[p:a] != new[q:x]:
-            return None
         if a == b and x == y:
             continue
+        if old[p:a] != new[q:x]:
+            return None
         if a > p:
             out.append(Piece("same", old[p:a]))
         if old[a:b] == new[x:y]:
@@ -406,9 +415,11 @@ def _lf_edits(source: str, edits: list[dict[str, Any]]) -> list[tuple[int, int, 
         return [(e["start"], e["end"], e["replacement"], (i,)) for i, e in enumerate(edits)]
     clusters: list[list[Any]] = []
     for i, e in enumerate(edits):
-        lo = e["start"] - (source[e["start"] - 1:e["start"]] == "\r")
-        hi = e["end"] + (source[e["end"]:e["end"] + 1] == "\n")
-        if clusters and lo <= clusters[-1][1]:
+        touching = bool(clusters) and e["start"] <= clusters[-1][1]
+        before_end = source[e["end"] - 1:e["end"]] + (e["replacement"] or source[max(0, e["start"] - 1):e["start"]])[-1:]
+        lo = e["start"] - (source[max(0, e["start"] - 1):e["start"]] == "\r")
+        hi = e["end"] + (source[e["end"]:e["end"] + 1] == "\n" and ("\r" in before_end or touching))
+        if touching or clusters and lo < clusters[-1][1]:
             clusters[-1][1] = max(hi, clusters[-1][1])
             clusters[-1][2].append(i)
         else:
