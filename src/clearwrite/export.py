@@ -240,10 +240,15 @@ def export_html_proof(
     )
 
 
+def _lines(text: str) -> list[str]:
+    """Split on any line ending; a kept carriage return shows up in Word as a trailing space."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+
+
 def _append_runs(parent: ET.Element, text: str, *, tag: str = "t") -> None:
     """Append OOXML runs splitting newlines into <w:br/>."""
     safe = _xml_safe(text)
-    lines = safe.split("\n")
+    lines = _lines(safe)
     for idx, segment in enumerate(lines):
         if idx > 0:
             br_run = ET.SubElement(parent, _w("r"))
@@ -253,6 +258,20 @@ def _append_runs(parent: ET.Element, text: str, *, tag: str = "t") -> None:
             el = ET.SubElement(run, _w(tag))
             el.set(f"{{{XML_NS}}}space", "preserve")
             el.text = segment
+
+
+# Without this part Word falls back to each reader's own template, so Hangul could land in any font.
+# autoSpace is off: Word would draw 84명 like 84 명, which reads as a spacing edit.
+STYLES_XML = (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    f'<w:styles xmlns:w="{W_NS}"><w:docDefaults><w:rPrDefault><w:rPr>'
+    '<w:rFonts w:ascii="Malgun Gothic" w:hAnsi="Malgun Gothic" w:eastAsia="Malgun Gothic" w:cs="Times New Roman"/>'
+    '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US" w:eastAsia="ko-KR" w:bidi="ar-SA"/>'
+    '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/>'
+    '<w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault>'
+    '</w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+    '</w:styles>'
+)
 
 
 def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -> bytes:
@@ -300,7 +319,7 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
 
     def emit_plain(chunk: str) -> None:
         nonlocal paragraph
-        lines = chunk.split("\n")
+        lines = _lines(chunk)
         for idx, line in enumerate(lines):
             if idx > 0:
                 paragraph = ET.SubElement(body, _w("p"))
@@ -360,6 +379,8 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
         '<Override PartName="/word/comments.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"/>'
+        '<Override PartName="/word/styles.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
         '</Types>'
     )
     root_rels = (
@@ -376,6 +397,9 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
         '<Relationship Id="rId1" '
         'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" '
         'Target="comments.xml"/>'
+        '<Relationship Id="rId2" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
+        'Target="styles.xml"/>'
         '</Relationships>'
     )
 
@@ -385,5 +409,6 @@ def export_docx_tracked(report: dict[str, Any], *, author: str = "ClearWrite") -
         archive.writestr("_rels/.rels", root_rels.encode("utf-8"))
         archive.writestr("word/_rels/document.xml.rels", doc_rels.encode("utf-8"))
         archive.writestr("word/document.xml", ET.tostring(doc, encoding="utf-8", xml_declaration=True))
+        archive.writestr("word/styles.xml", STYLES_XML.encode("utf-8"))
         archive.writestr("word/comments.xml", ET.tostring(comments_root, encoding="utf-8", xml_declaration=True))
     return buffer.getvalue()

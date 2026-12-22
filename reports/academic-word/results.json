@@ -1,0 +1,614 @@
+{
+  "date": "2026-12-23",
+  "claude_code": "2.1.355",
+  "model_calls": 10,
+  "calls": [
+    {
+      "run": "first",
+      "name": "01_sleep_memory",
+      "persona": "editor",
+      "extra_args": [],
+      "exit_code": 2,
+      "seconds": 8.3,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 905,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "blocked",
+      "change_rate": 0.0,
+      "failures": [
+        "atomic_plan_rejected"
+      ],
+      "proposals": [
+        {
+          "original": "기억 공고화에 있어서 중요한",
+          "replacement": "기억 공고화에 중요한",
+          "reason": "'에 있어서'는 뜻을 더하지 않는 늘어진 조사 표현이다.",
+          "gate": "pass"
+        },
+        {
+          "original": "여러 연구들에서 보고되어져 왔다",
+          "replacement": "여러 연구에서 보고되어 왔다",
+          "reason": "'여러'와 겹치는 복수 표지 '들'을 빼고 이중 피동을 단순 피동으로 고쳤다.",
+          "gate": "pass"
+        },
+        {
+          "original": "이와 같은 문제의식을 바탕으로 하여 수면",
+          "replacement": "이러한 문제의식을 바탕으로 수면",
+          "reason": "지시 표현을 줄이고 군더더기 '하여'를 뺐다.",
+          "gate": "pass"
+        },
+        {
+          "original": "상관관계에 대해서 검토를 진행하였다",
+          "replacement": "상관관계를 검토하였다",
+          "reason": "명사와 동사가 중첩된 표현을 직접적인 동사로 바꾸었다.",
+          "gate": "pass"
+        },
+        {
+          "original": "상관관계가 보여졌다",
+          "replacement": "상관관계가 나타났다",
+          "reason": "이중 피동 '보여졌다'를 자연스러운 결과 서술로 고쳤다. 상관의 강도와 방향은 그대로다.",
+          "gate": "pass"
+        },
+        {
+          "original": "자기보고 방식을 통해서 측정되어졌다는 점에서",
+          "replacement": "자기보고 방식으로 측정되었다는 점에서",
+          "reason": "이중 피동과 늘어진 '을 통해서'를 다듬었다. 측정 주체는 추측해 넣지 않았다.",
+          "gate": "pass"
+        },
+        {
+          "original": "일반화하는 데에는 주의가 필요하다고 할 수 있겠다",
+          "replacement": "일반화하는 데에는 주의가 필요하다",
+          "reason": "'고 할 수 있겠다'는 연구의 한계를 밝히는 문장에서 군더더기로 읽힌다. 주의가 필요하다는 판단은 그대로 남는다.",
+          "gate": "scope_negation_or_modality_changed"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "run": "first",
+      "name": "02_photocatalyst",
+      "persona": "proofreader",
+      "extra_args": [],
+      "exit_code": 0,
+      "seconds": 5.4,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 457,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "edited",
+      "change_rate": 0.005666,
+      "failures": [],
+      "proposals": [
+        {
+          "original": "소성되어졌다",
+          "replacement": "소성되었다",
+          "reason": "'-되다'와 '-어지다'가 겹친 이중 피동을 바로잡음. 주체는 추가하지 않음.",
+          "gate": "pass"
+        },
+        {
+          "original": "관찰되어졌으며",
+          "replacement": "관찰되었으며",
+          "reason": "'-되다'와 '-어지다'가 겹친 이중 피동을 바로잡음.",
+          "gate": "pass"
+        },
+        {
+          "original": "상전이 만으로",
+          "replacement": "상전이만으로",
+          "reason": "조사 '만으로'는 앞말에 붙여 씀.",
+          "gate": "pass"
+        },
+        {
+          "original": "높아질 수록",
+          "replacement": "높아질수록",
+          "reason": "'-ㄹ수록'은 하나의 연결어미이므로 붙여 씀.",
+          "gate": "pass"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "run": "first",
+      "name": "03_retrieval_eval",
+      "persona": "editor",
+      "extra_args": [],
+      "exit_code": 2,
+      "seconds": 11.9,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 1419,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "blocked",
+      "change_rate": 0.0,
+      "failures": [
+        "atomic_plan_rejected"
+      ],
+      "proposals": [
+        {
+          "original": "다음의 두 가지 질문에 대한 답을 찾는 것을 목적으로 한다",
+          "replacement": "다음 두 가지 질문에 답하는 것을 목적으로 한다",
+          "reason": "'~에 대한 답을 찾는 것'으로 늘어진 명사구를 동사로 풀어 간결하게 한다.",
+          "gate": "pass"
+        },
+        {
+          "original": "검색 성능에 있어서 영향을 미치는가",
+          "replacement": "검색 성능에 영향을 미치는가",
+          "reason": "'에 있어서'는 뜻을 더하지 않는 번역투 표현이다.",
+          "gate": "pass"
+        },
+        {
+          "original": "질의 길이에 따라서 달라지는가",
+          "replacement": "질의 길이에 따라 달라지는가",
+          "reason": "'따라서'를 '따라'로 줄여도 뜻이 같고 더 자연스럽다.",
+          "gate": "pass"
+        },
+        {
+          "original": "구성되어진",
+          "replacement": "구성된",
+          "reason": "'되다'와 '-어지다'가 겹친 이중 피동을 바로잡는다.",
+          "gate": "pass"
+        },
+        {
+          "original": "비교 대상이 되는 분석기는",
+          "replacement": "비교 대상 분석기는",
+          "reason": "'이 되는'을 덜어도 가리키는 대상이 같다.",
+          "gate": "pass"
+        },
+        {
+          "original": "표에서 볼 수 있는 바와 같이",
+          "replacement": "표에서 보듯이",
+          "reason": "상투적으로 늘어진 도입 표현을 줄이되 표를 가리키는 역할은 유지한다.",
+          "gate": "scope_negation_or_modality_changed"
+        },
+        {
+          "original": "반면에 음절",
+          "replacement": "반면 음절",
+          "reason": "대조 관계를 유지하면서 접속 표현을 가볍게 한다.",
+          "gate": "pass"
+        },
+        {
+          "original": "색인 시간에 대한 고려도 필요하다",
+          "replacement": "색인 시간도 고려할 필요가 있다",
+          "reason": "'~에 대한 고려'라는 명사화 표현을 동사로 풀고 필요성의 강도는 유지한다.",
+          "gate": "pass"
+        },
+        {
+          "original": "5배 이상의 시간이 소요되었으므로",
+          "replacement": "5배 이상의 시간이 걸렸으므로",
+          "reason": "한자어 '소요되다'를 쉬운 동사로 바꾸고 배율과 인과 관계는 그대로 둔다.",
+          "gate": "pass"
+        },
+        {
+          "original": "하나의 말뭉치에서만 얻어진 것이므로",
+          "replacement": "하나의 말뭉치에서만 얻은 것이므로",
+          "reason": "불필요한 피동 표현을 덜고 '하나의 말뭉치에서만'이라는 한정은 유지한다.",
+          "gate": "pass"
+        }
+      ],
+      "notes": [
+        {
+          "quote": "통계적으로 유의하지 않았다(p = 0.21)",
+          "category": "구체성 부족",
+          "note": "사용한 유의성 검정 방법과 검정 대상 지표(nDCG@10 또는 MRR)가 본문에 없다. 확인 후 명시하는 것이 좋다."
+        },
+        {
+          "quote": "질의 길이가 3어절 이하인 경우에는 분석기 간의 차이가 더 크게 나타나는 경향이 있었다.",
+          "category": "근거 확인",
+          "note": "두 번째 연구 질문의 답에 해당하지만 질의 길이별 수치나 검정 결과가 제시되지 않았다. 해당 자료가 있는지 확인이 필요하다."
+        }
+      ]
+    },
+    {
+      "run": "first",
+      "name": "04_market_history",
+      "persona": "proofreader",
+      "extra_args": [],
+      "exit_code": 0,
+      "seconds": 6.0,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 558,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "edited",
+      "change_rate": 0.007388,
+      "failures": [],
+      "proposals": [
+        {
+          "original": "그 중 5건은",
+          "replacement": "그중 5건은",
+          "reason": "'그중'은 한 단어로 굳은 합성어이므로 붙여 쓴다.",
+          "gate": "pass"
+        },
+        {
+          "original": "기록되어져 있다",
+          "replacement": "기록되어 있다",
+          "reason": "'-되다'와 '-어지다'가 겹친 이중 피동을 바로잡는다.",
+          "gate": "pass"
+        },
+        {
+          "original": "작성되어진 것이므로",
+          "replacement": "작성된 것이므로",
+          "reason": "'-되다'와 '-어지다'가 겹친 이중 피동을 바로잡는다.",
+          "gate": "pass"
+        },
+        {
+          "original": "개입했는지의 여부도",
+          "replacement": "개입했는지도",
+          "reason": "'-는지'에 이미 '여부'의 뜻이 있어 겹친 표현을 덜어 낸다.",
+          "gate": "pass"
+        },
+        {
+          "original": "자료 만으로는",
+          "replacement": "자료만으로는",
+          "reason": "'만'은 한정을 나타내는 조사이므로 앞말에 붙여 쓴다.",
+          "gate": "pass"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "run": "first",
+      "name": "05_walking_program",
+      "persona": "editor",
+      "extra_args": [],
+      "exit_code": 2,
+      "seconds": 14.3,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 1775,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "blocked",
+      "change_rate": 0.0,
+      "failures": [
+        "atomic_plan_rejected"
+      ],
+      "proposals": [
+        {
+          "original": "사용되어졌다",
+          "replacement": "사용되었다",
+          "reason": "이중 피동을 단순 피동으로 바로잡았다. 주체는 추가하지 않았다.",
+          "gate": "pass"
+        },
+        {
+          "original": "통계적으로 유의한 것으로 나타났다",
+          "replacement": "통계적으로 유의하였다",
+          "reason": "늘어진 서술을 줄였다. 검정 결과와 p값은 그대로다.",
+          "gate": "pass"
+        },
+        {
+          "original": "이완기 혈압에 있어서는",
+          "replacement": "이완기 혈압에서는",
+          "reason": "번역투 '에 있어서는'을 간결한 조사로 바꾸었다.",
+          "gate": "pass"
+        },
+        {
+          "original": "프로그램을 80% 이상 출석한",
+          "replacement": "프로그램에 80% 이상 출석한",
+          "reason": "'출석하다'에 맞는 조사로 고쳤다.",
+          "gate": "pass"
+        },
+        {
+          "original": "12주 간의",
+          "replacement": "12주간의",
+          "reason": "기간을 나타내는 접미사 '-간'은 앞말에 붙여 쓴다.",
+          "gate": "pass"
+        },
+        {
+          "original": "일치하는 것이다",
+          "replacement": "일치한다",
+          "reason": "불필요한 '것이다' 구문을 덜었다. 주장 강도는 같다.",
+          "gate": "pass"
+        },
+        {
+          "original": "대상자의 대부분이",
+          "replacement": "대상자 대부분이",
+          "reason": "없어도 뜻이 통하는 '의'를 덜었다.",
+          "gate": "pass"
+        },
+        {
+          "original": "만약 약물 치료를",
+          "replacement": "약물 치료를",
+          "reason": "뒤의 '경우라면'과 조건 표시가 겹쳐 '만약'을 덜었다. 조건은 유지된다.",
+          "gate": "scope_negation_or_modality_changed"
+        },
+        {
+          "original": "프로그램의 참여 전에",
+          "replacement": "프로그램 참여 전에",
+          "reason": "어색한 '의'를 덜어 명사구를 자연스럽게 했다.",
+          "gate": "pass"
+        }
+      ],
+      "notes": [
+        {
+          "quote": "항고혈압제의 용량을 연구 기간 중에 변경한 대상자는 주 분석에서 제외하였다.",
+          "category": "구체성 부족",
+          "note": "제외된 인원수와 주 분석에 실제로 포함된 군별 인원수가 나와 있지 않다. 212명(군별 106명)이 제외 전 인원인지 확인이 필요하다."
+        },
+        {
+          "quote": "프로그램을 80% 이상 출석한 대상자의 비율은 71.7%였다.",
+          "category": "지시 대상 불명확",
+          "note": "비율의 분모가 중재군 106명인지, 주 분석에 포함된 중재군인지 확인이 필요하다."
+        },
+        {
+          "quote": "두 군 간의 차이는 3.4 mmHg로",
+          "category": "구체성 부족",
+          "note": "군별 변화량에는 95% CI가 있으나 군 간 차이에는 없다. 산출한 값이 있다면 함께 적는 것이 좋다."
+        }
+      ]
+    },
+    {
+      "run": "after_instruction_fix",
+      "name": "01_sleep_memory",
+      "persona": "editor",
+      "extra_args": [],
+      "exit_code": 0,
+      "seconds": 8.3,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 863,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "edited",
+      "change_rate": 0.029703,
+      "failures": [],
+      "proposals": [
+        {
+          "original": "기억 공고화에 있어서 중요한",
+          "replacement": "기억 공고화에 중요한",
+          "reason": "늘어진 조사 표현 '에 있어서'를 '에'로 줄였다.",
+          "gate": "pass"
+        },
+        {
+          "original": "여러 연구들에서 보고되어져 왔다",
+          "replacement": "여러 연구에서 보고되어 왔다",
+          "reason": "'여러'와 겹치는 복수 표지 '들'을 빼고 이중 피동을 바로잡았다.",
+          "gate": "pass"
+        },
+        {
+          "original": "이와 같은 문제의식을 바탕으로 하여",
+          "replacement": "이러한 문제의식을 바탕으로",
+          "reason": "지시 표현과 연결 표현을 간결하게 다듬었다.",
+          "gate": "pass"
+        },
+        {
+          "original": "상관관계에 대해서 검토를 진행하였다",
+          "replacement": "상관관계를 검토하였다",
+          "reason": "명사와 동사가 겹친 표현을 직접적인 동사로 고쳤다.",
+          "gate": "pass"
+        },
+        {
+          "original": "상관관계가 보여졌다",
+          "replacement": "상관관계가 나타났다",
+          "reason": "이중 피동 '보여졌다'를 자연스러운 서술어로 고쳤다. 상관의 강도와 방향은 그대로다.",
+          "gate": "pass"
+        },
+        {
+          "original": "자기보고 방식을 통해서 측정되어졌다는 점에서",
+          "replacement": "자기보고 방식으로 측정되었다는 점에서",
+          "reason": "늘어진 '을 통해서'를 줄이고 이중 피동을 바로잡았다. 측정 주체는 추가하지 않았다.",
+          "gate": "pass"
+        },
+        {
+          "original": "주의가 필요하다고 할 수 있겠다",
+          "replacement": "주의가 필요하다고 할 수 있다",
+          "reason": "완곡 표현 '할 수 있다'는 유지하고 덧붙은 '-겠-'만 덜어 앞 문장들의 종결과 맞췄다.",
+          "gate": "pass"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "run": "after_instruction_fix",
+      "name": "03_retrieval_eval",
+      "persona": "editor",
+      "extra_args": [],
+      "exit_code": 0,
+      "seconds": 9.0,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 1020,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "edited",
+      "change_rate": 0.024838,
+      "failures": [],
+      "proposals": [
+        {
+          "original": "다음의 두 가지 질문에 대한 답을 찾는 것을 목적으로 한다",
+          "replacement": "다음 두 가지 질문에 답하는 것을 목적으로 한다",
+          "reason": "'~에 대한 답을 찾는 것'의 명사 나열을 동사로 풀어 줄였다.",
+          "gate": "pass"
+        },
+        {
+          "original": "검색 성능에 있어서 영향을",
+          "replacement": "검색 성능에 영향을",
+          "reason": "'에 있어서'는 조사 '에'만으로 뜻이 통하는 늘어진 표현이다.",
+          "gate": "pass"
+        },
+        {
+          "original": "질의 길이에 따라서 달라지는가",
+          "replacement": "질의 길이에 따라 달라지는가",
+          "reason": "'따라서'를 '따라'로 줄여도 뜻이 같다.",
+          "gate": "pass"
+        },
+        {
+          "original": "구성되어진",
+          "replacement": "구성된",
+          "reason": "'-되어지다'는 이중 피동이므로 바로잡았다.",
+          "gate": "pass"
+        },
+        {
+          "original": "비교 대상이 되는 분석기는",
+          "replacement": "비교 대상 분석기는",
+          "reason": "'이 되는'을 빼도 가리키는 대상이 같다.",
+          "gate": "pass"
+        },
+        {
+          "original": "표에서 볼 수 있는 바와 같이",
+          "replacement": "표에서 볼 수 있듯이",
+          "reason": "'~는 바와 같이'를 간결한 연결 표현으로 바꾸고 '수 있'은 유지했다.",
+          "gate": "pass"
+        },
+        {
+          "original": "반면에 음절",
+          "replacement": "반면 음절",
+          "reason": "대조 관계를 유지하면서 연결어를 간결하게 했다.",
+          "gate": "pass"
+        },
+        {
+          "original": "색인 시간에 대한 고려도 필요하다",
+          "replacement": "색인 시간도 고려할 필요가 있다",
+          "reason": "'~에 대한 고려'를 동사로 풀고 필요하다는 판단의 강도는 유지했다.",
+          "gate": "pass"
+        },
+        {
+          "original": "5배 이상의 시간이 소요되었으므로",
+          "replacement": "5배 이상의 시간이 걸렸으므로",
+          "reason": "한자어 피동 표현을 쉬운 동사로 바꾸고 수치와 범위는 그대로 두었다.",
+          "gate": "pass"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "run": "after_instruction_fix",
+      "name": "05_walking_program",
+      "persona": "editor",
+      "extra_args": [],
+      "exit_code": 0,
+      "seconds": 16.6,
+      "models": [
+        "claude-haiku-5-5",
+        "claude-opus-5-6"
+      ],
+      "output_tokens": 2041,
+      "source_file_unchanged": true,
+      "output_written": true,
+      "status": "edited",
+      "change_rate": 0.03217,
+      "failures": [],
+      "proposals": [
+        {
+          "original": "사용되어졌다",
+          "replacement": "사용되었다",
+          "reason": "이중 피동을 단순 피동으로 바로잡았다. 주체는 추측해 넣지 않았다.",
+          "gate": "pass"
+        },
+        {
+          "original": "유의한 것으로 나타났다",
+          "replacement": "유의하였다",
+          "reason": "늘어진 서술을 줄였다. 바로 뒤의 p값과 통계적 유의성 진술은 그대로다.",
+          "gate": "pass"
+        },
+        {
+          "original": "이완기 혈압에 있어서는",
+          "replacement": "이완기 혈압에서는",
+          "reason": "번역투 '에 있어서는'을 간결한 조사로 바꾸었다.",
+          "gate": "pass"
+        },
+        {
+          "original": "프로그램을 80%",
+          "replacement": "프로그램에 80%",
+          "reason": "'출석하다'에 맞는 조사로 고쳤다. 수치와 범위는 그대로다.",
+          "gate": "pass"
+        },
+        {
+          "original": "12주 간의",
+          "replacement": "12주간의",
+          "reason": "기간을 나타내는 접미사 '-간'은 앞말에 붙여 쓴다.",
+          "gate": "pass"
+        },
+        {
+          "original": "일치하는 것이다",
+          "replacement": "일치한다",
+          "reason": "군더더기인 '것이다' 종결을 덜어 냈다. 주장 내용은 같다.",
+          "gate": "pass"
+        },
+        {
+          "original": "대상자의 대부분이 자발적으로 참여를 신청한 사람들이었기 때문에",
+          "replacement": "대상자 대부분이 자발적으로 참여를 신청하였기 때문에",
+          "reason": "불필요한 '의'와 명사형 서술을 풀어 주어와 서술어를 바로 이었다. 범위와 인과는 유지된다.",
+          "gate": "pass"
+        },
+        {
+          "original": "프로그램의 참여 전에",
+          "replacement": "프로그램 참여 전에",
+          "reason": "불필요한 관형격 조사 '의'를 뺐다.",
+          "gate": "pass"
+        },
+        {
+          "original": "상의하는 것이 필요하다",
+          "replacement": "상의할 필요가 있다",
+          "reason": "명사화된 구문을 자연스러운 서술로 바꾸었다. 필요성의 강도는 유지된다.",
+          "gate": "pass"
+        }
+      ],
+      "notes": [
+        {
+          "quote": "항고혈압제의 용량을 연구 기간 중에 변경한 대상자는 주 분석에서 제외하였다.",
+          "category": "구체성 부족",
+          "note": "제외된 인원수와 군별 최종 분석 대상자 수가 제시되지 않았다. 212명이 제외 전 인원인지 확인이 필요하다."
+        },
+        {
+          "quote": "프로그램을 80% 이상 출석한 대상자의 비율은 71.7%였다.",
+          "category": "지시 대상 불명확",
+          "note": "비율의 분모가 중재군 106명인지 전체 대상자인지 명시되어 있지 않아 확인이 필요하다."
+        },
+        {
+          "quote": "부작용은 다음과 같이 보고되었다.",
+          "category": "구체성 부족",
+          "note": "부작용 인원이 중재군만의 수치인지 두 군을 합한 수치인지 확인이 필요하다."
+        }
+      ]
+    },
+    {
+      "run": "error_path",
+      "name": "badmodel",
+      "persona": "editor",
+      "extra_args": [
+        "--model",
+        "no-such-model-xyz"
+      ],
+      "exit_code": 3,
+      "seconds": 2.4,
+      "models": [],
+      "output_tokens": null,
+      "source_file_unchanged": true,
+      "output_written": false
+    },
+    {
+      "run": "error_path",
+      "name": "timeout",
+      "persona": "editor",
+      "extra_args": [
+        "--timeout",
+        "1"
+      ],
+      "exit_code": 3,
+      "seconds": 1.9,
+      "models": [],
+      "output_tokens": null,
+      "source_file_unchanged": true,
+      "output_written": false
+    }
+  ]
+}

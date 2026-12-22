@@ -28,10 +28,11 @@ TOKEN_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)?|[가-힣]+|\d+(?:\.\d+)*")
 # Keep the complete quantity: a bare digit check misses 10mg -> 10g and
 # 3천 원 -> 3만 원. Long units precede their prefixes; Latin units must end
 # before another Latin letter (10 general observations is not 10g).
-NUMERIC_LITERAL = r"[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)*"
+# Papers write statistics without the leading zero (p = .013), so ".013" is a number too.
+NUMERIC_LITERAL = r"[-+−]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)*|\.\d+)"
 NUMBER_UNIT = (
     r"(?:%\s*[pP]|퍼센트포인트|퍼센트|%|개월|시간|달러|원|명|개|건|회|년|월|일|시|분|초|배|점|"
-    r"(?:[μµu]g|mg|kg|g|[μµu]L|mL|L|mm|cm|km|m|ms|s|KiB|MiB|GiB|KB|MB|GB|TB|B|"
+    r"(?:[μµu]g|mg|kg|g|[μµu]L|mL|L|nm|[μµu]m|mm|cm|km|m|ms|s|mmHg|hPa|kPa|MPa|GPa|Pa|mmol|mol|KiB|MiB|GiB|KB|MB|GB|TB|B|"
     r"kHz|MHz|GHz|Hz|kWh|Wh|kW|W|mAh|mA|mV|V|IU|ppm|ppb)(?![A-Za-z])|℃|°[CF])"
 )
 NUMBER_RE = re.compile(
@@ -40,6 +41,8 @@ NUMBER_RE = re.compile(
     rf"(?:\s*[–~−-]\s*{NUMERIC_LITERAL}(?:\s*[십백천만억조])*)?"
     rf"(?:\s*{NUMBER_UNIT}(?:\s*/\s*{NUMBER_UNIT})?)?", re.I
 )
+# Exponents, isotopes and formulas: 10⁻³, min⁻¹, CO₂. \d does not match these digits.
+SCRIPT_DIGITS_RE = re.compile(r"[⁺⁻₊₋]?[⁰¹²³⁴-⁹₀-₉]+")
 SCOPE_PATTERNS = {
     "negation": r"않|없|아니|못(?:\s|하|했|한|해)|금지|불가능|\b(?:not|no|never|cannot|without)\b|n't\b",
     "possibility": r"수\s*있|가능|아마|어쩌면|\b(?:may|might|perhaps|possibly|could|can)\b",
@@ -272,6 +275,11 @@ def number_signature(text: str) -> list[str]:
     return [re.sub(r"\s+", "", m.group(0)) for m in NUMBER_RE.finditer(text)]
 
 
+def numbers_changed(before: str, after: str) -> bool:
+    return (number_signature(before) != number_signature(after)
+            or SCRIPT_DIGITS_RE.findall(before) != SCRIPT_DIGITS_RE.findall(after))
+
+
 def analyze(text: str, *, terms: tuple[str, ...] = ()) -> dict[str, Any]:
     checked_text(text)
     spans = protected_spans(text, terms)
@@ -371,7 +379,7 @@ def verify(before: str, after: str, *, terms: tuple[str, ...] = (), max_change: 
     warnings: list[str] = []
     if not after.strip():
         failures.append("empty_output")
-    if number_signature(before) != number_signature(after):
+    if numbers_changed(before, after):
         failures.append("numbers_units_or_order_changed")
     if [x.lower() for x in COMPARISON_RE.findall(before)] != [x.lower() for x in COMPARISON_RE.findall(after)]:
         failures.append("comparison_operator_changed")
@@ -525,7 +533,7 @@ def apply_plan(text: str, plan: dict[str, Any], *, terms: tuple[str, ...] = (), 
             problem = "new_protected_structure"
         elif FORMAT_CONTROL_RE.search(edit["replacement"]):
             problem = "format_control_in_replacement"
-        elif number_signature(edit["original"]) != number_signature(edit["replacement"]):
+        elif numbers_changed(edit["original"], edit["replacement"]):
             problem = "numbers_units_or_order_changed"
         elif [x.lower() for x in COMPARISON_RE.findall(edit["original"])] != [x.lower() for x in COMPARISON_RE.findall(edit["replacement"])]:
             problem = "comparison_operator_changed"
@@ -596,7 +604,10 @@ def prepare(text: str, *, mode: str = "personal", terms: tuple[str, ...] = (), v
         "personal": "읽는 사람이 이해할 순서로 정리하되 필요한 설명과 예시는 보존한다. 과도하게 요약하지 않는다.",
         "publish": "필자의 어조·논증·분량감을 유지하고 불필요한 예고·중복·과장을 자연스럽게 고친다.",
         "technical": "전문용어, 조건, 절차 순서와 엄밀성을 우선한다. 간결함 때문에 정의를 삭제하지 않는다.",
-        "academic": "학술 논문의 정확성, 인용, 수식, 수치와 주장 강도(헤징: 시사한다/입증한다, suggests/proves)를 엄밀히 유지한다. 내용 생성이나 과장 승격 없이 언어·가독성만 다듬는다.",
+        "academic": "학술 논문의 정확성, 인용, 수식, 수치와 주장 강도(헤징: 시사한다/입증한다, suggests/proves)를 엄밀히 유지한다. 내용 생성이나 과장 승격 없이 언어·가독성만 다듬는다. "
+                    # The gates count these cues; without this line live models drop a redundant one and lose the whole plan.
+                    "부정·가능성·조건·비교 표현(않다, 없다, 수 있다, 가능, 경우, 만약, 이상, 이하, 보다)과 주장 강도 표현(시사, 추정, 확실, 단정, 입증)은 "
+                    "겹치거나 군더더기로 보여도 지우거나 다른 말로 바꾸지 않고 개수를 그대로 둔 채 그 주변만 고친다. 영어의 not, may, can, if, more, suggest, prove도 같다.",
         "preserve": "검토만 한다. edits는 빈 배열로 반환한다.",
     }
     instruction = (
