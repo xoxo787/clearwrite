@@ -71,7 +71,7 @@
 
 ### Windows에서 사용하기
 
-1. [Codex CLI](https://developers.openai.com/codex/cli/) 또는 [Claude Code](https://code.claude.com/docs/en/overview)를 설치하고 본인 계정으로 로그인합니다. 데스크톱 앱 로그인만으로 CLI가 준비되지는 않습니다.
+1. [Codex CLI](https://developers.openai.com/codex/cli/) 또는 [Claude Code](https://code.claude.com/docs/en/overview) **중 하나**를 설치하고, PowerShell(시작 메뉴에서 검색)에서 `codex login` 또는 `claude auth login`을 실행해 본인 계정으로 로그인합니다. CLI는 터미널에서 쓰는 프로그램이며, 데스크톱 앱 로그인만으로는 준비되지 않습니다.
 2. [Windows x64 ZIP](https://github.com/xoxo787/clearwrite/releases/download/v0.5.0/ClearWrite-0.5.0-Windows-x64.zip)을 내려받아 **전체 압축을 풉니다**.
 3. `ClearWrite/ClearWrite.exe`를 실행합니다. `_internal` 폴더는 실행 파일 옆에 그대로 두세요.
 4. **예시 체험**을 눌러 수정 표시와 이유를 살펴봅니다. 이 버튼은 모델을 호출하지 않습니다.
@@ -92,6 +92,15 @@ git clone https://github.com/xoxo787/clearwrite.git
 cd clearwrite
 python rewrite.py
 ```
+
+`git`이 없으면 GitHub의 **Code → Download ZIP**으로 받아 압축을 풀고, 그 폴더에서 `python rewrite.py`를 실행해도 됩니다.
+
+처음이라면 이 순서로 하세요.
+
+1. 브라우저에 화면이 열리면 **예시 체험**을 누릅니다. 로그인 없이 수정 표시를 볼 수 있습니다. 실행한 터미널 창은 닫지 마세요.
+2. 내 글을 다듬으려면 Codex CLI 또는 Claude Code **중 하나**가 필요합니다. 없으면 화면의 **연결 점검**이 설치 명령을 보여 줍니다.
+3. PowerShell(macOS는 터미널)을 새로 열어 `codex login` 또는 `claude auth login`으로 로그인합니다.
+4. **연결 점검**을 다시 누릅니다. "로그인됨"이 보이면 글을 붙여 넣고, 전송에 동의한 뒤 **윤문하기**를 누릅니다.
 
 macOS/Linux에서는 환경에 따라 `python3` 명령을 사용하세요. 운영체제별로 확인한 내용은 아래 검증 표와 [호환성 문서](docs/COMPATIBILITY.md)에서 볼 수 있습니다.
 
@@ -132,7 +141,7 @@ ClearWrite는 글의 뜻과 말투를 유지하면서 **필요한 만큼 다듬�
 
 ### 편집자 페르소나로 개입 강도 고르기
 
-얼마나 과감하게, 어떤 말투로 고칠지는 **편집자 페르소나**로 정합니다. 화면의 `편집자 페르소나` 목록이나 CLI의 `--persona`로 선택합니다.
+얼마나 과감하게, 어떤 말투로 고칠지는 **편집자 페르소나**로 정합니다. 화면의 `편집자 · 고치는 정도` 목록(0.5.0 배포판은 `편집자 페르소나`)이나 CLI의 `--persona`로 선택합니다.
 
 | 페르소나 | 개입 강도 | 하는 일 |
 | --- | --- | --- |
@@ -158,7 +167,7 @@ ClearWrite는 글의 뜻과 말투를 유지하면서 **필요한 만큼 다듬�
 - Codex·Claude CLI에 로그인한 계정을 사용합니다. ClearWrite는 로그인 파일을 직접 읽거나 복사하지 않습니다.
 - 윤문과 문체 분석은 각각 **새로운 모델 요청**이며, 본인 계정의 사용량이 소모됩니다. 현재 채팅의 내용이나 답변을 가져와 재사용하지 않습니다.
 - 글 전송에 동의해야 모델을 호출합니다. 편집 화면은 내 PC에서 열리고, 모델 처리는 OpenAI 또는 Anthropic 서비스에서 이뤄집니다.
-- **예시 체험 · 로컬 규칙 분석 · 원문 보존**은 모델을 호출하지 않습니다.
+- **예시 체험 · 표현 간단 점검(0.5.0 배포판의 '로컬 규칙 분석') · 원문 보존**은 모델을 호출하지 않습니다.
 - 모델에는 제공한 글만 처리하도록 요청하며 도구·MCP·플러그인을 제한합니다. 시간·출력 한도를 설정하고 취소 기능을 제공합니다.
 - 원문과 응답은 프로세스 간 통신으로 주고받으며, ClearWrite는 이를 임시 파일에 쓰지 않습니다. 임시 작업 폴더에는 글이 들어 있지 않은 응답 형식 파일만 둡니다.
 - 서버의 완료·실패·취소 기록은 작업이 끝난 뒤 15분이 지나면 새 요청이 없어도 자동으로 지웁니다. 앱을 종료할 때도 정리합니다. 화면에 열어 둔 글과 직접 저장한 파일은 지우지 않습니다.

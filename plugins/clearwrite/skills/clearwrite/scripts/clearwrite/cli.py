@@ -471,7 +471,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(summary_text(result, numbers, plan["edits"], max_change=max_change,
                                    include_text=bool(args.output)), file=sys.stderr)
             else:
-                print(f'{result["status"]}: 문체 후보 {result["before"]["ai_style_score"]} → {result["after"]["ai_style_score"]} / '
+                print(f'{result["status"]}: 표현 점검 점수(참고) {result["before"]["ai_style_score"]} → {result["after"]["ai_style_score"]} / '
                       f'수정 {len(result["applied_edits"])}곳. AI 작성 확률이 아닙니다.', file=sys.stderr)
             if result["status"] == "blocked":
                 return 2

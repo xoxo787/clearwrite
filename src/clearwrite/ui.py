@@ -37,7 +37,7 @@ def persona_options() -> str:
 
 def style_options() -> str:
     # The empty value lets the persona choose (formal 합니다체, friendly 해요체, others keep).
-    return '<option value="" selected>페르소나 기본값</option>' + ''.join(
+    return '<option value="" selected>편집자 기본값</option>' + ''.join(
         f'<option value="{s.id}">{html.escape(s.label)}{" · " + html.escape(s.example) if s.example else ""}</option>'
         for s in STYLES.values())
 
