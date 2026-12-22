@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import html
 import io
+from itertools import islice, takewhile
 from typing import Any
 import xml.etree.ElementTree as ET
 import zipfile
@@ -16,6 +17,7 @@ from . import __version__
 from .comparison import comparison
 from .core import InputError
 from .disclosure import build_disclosure, finite_rate
+from .revive import GENRES
 from .wordformat import Piece, Row, Span, layout, lf
 
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -404,15 +406,12 @@ class _WordBody:
             after_note = kind == "note"
             if kind in {"row", "rule"}:
                 if table is None:
-                    group = []
-                    for later in rows[index:]:
-                        if later.line is None or later.line.group != line.group:
-                            break
-                        group.append(later)
+                    group = list(takewhile(lambda r: r.line is not None and r.line.group == line.group,
+                                           islice(rows, index, None)))
                     aligns = group[1].line.key
                     table = self.table(group)
                 if kind == "row":
-                    self.table_row(table, row, aligns, header=len(table.findall(_w("tr"))) == 0)
+                    self.table_row(table, row, aligns, header=row is group[0])
                 p = table
             else:
                 table = None
@@ -430,7 +429,9 @@ class _WordBody:
         if kind == "heading":
             _paragraph_props(p, ("pStyle", {"val": f"Heading{line.level}"}))
         elif kind == "item":
-            number = self.lists.setdefault(line.key, len(self.lists) + 1)
+            # Bullets have no count to keep, so all of them share one definition.
+            key = line.key if line.key[1] is not None else (0, None, "")
+            number = self.lists.setdefault(key, len(self.lists) + 1)
             ppr = _paragraph_props(p, ("pStyle", {"val": "ListParagraph"}), ("numPr", {}))
             for tag, value in (("ilvl", line.level), ("numId", number)):
                 ET.SubElement(ppr[-1], _w(tag), {_w("val"): str(value)})
@@ -539,11 +540,14 @@ def _package(parts: dict[str, bytes]) -> bytes:
     return buffer.getvalue()
 
 
-def export_docx(report: dict[str, Any], *, author: str = "ClearWrite") -> tuple[bytes, list[str]]:
+def export_docx(report: dict[str, Any], *, author: str = "ClearWrite", genre: str | None = None) -> tuple[bytes, list[str]]:
     """Build a .docx with native Word tracked changes, comments and formatting.
 
+    With genre 'fiction', `- ` lines are dialogue and stay as they are.
     Also returns what the user should know: which marks were left as plain text, and why.
     """
+    if genre is not None and (not isinstance(genre, str) or genre not in GENRES):
+        raise InputError("글 종류는 " + ", ".join(GENRES) + " 가운데 하나여야 합니다.")
     source_text, data = _resolve_source_and_comparison(report)
     raw_edits = _optional(data, "applied_edits", list, [])
     for e in raw_edits:
@@ -560,7 +564,7 @@ def export_docx(report: dict[str, Any], *, author: str = "ClearWrite") -> tuple[
         cursor = edit["end"]
     notes = _optional(data, "notes", list, [])
 
-    rows, notices = layout(source_text, edits)
+    rows, notices = layout(source_text, edits, dash_lists=genre != "fiction")
     word = _WordBody(edits, _xml_safe(author.strip() or "ClearWrite")[:80])
     word.write(rows)
     word.attach_comments()

@@ -18,7 +18,7 @@ MAX_COLUMNS = 63  # Word's limit
 HEADING_RE = re.compile(r"(#{1,3})[ \t]+(?=\S)")
 RULE_LINE_RE = re.compile(r"[ \t]*([-*_])(?:[ \t]*\1){2,}[ \t]*$")
 ITEM_RE = re.compile(r"[ \t]*([-*+]|(?:0|[1-9]\d{0,2})[.)])[ \t]{1,4}(?=\S)")
-NUMBER_ONLY_RE = re.compile(r"[+\-−]?[\d.,]+\s*[%‰°℃]?\s*$")
+NUMBER_ONLY_RE = re.compile(r"[+\-−]?[\d.,]+\s*[%‰°℃]?$")  # for text without trailing space
 NOTE_RE = re.compile(r"\[\^([^\]\s]{1,64})\]:[ \t]+(?=\S)")
 FENCE_RE = re.compile(r"[ \t]*(`{3,}|~{3,})(.*)$")
 TOKEN_RE = re.compile(
@@ -140,9 +140,10 @@ def _cells(line: str) -> list[tuple[int, int]] | None:
 
 
 class Blocks:
-    """The block structure of one text."""
+    """The block structure of one text. In fiction a `- ` line is dialogue, so `dash_lists` is off there."""
 
-    def __init__(self, text: str) -> None:
+    def __init__(self, text: str, *, dash_lists: bool = True) -> None:
+        self.dash_lists = dash_lists
         self.lines = [Line(x) for x in text.split("\n")]
         self.groups: list[tuple[str, list[int]]] = []
         self.uneven_tables = 0
@@ -178,7 +179,7 @@ class Blocks:
         if not mark:
             return
         body = line.text[mark.end():]
-        if NUMBER_ONLY_RE.match(body) or re.search(r"[ \t]#+[ \t]*$", body):
+        if NUMBER_ONLY_RE.match(body.rstrip()) or re.search(r"[ \t]#+[ \t]*$", body):
             return
         for near in (i - 1, i + 1):  # `# a` above `# b` is how comments look, not titles
             if 0 <= near < len(self.lines) and not self.lines[near].literal:
@@ -230,6 +231,8 @@ class Blocks:
             if self.lines[n].literal:
                 break
             mark = None if RULE_LINE_RE.match(text) else ITEM_RE.match(text)
+            if mark and mark[1] == "-" and not self.dash_lists:
+                mark = None
             if not mark:
                 if not stack or not stack[0]["indent"] + 2 <= width < text_width + 4:
                     break
@@ -258,7 +261,7 @@ class Blocks:
                 stack.append({"indent": width, "style": style, "number": number,
                               "key": (n, number, style)})
             body = text[mark.end():]
-            clear &= len(stack) <= MAX_LIST_LEVELS and not (number is None and NUMBER_ONLY_RE.match(body)) \
+            clear &= len(stack) <= MAX_LIST_LEVELS and not (number is None and NUMBER_ONLY_RE.match(body.rstrip())) \
                 and not (style == "+" and body[0].isdigit())
             found.append((n, Line(text, "item", level=len(stack) - 1, fields=[(mark.end(), len(text))], key=stack[-1]["key"])))
             items += 1
@@ -468,7 +471,7 @@ def _rows(source: str, edits: list[tuple[int, int, str, tuple[int, ...]]]) -> tu
 NAMES = {"heading": "제목", "item": "목록", "row": "표"}
 
 
-def layout(source: str, edits: list[dict[str, Any]]) -> tuple[list[Row], list[str]]:
+def layout(source: str, edits: list[dict[str, Any]], *, dash_lists: bool = True) -> tuple[list[Row], list[str]]:
     """Rows ready to be written, and what the user should know about marks that were left as they are.
 
     `edits` must be sorted, must not overlap and must match the source.
@@ -476,7 +479,7 @@ def layout(source: str, edits: list[dict[str, Any]]) -> tuple[list[Row], list[st
     changes = _lf_edits(source, edits)
     source = lf(source)
     edited, rows = _rows(source, changes)
-    old, new = Blocks(source), Blocks(edited)
+    old, new = (Blocks(text, dash_lists=dash_lists) for text in (source, edited))
     notices = []
     (old_state, old_refs), (new_state, new_refs) = old.footnotes(), new.footnotes()
     footnotes = old_state == new_state == "paired" and old_refs == new_refs

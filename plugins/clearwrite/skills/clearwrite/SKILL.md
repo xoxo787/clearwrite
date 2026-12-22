@@ -207,7 +207,7 @@ python "<실제 스킬 경로>/scripts/clearwrite_skill.py" revive-select "reviv
 python "<실제 스킬 경로>/scripts/clearwrite_skill.py" rewrite "input.txt" -o "edited.txt" --report "report.json"
 ```
 
-검수 JSON(`report.json`)에서 저널·학회·한국연구재단(KCI)·GAIDeT 형식의 AI 활용 공개문 초안을 만들거나 교정지 HTML·Word 변경 내용 추적(`.docx`)으로 내보낼 수도 있다(모두 로컬 처리, 모델 호출 없음). Word에서는 제목·목록·표·각주가 Word 서식으로 보인다. 서식으로 바꾸지 못한 부분이 있으면 명령이 `안내:`로 이유를 알려 주므로 사용자에게 그대로 전한다.
+검수 JSON(`report.json`)에서 저널·학회·한국연구재단(KCI)·GAIDeT 형식의 AI 활용 공개문 초안을 만들거나 교정지 HTML·Word 변경 내용 추적(`.docx`)으로 내보낼 수도 있다(모두 로컬 처리, 모델 호출 없음). Word에서는 제목·목록·표·각주가 Word 서식으로 보인다. 서식으로 바꾸지 못한 부분이 있으면 명령이 `안내:`로 이유를 알려 주므로 사용자에게 그대로 전한다. 소설이면 `--genre fiction`을 붙여 `- ` 대화가 목록으로 바뀌지 않게 한다.
 
 ```text
 python "<실제 스킬 경로>/scripts/clearwrite_skill.py" disclose "report.json" --preset elsevier

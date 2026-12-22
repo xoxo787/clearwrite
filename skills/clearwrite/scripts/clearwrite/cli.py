@@ -87,6 +87,8 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--model", help="HTML 교정지 공개문에 적을 모델 이름(HTML 형식 전용)")
     c.add_argument("--reviewed", action="store_true", help="HTML 교정지 공개문에 저자 검토 완료 표시(HTML 형식 전용)")
     c.add_argument("--author", default="ClearWrite", help="DOCX 변경 내용 추적 작성자 표시(DOCX 형식 전용)")
+    c.add_argument("--genre", choices=list(REVIVE_GENRES),
+                   help="글 종류(DOCX 형식 전용). fiction이면 '- '로 시작하는 대화를 목록으로 바꾸지 않음")
     c.add_argument("-o", "--output", required=True, help="출력 파일 경로")
     c.add_argument("--force", action="store_true", help="기존 출력만 교체")
 
@@ -369,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
                                                           model_name=args.model, author_reviewed=args.reviewed),
                            force=args.force, inputs=inputs)
             else:
-                document, notices = export_docx(report_data, author=args.author)
+                document, notices = export_docx(report_data, author=args.author, genre=args.genre)
                 write_bytes(args.output, document, force=args.force, inputs=inputs)
                 for notice in notices:
                     print(f"안내: {notice}", file=sys.stderr)

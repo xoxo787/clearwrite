@@ -820,7 +820,7 @@
     try {
       const payload=format==='html'
         ? {report:state.result,format,preset:$('disclosure-preset').value,model:state.result.model??null,author_reviewed:$('disclosure-reviewed').checked}
-        : {report:state.result,format};
+        : {report:state.result,format,genre:$('export-fiction').checked?'fiction':null};
       const response=await fetch('/api/export',{
         method:'POST',
         headers:{'X-ClearWrite-Token':token,'Content-Type':'application/json'},

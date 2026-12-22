@@ -4,12 +4,15 @@ The reader below turns the .docx back into Markdown, as if every change were acc
 using any code from the exporter. Equal text therefore means that no character was lost or moved.
 """
 import contextlib
+import http.client
 import io
 import json
 from pathlib import Path
 import random
 import sys
 import tempfile
+import threading
+import time
 import unittest
 import xml.etree.ElementTree as ET
 import zipfile
@@ -17,6 +20,7 @@ from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from clearwrite import cli, ui
+from clearwrite.core import InputError
 from clearwrite.export import W_NS, export_docx, export_docx_tracked
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,9 +167,9 @@ SAMPLE = '''# 연구 보고
 
 
 class Base(unittest.TestCase):
-    def check(self, text, *edits, notices=0):
+    def check(self, text, *edits, notices=0, genre=None):
         rep = report(text, *edits)
-        raw, told = export_docx(rep)
+        raw, told = export_docx(rep, genre=genre)
         doc = Reader(raw)
         self.assertEqual(doc.rejected, text.replace('\r\n', '\n'))
         self.assertEqual(doc.accepted, rep['text'].replace('\r\n', '\n'))
@@ -249,6 +253,65 @@ class AccidentalSymbolTests(Base):
                      '가[^3]\n\n[^3]: 주', '가[^2] 나[^1]\n\n[^1]: 주\n[^2]: 주', '가[^1] 나[^b]\n\n[^1]: 주\n[^b]: 주'):
             with self.subTest(text=text):
                 self.assertPlain(self.check(text, notices=1))
+
+
+class FictionTests(Base):
+    STORY = '# 밤길\n\n- 어디 가?\n- 집에 가. **지금**.\n\n1. 첫째 날\n   - 안쪽 말\n2. 둘째 날\n\n* 별\n* 달\n\n| 가 | 나 |\n| --- | --- |\n| 1 | 2 |\n\n끝.[^1]\n\n[^1]: 주'
+
+    def test_dialogue_dashes_stay_and_other_formatting_works(self):
+        rep = report(self.STORY, ('집에 가', '집으로 가'))
+        doc = Reader(export_docx(rep, genre='fiction')[0])
+        for got, want in ((doc.accepted, rep['text']), (doc.rejected, self.STORY)):
+            self.assertEqual(got, want.replace('   - 안쪽', '- 안쪽').replace('* 별\n* 달', '- 별\n- 달'))
+        self.assertEqual((doc.count('numPr'), doc.count('tbl'), doc.count('footnoteReference'), doc.count('b')), (4, 1, 1, 1))
+        self.assertIn('Heading1', doc.styles())
+        self.assertEqual(Reader(export_docx(rep)[0]).count('numPr'), 7)
+
+    def test_only_fiction_changes_dash_lists(self):
+        for genre in (None, 'blog', 'essay', 'academic'):
+            self.assertEqual(self.check('- 가\n- 나', genre=genre).count('numPr'), 2)
+        self.assertPlain(self.check('- 가\n- 나', ('나', '너'), genre='fiction'))
+        for bad in ('novel', 3, ''):
+            with self.subTest(genre=bad), self.assertRaises(InputError):
+                export_docx(report('가'), genre=bad)
+
+    def test_command_and_screen_take_the_same_genre(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source, target = Path(folder) / 'r.json', Path(folder) / 'o.docx'
+            source.write_text(json.dumps(report('- 가\n- 나'), ensure_ascii=False), encoding='utf-8')
+            for extra, items in (([], 2), (['--genre', 'fiction'], 0)):
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(cli.main(['export', str(source), '--format', 'docx', '-o', str(target), '--force', *extra]), 0)
+                self.assertEqual(Reader(target.read_bytes()).count('numPr'), items)
+        server = ui.Server(0)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            for body, status, items in (({}, 200, 2), ({'genre': 'fiction'}, 200, 0), ({'genre': None}, 200, 2), ({'genre': 'novel'}, 400, None)):
+                connection = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=10)
+                connection.request('POST', '/api/export', json.dumps({'report': report('- 가\n- 나'), 'format': 'docx', **body}).encode(),
+                                   {'Content-Type': 'application/json', 'X-ClearWrite-Token': server.token, 'Origin': server.origin})
+                response = connection.getresponse()
+                raw = response.read()
+                connection.close()
+                self.assertEqual(response.status, status, body)
+                if items is not None:
+                    self.assertEqual(Reader(raw).count('numPr'), items)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(5)
+
+
+class LargeInputTests(unittest.TestCase):
+    def test_large_reports_do_not_hang(self):
+        # A report file may hold far more than the 12,000 characters the app sends to a model.
+        for name, text in (('rows', '| 가 | 나 |\n| --- | --- |\n' + '| 1 | 2 |\n' * 6000), ('gap', '- 1' + ' ' * 80000 + 'x'),
+                           ('lists', '- 가\n  - 나\n' * 3000), ('deep', '\n'.join('  ' * n + '- 가' for n in range(400)))):
+            with self.subTest(name=name):
+                start = time.perf_counter()
+                export_docx(report(text))
+                self.assertLess(time.perf_counter() - start, 8)
 
 
 class UnsafeEditTests(Base):

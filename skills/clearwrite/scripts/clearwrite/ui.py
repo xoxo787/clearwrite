@@ -439,7 +439,7 @@ class Handler(BaseHTTPRequestHandler):
                             raise InputError('검토 확인 값이 올바르지 않습니다.')
                         self.send(200, build_disclosure(data['report'], preset=preset, model_name=model_name, author_reviewed=reviewed))
                     else:
-                        allowed = {'report', 'format', 'preset', 'model', 'author', 'author_reviewed'}
+                        allowed = {'report', 'format', 'preset', 'model', 'author', 'author_reviewed', 'genre'}
                         if set(data) - allowed or not isinstance(data.get('report'), dict):
                             raise InputError('내보내기 요청 형식이 올바르지 않습니다.')
                         fmt = data.get('format')
@@ -453,7 +453,7 @@ class Handler(BaseHTTPRequestHandler):
                             self.send_bytes(200, html_doc.encode('utf-8'), content_type='text/html; charset=utf-8', filename='clearwrite-proof.html')
                         elif fmt == 'docx':
                             author = _optional_str(data.get('author'), '작성자 이름', 'ClearWrite') or 'ClearWrite'
-                            docx_bytes, notices = export_docx(data['report'], author=author)
+                            docx_bytes, notices = export_docx(data['report'], author=author, genre=data.get('genre'))
                             self.send_bytes(200, docx_bytes,
                                             content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                                             filename='clearwrite-tracked.docx', notice=' '.join(notices))
